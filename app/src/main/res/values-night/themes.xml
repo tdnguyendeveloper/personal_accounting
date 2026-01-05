@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.PersonalAccounting" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary</item>
+        <item name="colorOnPrimary">@color/background_dark</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/primary</item>
+        <item name="colorSecondaryVariant">@color/primary</item>
+        <item name="colorOnSecondary">@color/background_dark</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- Customize your theme here. -->
+        <item name="android:windowBackground">@color/background_dark</item>
+
+        <!-- Custom Attributes -->
+        <item name="cardBackgroundColor">@color/card_dark</item>
+        <item name="cardSecondaryBackgroundColor">@color/secondary_dark</item>
+        <item name="textColor">@color/white</item>
+        <item name="textSecondaryColor">@color/text_gray</item>
+        <item name="iconColor">@color/white</item>
+    </style>
+</resources>

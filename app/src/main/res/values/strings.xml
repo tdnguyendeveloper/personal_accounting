@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Personal Accounting</string>
+    <string name="description">Description</string>
+    <string name="debit_entry">Debit Entry</string>
+    <string name="credit_entry">Credit Entry</string>
+    <string name="amount">Amount</string>
+    <string name="save">Save</string>
+    <string name="date">Date</string>
+</resources>

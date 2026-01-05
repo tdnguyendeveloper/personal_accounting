@@ -1,0 +1,7 @@
+<resources>
+    <attr name="cardBackgroundColor" format="color" />
+    <attr name="cardSecondaryBackgroundColor" format="color" />
+    <attr name="textColor" format="color" />
+    <attr name="textSecondaryColor" format="color" />
+    <attr name="iconColor" format="color" />
+</resources>

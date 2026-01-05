@@ -1,0 +1,111 @@
+package com.tdn.personalaccounting;
+
+import android.app.DatePickerDialog;
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+public class AddTransactionActivity extends AppCompatActivity {
+
+    private EditText descriptionInput;
+    private EditText dateInput;
+    private EditText amountInput;
+    private Spinner debitAccountSpinner;
+    private Spinner creditAccountSpinner;
+    private Button saveButton;
+
+    private AddTransactionViewModel viewModel;
+    private List<Account> accounts;
+    private Calendar selectedDate = Calendar.getInstance();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        setContentView(R.layout.activity_add_transaction);
+
+        viewModel = new ViewModelProvider(this).get(AddTransactionViewModel.class);
+
+        descriptionInput = findViewById(R.id.description_input);
+        dateInput = findViewById(R.id.date_input);
+        amountInput = findViewById(R.id.amount_input);
+        debitAccountSpinner = findViewById(R.id.debit_account_spinner);
+        creditAccountSpinner = findViewById(R.id.credit_account_spinner);
+        saveButton = findViewById(R.id.save_transaction_button);
+
+        updateDateInView();
+        dateInput.setOnClickListener(v -> showDatePickerDialog());
+
+        viewModel.getAccountList().observe(this, accountList -> {
+            this.accounts = accountList;
+            List<String> accountNames = accounts.stream().map(Account::getName).collect(Collectors.toList());
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, accountNames);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            debitAccountSpinner.setAdapter(adapter);
+            creditAccountSpinner.setAdapter(adapter);
+        });
+
+        viewModel.getTransactionSaved().observe(this, saved -> {
+            if (saved) {
+                Toast.makeText(this, "Transaction saved", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                Toast.makeText(this, "Error saving transaction", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        viewModel.loadAccounts();
+
+        saveButton.setOnClickListener(v -> saveTransaction());
+    }
+
+    private void showDatePickerDialog() {
+        new DatePickerDialog(this,
+                (view, year, month, dayOfMonth) -> {
+                    selectedDate.set(Calendar.YEAR, year);
+                    selectedDate.set(Calendar.MONTH, month);
+                    selectedDate.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    updateDateInView();
+                },
+                selectedDate.get(Calendar.YEAR),
+                selectedDate.get(Calendar.MONTH),
+                selectedDate.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void updateDateInView() {
+        String myFormat = "MM/dd/yy"; //In which you need put here
+        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        dateInput.setText(sdf.format(selectedDate.getTime()));
+    }
+
+    private void saveTransaction() {
+        String description = descriptionInput.getText().toString();
+        String amountStr = amountInput.getText().toString();
+
+        if (description.isEmpty() || amountStr.isEmpty()) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Account debitAccount = accounts.get(debitAccountSpinner.getSelectedItemPosition());
+        Account creditAccount = accounts.get(creditAccountSpinner.getSelectedItemPosition());
+
+        viewModel.saveTransaction(description, debitAccount, creditAccount, amountStr, selectedDate.getTime());
+    }
+}
