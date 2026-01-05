@@ -23,4 +23,8 @@
         <item name="textSecondaryColor">@color/text_gray</item>
         <item name="iconColor">@color/white</item>
     </style>
+
+    <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+    <style name="Theme.PersonalAccounting.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 </resources>

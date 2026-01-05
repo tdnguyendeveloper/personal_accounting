@@ -115,6 +115,7 @@
 
             <!-- Income -->
             <androidx.cardview.widget.CardView
+                android:id="@+id/income_card_view"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
@@ -147,6 +148,7 @@
 
             <!-- Expenses -->
             <androidx.cardview.widget.CardView
+                android:id="@+id/expenses_card_view"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"

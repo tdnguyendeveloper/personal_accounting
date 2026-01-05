@@ -49,12 +49,17 @@ public class RecentTransactionAdapter extends RecyclerView.Adapter<RecentTransac
                 .collect(Collectors.joining(", "));
         holder.categoryTextView.setText(accounts);
 
-        JournalEntry firstEntry = transaction.journalEntries.get(0);
-        holder.amountTextView.setText(String.format(Locale.getDefault(), "$%.2f", firstEntry.getAmount()));
-        if (firstEntry.getType() == JournalEntry.EntryType.DEBIT) {
-            holder.amountTextView.setTextColor(ContextCompat.getColor(context, R.color.debit_color));
+        if (!transaction.journalEntries.isEmpty()) {
+            JournalEntry firstEntry = transaction.journalEntries.get(0);
+            holder.amountTextView.setText(String.format(Locale.getDefault(), "$%.2f", firstEntry.getAmount()));
+            if (firstEntry.getType() == JournalEntry.EntryType.DEBIT) {
+                holder.amountTextView.setTextColor(ContextCompat.getColor(context, R.color.debit_color));
+            } else {
+                holder.amountTextView.setTextColor(ContextCompat.getColor(context, R.color.credit_color));
+            }
         } else {
-            holder.amountTextView.setTextColor(ContextCompat.getColor(context, R.color.credit_color));
+            holder.amountTextView.setText("$0.00");
+            holder.amountTextView.setTextColor(ContextCompat.getColor(context, R.color.black));
         }
     }
 

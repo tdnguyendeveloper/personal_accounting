@@ -1,11 +1,13 @@
 package com.tdn.personalaccounting.adapter;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.tdn.personalaccounting.LedgerActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.AccountWithBalance;
 
@@ -32,6 +34,11 @@ public class AccountBalanceAdapter extends RecyclerView.Adapter<AccountBalanceAd
         AccountWithBalance accountWithBalance = accountList.get(position);
         holder.accountNameTextView.setText(accountWithBalance.account.getName());
         holder.accountBalanceTextView.setText(String.format("$%.2f", accountWithBalance.balance));
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), LedgerActivity.class);
+            intent.putExtra("accountId", accountWithBalance.account.getId());
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override
