@@ -13,21 +13,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.TransactionWithJournalEntriesAdapter;
 import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class LedgerFragment extends Fragment {
 
     private static final String ARG_ACCOUNT_TYPE = "accountType";
 
     private LedgerViewModel viewModel;
-    private MainViewModel mainViewModel;
-    private RecyclerView recyclerView;
+    private JournalViewModel journalViewModel;
     private TransactionWithJournalEntriesAdapter adapter;
-    private List<Account> accountList = new ArrayList<>();
     private Account.AccountType accountType;
 
     public static LedgerFragment newInstance(Account.AccountType accountType) {
@@ -50,8 +46,11 @@ public class LedgerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_ledger, container, false);
-        recyclerView = root.findViewById(R.id.ledger_recycler_view);
+        RecyclerView recyclerView = root.findViewById(R.id.ledger_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        adapter = new TransactionWithJournalEntriesAdapter(getContext());
+        recyclerView.setAdapter(adapter);
+
         return root;
     }
 
@@ -60,29 +59,21 @@ public class LedgerFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         viewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
-        mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
-
-        mainViewModel.getAllAccounts().observe(getViewLifecycleOwner(), accounts -> {
-            accountList.clear();
-            accountList.addAll(accounts);
-            if (adapter != null) {
-                adapter.notifyDataSetChanged();
-            }
-        });
+        journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
 
         viewModel.getTransactions().observe(getViewLifecycleOwner(), transactions -> {
-            adapter = new TransactionWithJournalEntriesAdapter(transactions, accountList, getContext());
-            recyclerView.setAdapter(adapter);
+            adapter.setTransactions(transactions);
         });
 
-        if (accountType != null) {
-            viewModel.loadTransactionsForAccountType(accountType);
-        } else {
-            mainViewModel.getRecentTransactions().observe(getViewLifecycleOwner(), transactions -> {
-                adapter = new TransactionWithJournalEntriesAdapter(transactions, accountList, getContext());
-                recyclerView.setAdapter(adapter);
-            });
-        }
+        journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
+            viewModel.loadTransactions(accountType, period);
+        });
+
+        MainViewModel mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
+        mainViewModel.getAllAccounts().observe(getViewLifecycleOwner(), accounts -> {
+            adapter.setAccounts(accounts);
+        });
+
         mainViewModel.loadDashboardData();
     }
 }

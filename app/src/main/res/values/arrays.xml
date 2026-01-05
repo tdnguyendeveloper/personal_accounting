@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="period_options">
+        <item>This Month</item>
+        <item>Last Month</item>
+        <item>Last 3 Months</item>
+        <item>Last 6 Months</item>
+        <item>This Year</item>
+        <item>All Time</item>
+        <item>Custom Range</item>
+    </string-array>
+</resources>

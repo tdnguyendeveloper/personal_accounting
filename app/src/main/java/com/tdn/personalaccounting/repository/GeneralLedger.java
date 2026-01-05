@@ -41,6 +41,31 @@ public class GeneralLedger {
         }
     }
 
+    public void updateTransaction(long transactionId, String description, List<JournalEntry> entries, Date date) {
+        BigDecimal totalDebits = BigDecimal.ZERO;
+        BigDecimal totalCredits = BigDecimal.ZERO;
+
+        for (JournalEntry entry : entries) {
+            if (entry.getType() == JournalEntry.EntryType.DEBIT) {
+                totalDebits = totalDebits.add(entry.getAmount());
+            } else {
+                totalCredits = totalCredits.add(entry.getAmount());
+            }
+        }
+
+        if (totalDebits.compareTo(totalCredits) != 0) {
+            throw new IllegalArgumentException("Debits and credits do not balance");
+        }
+
+        db.transactionDao().update(new Transaction(transactionId, date, description));
+        db.journalEntryDao().deleteByTransactionId(transactionId);
+
+        for (JournalEntry entry : entries) {
+            entry.setTransactionId(transactionId);
+            db.journalEntryDao().insert(entry);
+        }
+    }
+
     public BigDecimal getBalanceForAccount(long accountId) {
         Account account = db.accountDao().getById(accountId);
         if (account == null) {

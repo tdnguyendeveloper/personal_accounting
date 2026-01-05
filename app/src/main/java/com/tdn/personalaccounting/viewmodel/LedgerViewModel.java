@@ -4,17 +4,19 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.MediatorLiveData;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
 
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 public class LedgerViewModel extends AndroidViewModel {
 
-    private final MutableLiveData<List<TransactionWithJournalEntries>> transactions = new MutableLiveData<>();
+    private final MediatorLiveData<List<TransactionWithJournalEntries>> transactions = new MediatorLiveData<>();
+    private LiveData<List<TransactionWithJournalEntries>> currentSource;
 
     public LedgerViewModel(@NonNull Application application) {
         super(application);
@@ -24,17 +26,82 @@ public class LedgerViewModel extends AndroidViewModel {
         return transactions;
     }
 
-    public void loadTransactionsForAccountType(Account.AccountType accountType) {
-        CompletableFuture.runAsync(() -> {
-            List<TransactionWithJournalEntries> transactionList = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccountType(accountType.name());
-            transactions.postValue(transactionList);
-        });
+    public void loadTransactions(Account.AccountType accountType, String period) {
+        if (currentSource != null) {
+            transactions.removeSource(currentSource);
+        }
+
+        if (period == null) return;
+        Date startDate = getStartDate(period);
+        Date endDate = getEndDate(period);
+
+        if (accountType != null) {
+            currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccountTypeBetween(accountType.name(), startDate, endDate);
+        } else {
+            currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsBetween(startDate, endDate);
+        }
+        transactions.addSource(currentSource, transactions::setValue);
     }
 
+    private Date getStartDate(String period) {
+        Calendar cal = Calendar.getInstance();
+        if (period.contains("-")) {
+            String[] dates = period.split("-");
+            cal.setTimeInMillis(Long.parseLong(dates[0]));
+        } else {
+            switch (period) {
+                case "This Month":
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case "Last Month":
+                    cal.add(Calendar.MONTH, -1);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case "Last 3 Months":
+                    cal.add(Calendar.MONTH, -3);
+                    break;
+                case "Last 6 Months":
+                    cal.add(Calendar.MONTH, -6);
+                    break;
+                case "This Year":
+                    cal.set(Calendar.MONTH, Calendar.JANUARY);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case "All Time":
+                default:
+                    cal.set(1970, Calendar.JANUARY, 1);
+                    break;
+            }
+        }
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTime();
+    }
+
+    private Date getEndDate(String period) {
+        Calendar cal = Calendar.getInstance();
+        if (period.contains("-")) {
+            String[] dates = period.split("-");
+            cal.setTimeInMillis(Long.parseLong(dates[1]));
+        } else if ("Last Month".equals(period)) {
+            cal.add(Calendar.MONTH, -1);
+            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        }
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        return cal.getTime();
+    }
+
+
     public void loadTransactionsForAccount(long accountId) {
-        CompletableFuture.runAsync(() -> {
-            List<TransactionWithJournalEntries> transactionList = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccount(accountId);
-            transactions.postValue(transactionList);
-        });
+        if (currentSource != null) {
+            transactions.removeSource(currentSource);
+        }
+        currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccount(accountId);
+        transactions.addSource(currentSource, transactions::setValue);
     }
 }

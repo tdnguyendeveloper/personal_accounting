@@ -11,15 +11,12 @@ import com.tdn.personalaccounting.LedgerActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.AccountWithBalance;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AccountBalanceAdapter extends RecyclerView.Adapter<AccountBalanceAdapter.AccountBalanceViewHolder> {
 
-    private final List<AccountWithBalance> accountList;
-
-    public AccountBalanceAdapter(List<AccountWithBalance> accountList) {
-        this.accountList = accountList;
-    }
+    private final List<AccountWithBalance> accountList = new ArrayList<>();
 
     @NonNull
     @Override
@@ -27,6 +24,12 @@ public class AccountBalanceAdapter extends RecyclerView.Adapter<AccountBalanceAd
         View itemView = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_account_balance, parent, false);
         return new AccountBalanceViewHolder(itemView);
+    }
+
+    public void setData(List<AccountWithBalance> newAccountList) {
+        this.accountList.clear();
+        this.accountList.addAll(newAccountList);
+        notifyDataSetChanged();
     }
 
     @Override

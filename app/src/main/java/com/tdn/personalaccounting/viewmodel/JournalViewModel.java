@@ -1,0 +1,104 @@
+package com.tdn.personalaccounting.viewmodel;
+
+import android.app.Application;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
+import com.tdn.personalaccounting.persistance.DatabaseClient;
+import java.math.BigDecimal;
+import java.util.Calendar;
+import java.util.Date;
+
+public class JournalViewModel extends AndroidViewModel {
+
+    private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
+    private final LiveData<BigDecimal> income;
+    private final LiveData<BigDecimal> expenses;
+
+    public JournalViewModel(@NonNull Application application) {
+        super(application);
+
+        income = Transformations.switchMap(selectedPeriod, period -> {
+            Date startDate = getStartDate(period);
+            Date endDate = getEndDate(period);
+            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getIncomeBetween(startDate, endDate);
+        });
+
+        expenses = Transformations.switchMap(selectedPeriod, period -> {
+            Date startDate = getStartDate(period);
+            Date endDate = getEndDate(period);
+            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getExpensesBetween(startDate, endDate);
+        });
+    }
+
+    public void selectPeriod(String period) {
+        selectedPeriod.setValue(period);
+    }
+
+    public LiveData<String> getSelectedPeriod() {
+        return selectedPeriod;
+    }
+
+    public LiveData<BigDecimal> getIncome() {
+        return income;
+    }
+
+    public LiveData<BigDecimal> getExpenses() {
+        return expenses;
+    }
+
+    private Date getStartDate(String period) {
+        Calendar cal = Calendar.getInstance();
+        if (period.contains("-")) {
+            String[] dates = period.split("-");
+            cal.setTimeInMillis(Long.parseLong(dates[0]));
+        } else {
+            switch (period) {
+                case "This Month":
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case "Last Month":
+                    cal.add(Calendar.MONTH, -1);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case "Last 3 Months":
+                    cal.add(Calendar.MONTH, -3);
+                    break;
+                case "Last 6 Months":
+                    cal.add(Calendar.MONTH, -6);
+                    break;
+                case "This Year":
+                    cal.set(Calendar.MONTH, Calendar.JANUARY);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case "All Time":
+                default:
+                    cal.set(1970, Calendar.JANUARY, 1);
+                    break;
+            }
+        }
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTime();
+    }
+
+    private Date getEndDate(String period) {
+        Calendar cal = Calendar.getInstance();
+        if (period.contains("-")) {
+            String[] dates = period.split("-");
+            cal.setTimeInMillis(Long.parseLong(dates[1]));
+        } else if ("Last Month".equals(period)) {
+            cal.add(Calendar.MONTH, -1);
+            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        }
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        return cal.getTime();
+    }
+}

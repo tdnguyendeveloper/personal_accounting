@@ -13,6 +13,8 @@ import androidx.core.view.WindowCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.persistance.DatabaseClient;
+import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
 
 import java.text.SimpleDateFormat;
@@ -33,6 +35,7 @@ public class AddTransactionActivity extends AppCompatActivity {
     private AddTransactionViewModel viewModel;
     private List<Account> accounts;
     private Calendar selectedDate = Calendar.getInstance();
+    private long transactionId = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,6 +62,11 @@ public class AddTransactionActivity extends AppCompatActivity {
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             debitAccountSpinner.setAdapter(adapter);
             creditAccountSpinner.setAdapter(adapter);
+
+            if (getIntent().hasExtra("transactionId")) {
+                transactionId = getIntent().getLongExtra("transactionId", -1);
+                loadTransactionData();
+            }
         });
 
         viewModel.getTransactionSaved().observe(this, saved -> {
@@ -70,9 +78,26 @@ public class AddTransactionActivity extends AppCompatActivity {
             }
         });
 
-        viewModel.loadAccounts();
-
         saveButton.setOnClickListener(v -> saveTransaction());
+    }
+
+    private void loadTransactionData() {
+        DatabaseClient.getInstance(this).getAppDatabase().transactionDao().get(transactionId).observe(this, transactionWithJournalEntries -> {
+            if (transactionWithJournalEntries != null) {
+                descriptionInput.setText(transactionWithJournalEntries.transaction.getDescription());
+                amountInput.setText(transactionWithJournalEntries.journalEntries.get(0).getAmount().toPlainString());
+                selectedDate.setTime(transactionWithJournalEntries.transaction.getDate());
+                updateDateInView();
+
+                for (int i = 0; i < accounts.size(); i++) {
+                    if (accounts.get(i).getId() == transactionWithJournalEntries.journalEntries.get(0).getAccountId()) {
+                        debitAccountSpinner.setSelection(i);
+                    } else if (accounts.get(i).getId() == transactionWithJournalEntries.journalEntries.get(1).getAccountId()) {
+                        creditAccountSpinner.setSelection(i);
+                    }
+                }
+            }
+        });
     }
 
     private void showDatePickerDialog() {
@@ -106,6 +131,6 @@ public class AddTransactionActivity extends AppCompatActivity {
         Account debitAccount = accounts.get(debitAccountSpinner.getSelectedItemPosition());
         Account creditAccount = accounts.get(creditAccountSpinner.getSelectedItemPosition());
 
-        viewModel.saveTransaction(description, debitAccount, creditAccount, amountStr, selectedDate.getTime());
+        viewModel.saveTransaction(transactionId, description, debitAccount, creditAccount, amountStr, selectedDate.getTime());
     }
 }

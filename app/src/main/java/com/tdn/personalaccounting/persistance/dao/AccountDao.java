@@ -1,5 +1,6 @@
 package com.tdn.personalaccounting.persistance.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
@@ -9,7 +10,10 @@ import java.util.List;
 @Dao
 public interface AccountDao {
     @Query("SELECT * FROM accounts")
-    List<Account> getAll();
+    LiveData<List<Account>> getAll();
+
+    @Query("SELECT COUNT(*) FROM accounts")
+    int count();
 
     @Query("SELECT * FROM accounts WHERE id = :accountId")
     Account getById(long accountId);

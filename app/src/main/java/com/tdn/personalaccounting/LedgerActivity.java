@@ -10,16 +10,10 @@ import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class LedgerActivity extends AppCompatActivity {
 
-    private RecyclerView recyclerView;
-    private TransactionWithJournalEntriesAdapter adapter;
     private LedgerViewModel viewModel;
-    private MainViewModel mainViewModel;
-    private List<Account> accountList = new ArrayList<>();
+    private TransactionWithJournalEntriesAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,32 +23,26 @@ public class LedgerActivity extends AppCompatActivity {
         long accountId = getIntent().getLongExtra("accountId", -1);
         String accountTypeStr = getIntent().getStringExtra("accountType");
 
-        recyclerView = findViewById(R.id.ledger_recycler_view);
+        RecyclerView recyclerView = findViewById(R.id.ledger_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new TransactionWithJournalEntriesAdapter(this);
+        recyclerView.setAdapter(adapter);
 
-        viewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
-        mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
-
+        MainViewModel mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
         mainViewModel.getAllAccounts().observe(this, accounts -> {
-            accountList.clear();
-            accountList.addAll(accounts);
-            if (adapter != null) {
-                adapter.notifyDataSetChanged();
-            }
+            adapter.setAccounts(accounts);
         });
 
+        viewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
         viewModel.getTransactions().observe(this, transactions -> {
-            adapter = new TransactionWithJournalEntriesAdapter(transactions, accountList, this);
-            recyclerView.setAdapter(adapter);
+            adapter.setTransactions(transactions);
         });
 
         if (accountId != -1) {
             viewModel.loadTransactionsForAccount(accountId);
         } else if (accountTypeStr != null) {
             Account.AccountType accountType = Account.AccountType.valueOf(accountTypeStr);
-            viewModel.loadTransactionsForAccountType(accountType);
+            viewModel.loadTransactions(accountType, "All Time");
         }
-
-        mainViewModel.loadDashboardData();
     }
 }
