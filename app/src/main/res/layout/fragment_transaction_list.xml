@@ -3,22 +3,45 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Spinner
+            android:id="@+id/period_spinner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="0" />
+
+        <TextView
+            android:id="@+id/date_range_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:padding="8dp"
+            android:textSize="12sp" />
+
+        <ImageButton
+            android:id="@+id/date_range_picker_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Select custom date range"
+            android:src="@android:drawable/ic_menu_my_calendar" />
+
+    </LinearLayout>
 
     <Spinner
-        android:id="@+id/period_spinner"
+        android:id="@+id/account_spinner"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:entries="@array/period_options" />
-
-    <TextView
-        android:id="@+id/selected_period_text_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="8dp"
-        android:textAppearance="@style/TextAppearance.AppCompat.Small" />
+        android:layout_height="wrap_content" />
 
     <GridLayout
         android:layout_width="match_parent"
@@ -92,6 +115,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:tabMode="fixed" />
+
+    <include layout="@layout/item_journal_entry_header" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/view_pager"

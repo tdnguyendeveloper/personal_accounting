@@ -7,6 +7,6 @@
         <item>Last 6 Months</item>
         <item>This Year</item>
         <item>All Time</item>
-        <item>Custom Range</item>
+        <item></item>
     </string-array>
 </resources>

@@ -26,7 +26,7 @@ public class LedgerViewModel extends AndroidViewModel {
         return transactions;
     }
 
-    public void loadTransactions(Account.AccountType accountType, String period) {
+    public void loadTransactions(Account.AccountType accountType, String period, long accountId) {
         if (currentSource != null) {
             transactions.removeSource(currentSource);
         }
@@ -35,7 +35,9 @@ public class LedgerViewModel extends AndroidViewModel {
         Date startDate = getStartDate(period);
         Date endDate = getEndDate(period);
 
-        if (accountType != null) {
+        if (accountId != -1) {
+            currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccountBetween(accountId, startDate, endDate);
+        } else if (accountType != null) {
             currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccountTypeBetween(accountType.name(), startDate, endDate);
         } else {
             currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsBetween(startDate, endDate);

@@ -22,7 +22,6 @@
         </activity>
         <activity android:name=".AddTransactionActivity" />
         <activity android:name=".AccountBalancesActivity" />
-<!--        <activity android:name=".AccountLedgerActivity" />-->
         <activity android:name=".LedgerActivity" />
     </application>
 

@@ -15,7 +15,7 @@ import java.util.List;
 @Dao
 public interface TransactionDao {
     @Transaction
-    @Query("SELECT * FROM transactions")
+    @Query("SELECT * FROM transactions ORDER BY date DESC")
     LiveData<List<TransactionWithJournalEntries>> getAll();
 
     @Transaction
@@ -32,19 +32,24 @@ public interface TransactionDao {
     void delete(com.tdn.personalaccounting.persistance.Transaction transaction);
 
     @Transaction
-    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId = :accountId)")
+    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId = :accountId) ORDER BY date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccount(long accountId);
 
     @Transaction
-    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :accountType))")
+    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :accountType)) ORDER BY date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountType(String accountType);
 
     @Transaction
-    @Query("SELECT * FROM transactions WHERE date BETWEEN :startDate AND :endDate")
+    @Query("SELECT * FROM transactions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsBetween(Date startDate, Date endDate);
 
     @Transaction
-    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :accountType)) AND date BETWEEN :startDate AND :endDate")
+    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId = :accountId) AND date BETWEEN :startDate AND :endDate ORDER BY date DESC")
+    LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountBetween(long accountId, Date startDate, Date endDate);
+
+
+    @Transaction
+    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :accountType)) AND date BETWEEN :startDate AND :endDate ORDER BY date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountTypeBetween(String accountType, Date startDate, Date endDate);
 
     @Query("SELECT SUM(amount) FROM journal_entries WHERE type = 'CREDIT' AND accountId IN (SELECT id FROM accounts WHERE type = 'REVENUE') AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")

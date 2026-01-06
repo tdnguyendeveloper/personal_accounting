@@ -6,19 +6,25 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
+import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 public class JournalViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
+    private final MutableLiveData<Long> selectedAccountId = new MutableLiveData<>();
+    private final LiveData<List<Account>> accounts;
     private final LiveData<BigDecimal> income;
     private final LiveData<BigDecimal> expenses;
 
     public JournalViewModel(@NonNull Application application) {
         super(application);
+
+        accounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
 
         income = Transformations.switchMap(selectedPeriod, period -> {
             Date startDate = getStartDate(period);
@@ -37,8 +43,20 @@ public class JournalViewModel extends AndroidViewModel {
         selectedPeriod.setValue(period);
     }
 
+    public void selectAccount(long accountId) {
+        selectedAccountId.setValue(accountId);
+    }
+
     public LiveData<String> getSelectedPeriod() {
         return selectedPeriod;
+    }
+
+    public LiveData<Long> getSelectedAccountId() {
+        return selectedAccountId;
+    }
+
+    public LiveData<List<Account>> getAccounts() {
+        return accounts;
     }
 
     public LiveData<BigDecimal> getIncome() {
@@ -91,9 +109,21 @@ public class JournalViewModel extends AndroidViewModel {
         if (period.contains("-")) {
             String[] dates = period.split("-");
             cal.setTimeInMillis(Long.parseLong(dates[1]));
-        } else if ("Last Month".equals(period)) {
-            cal.add(Calendar.MONTH, -1);
-            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        } else {
+            switch (period) {
+                case "Last Month":
+                    cal.add(Calendar.MONTH, -1);
+                    cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                    break;
+                case "This Month":
+                case "Last 3 Months":
+                case "Last 6 Months":
+                case "This Year":
+                case "All Time":
+                default:
+                    // For all other cases, we can use the current date as the end date
+                    break;
+            }
         }
         cal.set(Calendar.HOUR_OF_DAY, 23);
         cal.set(Calendar.MINUTE, 59);

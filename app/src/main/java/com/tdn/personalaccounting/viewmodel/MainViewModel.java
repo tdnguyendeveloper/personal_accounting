@@ -146,9 +146,4 @@ public class MainViewModel extends AndroidViewModel {
     public LiveData<List<AccountWithBalance>> getLiabilityAccountsWithBalance() {
         return liabilityAccountsWithBalance;
     }
-
-
-    public void loadDashboardData() {
-        // This is now handled automatically by LiveData
-    }
 }

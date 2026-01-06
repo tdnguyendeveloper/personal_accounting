@@ -5,24 +5,32 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.DatePicker;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
-import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.LedgerPagerAdapter;
+import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 
-import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 public class TransactionListFragment extends Fragment {
 
@@ -30,10 +38,14 @@ public class TransactionListFragment extends Fragment {
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
     private Spinner periodSpinner;
+    private TextView dateRangeText;
+    private ImageButton dateRangePickerButton;
+    private Spinner accountSpinner;
     private JournalViewModel journalViewModel;
-    private TextView selectedPeriodTextView;
     private TextView incomeTextView;
     private TextView expensesTextView;
+    private List<Account> accounts;
+    private AdapterView.OnItemSelectedListener periodSpinnerListener;
 
     @Nullable
     @Override
@@ -69,18 +81,58 @@ public class TransactionListFragment extends Fragment {
         ).attach();
 
         periodSpinner = view.findViewById(R.id.period_spinner);
-        selectedPeriodTextView = view.findViewById(R.id.selected_period_text_view);
+        dateRangeText = view.findViewById(R.id.date_range_text);
+        dateRangePickerButton = view.findViewById(R.id.date_range_picker_button);
+        accountSpinner = view.findViewById(R.id.account_spinner);
         incomeTextView = view.findViewById(R.id.income_text_view);
         expensesTextView = view.findViewById(R.id.expenses_text_view);
 
-        periodSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        ArrayAdapter<CharSequence> periodAdapter = ArrayAdapter.createFromResource(getContext(),
+                R.array.period_options, android.R.layout.simple_spinner_item);
+        periodAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        periodSpinner.setAdapter(periodAdapter);
+
+        if (savedInstanceState == null) {
+            journalViewModel.selectPeriod(periodAdapter.getItem(0).toString());
+        }
+
+        periodSpinnerListener = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 String selectedPeriod = parent.getItemAtPosition(position).toString();
-                if (selectedPeriod.equals("Custom Range")) {
-                    showDateRangePicker();
-                } else {
+                if (selectedPeriod.isEmpty()) { // This is the blank item
+                    return;
+                }
+                if (journalViewModel.getSelectedPeriod().getValue() == null || !journalViewModel.getSelectedPeriod().getValue().equals(selectedPeriod)) {
                     journalViewModel.selectPeriod(selectedPeriod);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        };
+        periodSpinner.setOnItemSelectedListener(periodSpinnerListener);
+
+        dateRangePickerButton.setOnClickListener(v -> showDateRangePicker());
+
+        journalViewModel.getAccounts().observe(getViewLifecycleOwner(), accountList -> {
+            this.accounts = accountList;
+            List<String> accountNames = new ArrayList<>();
+            accountNames.add("All Accounts");
+            accountNames.addAll(accounts.stream().map(Account::getName).collect(Collectors.toList()));
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_item, accountNames);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            accountSpinner.setAdapter(adapter);
+        });
+
+        accountSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position == 0) {
+                    journalViewModel.selectAccount(-1);
+                } else {
+                    journalViewModel.selectAccount(accounts.get(position - 1).getId());
                 }
             }
 
@@ -89,8 +141,29 @@ public class TransactionListFragment extends Fragment {
             }
         });
 
+
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
-            selectedPeriodTextView.setText(formatPeriod(period));
+            ArrayAdapter<CharSequence> adapter = (ArrayAdapter<CharSequence>) periodSpinner.getAdapter();
+            periodSpinner.setOnItemSelectedListener(null); // Detach listener
+            if (period != null && period.contains("-")) {
+                String[] dates = period.split("-");
+                SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yy", Locale.getDefault());
+                String dateRange = sdf.format(new Date(Long.parseLong(dates[0]))) + " - " + sdf.format(new Date(Long.parseLong(dates[1])));
+                dateRangeText.setText(dateRange);
+                int blankPosition = adapter.getCount() - 1;
+                if (periodSpinner.getSelectedItemPosition() != blankPosition) {
+                    periodSpinner.setSelection(blankPosition);
+                }
+            } else {
+                dateRangeText.setText(period);
+                if (period != null) {
+                    int position = adapter.getPosition(period);
+                    if (position >= 0 && periodSpinner.getSelectedItemPosition() != position) {
+                        periodSpinner.setSelection(position);
+                    }
+                }
+            }
+            periodSpinner.setOnItemSelectedListener(periodSpinnerListener); // Re-attach listener
         });
 
         journalViewModel.getIncome().observe(getViewLifecycleOwner(), income -> {
@@ -111,23 +184,41 @@ public class TransactionListFragment extends Fragment {
     }
 
     private void showDateRangePicker() {
-        MaterialDatePicker.Builder<androidx.core.util.Pair<Long, Long>> builder = MaterialDatePicker.Builder.dateRangePicker();
-        builder.setTitleText("Select a date range");
-        MaterialDatePicker<androidx.core.util.Pair<Long, Long>> picker = builder.build();
-        picker.show(getChildFragmentManager(), picker.toString());
+        LayoutInflater inflater = requireActivity().getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_date_range_picker, null);
 
-        picker.addOnPositiveButtonClickListener(selection -> {
-            journalViewModel.selectPeriod(selection.first + "-" + selection.second);
+        DatePicker startDatePicker = dialogView.findViewById(R.id.start_date_picker);
+        DatePicker endDatePicker = dialogView.findViewById(R.id.end_date_picker);
+
+        Calendar now = Calendar.getInstance();
+        startDatePicker.setMaxDate(now.getTimeInMillis());
+        endDatePicker.setMaxDate(now.getTimeInMillis());
+
+        startDatePicker.setOnDateChangedListener((view, year, month, dayOfMonth) -> {
+            Calendar startDate = Calendar.getInstance();
+            startDate.set(year, month, dayOfMonth);
+            endDatePicker.setMinDate(startDate.getTimeInMillis());
         });
-    }
 
-    private String formatPeriod(String period) {
-        if (period == null) return "";
-        if (period.contains("-")) {
-            String[] dates = period.split("-");
-            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
-            return sdf.format(new Date(Long.parseLong(dates[0]))) + " - " + sdf.format(new Date(Long.parseLong(dates[1])));
-        }
-        return period;
+        endDatePicker.setOnDateChangedListener((view, year, month, dayOfMonth) -> {
+            Calendar endDate = Calendar.getInstance();
+            endDate.set(year, month, dayOfMonth);
+            startDatePicker.setMaxDate(endDate.getTimeInMillis());
+        });
+
+        new AlertDialog.Builder(getContext())
+                .setView(dialogView)
+                .setTitle("Select Date Range")
+                .setPositiveButton("OK", (dialog, which) -> {
+                    Calendar startDate = Calendar.getInstance();
+                    startDate.set(startDatePicker.getYear(), startDatePicker.getMonth(), startDatePicker.getDayOfMonth());
+
+                    Calendar endDate = Calendar.getInstance();
+                    endDate.set(endDatePicker.getYear(), endDatePicker.getMonth(), endDatePicker.getDayOfMonth());
+
+                    journalViewModel.selectPeriod(startDate.getTimeInMillis() + "-" + endDate.getTimeInMillis());
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }
