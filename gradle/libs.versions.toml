@@ -11,6 +11,7 @@ lifecycle = "2.8.0"
 cardview = "1.0.0"
 core = "1.7.0"
 mockito = "5.11.0"
+mpandroidchart = "v3.1.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -27,6 +28,7 @@ lifecycle-livedata = { group = "androidx.lifecycle", name = "lifecycle-livedata"
 cardview = { group = "androidx.cardview", name = "cardview", version.ref = "cardview" }
 core = { group = "androidx.test", name = "core", version.ref = "core" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
+mpandroidchart = { group = "com.github.PhilJay", name = "MPAndroidChart", version.ref = "mpandroidchart" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

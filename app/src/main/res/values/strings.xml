@@ -8,8 +8,9 @@
     <string name="save">Save</string>
     <string name="date">Date</string>
     <string name="tab_all">All</string>
-    <string name="tab_income">Income</string>
+    <string name="tab_income">Incomes</string>
     <string name="tab_expenses">Expenses</string>
+    <string name="tab_analysis">Analysis</string>
     <string name="all_accounts">All Accounts</string>
     <string name="select_date_range">Select Date Range</string>
     <string name="ok">OK</string>

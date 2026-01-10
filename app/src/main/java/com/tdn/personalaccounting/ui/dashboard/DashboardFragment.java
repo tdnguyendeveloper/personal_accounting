@@ -1,5 +1,6 @@
 package com.tdn.personalaccounting.ui.dashboard;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,13 +12,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.formatter.PercentFormatter;
+import com.github.mikephil.charting.utils.ColorTemplate;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.adapter.RecentTransactionAdapter;
 import com.tdn.personalaccounting.model.AccountWithBalance;
-import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
 import java.math.BigDecimal;
@@ -35,11 +38,10 @@ public class DashboardFragment extends Fragment {
     private TextView balanceSheetTotalTextView;
     private TextView balanceSheetTotalAssetsTextView;
     private TextView balanceSheetTotalLiabilitiesTextView;
-    private RecyclerView recentTransactionsRecyclerView;
-    private RecentTransactionAdapter recentTransactionAdapter;
-    private List<Account> accountList = new ArrayList<>();
     private LinearLayout assetsContainer;
     private LinearLayout liabilitiesContainer;
+    private PieChart assetsPieChart;
+    private PieChart liabilitiesPieChart;
 
     @Nullable
     @Override
@@ -53,12 +55,35 @@ public class DashboardFragment extends Fragment {
         balanceSheetTotalTextView = root.findViewById(R.id.balance_sheet_total);
         balanceSheetTotalAssetsTextView = root.findViewById(R.id.balance_sheet_total_assets);
         balanceSheetTotalLiabilitiesTextView = root.findViewById(R.id.balance_sheet_total_liabilities);
-        recentTransactionsRecyclerView = root.findViewById(R.id.recent_transactions_recycler_view);
-        recentTransactionsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         assetsContainer = root.findViewById(R.id.assets_container);
         liabilitiesContainer = root.findViewById(R.id.liabilities_container);
+        assetsPieChart = root.findViewById(R.id.assets_pie_chart);
+        liabilitiesPieChart = root.findViewById(R.id.liabilities_pie_chart);
+
+        setupPieChart(assetsPieChart);
+        setupPieChart(liabilitiesPieChart);
 
         return root;
+    }
+
+    private void setupPieChart(PieChart pieChart) {
+        pieChart.setUsePercentValues(true);
+        pieChart.getDescription().setEnabled(false);
+        pieChart.setExtraOffsets(5, 10, 5, 5);
+        pieChart.setDragDecelerationFrictionCoef(0.95f);
+        pieChart.setDrawHoleEnabled(true);
+        pieChart.setHoleColor(Color.TRANSPARENT);
+        pieChart.setTransparentCircleColor(Color.WHITE);
+        pieChart.setTransparentCircleAlpha(110);
+        pieChart.setHoleRadius(58f);
+        pieChart.setTransparentCircleRadius(61f);
+        pieChart.setDrawCenterText(true);
+        pieChart.setRotationAngle(0);
+        pieChart.setRotationEnabled(true);
+        pieChart.setHighlightPerTapEnabled(true);
+        pieChart.getLegend().setEnabled(false);
+        pieChart.setEntryLabelColor(Color.BLACK);
+        pieChart.setEntryLabelTextSize(12f);
     }
 
     @Override
@@ -83,6 +108,7 @@ public class DashboardFragment extends Fragment {
 
         viewModel.getAssetAccountsWithBalance().observe(getViewLifecycleOwner(), accounts -> {
             assetsContainer.removeAllViews();
+            updatePieChart(assetsPieChart, "Assets", accounts);
             for (AccountWithBalance account : accounts) {
                 assetsContainer.addView(createAccountBalanceView(account.account.getName(), account.balance));
             }
@@ -98,6 +124,7 @@ public class DashboardFragment extends Fragment {
 
         viewModel.getLiabilityAccountsWithBalance().observe(getViewLifecycleOwner(), accounts -> {
             liabilitiesContainer.removeAllViews();
+            updatePieChart(liabilitiesPieChart, "Liabilities", accounts);
             for (AccountWithBalance account : accounts) {
                 liabilitiesContainer.addView(createAccountBalanceView(account.account.getName(), account.balance));
             }
@@ -109,18 +136,41 @@ public class DashboardFragment extends Fragment {
             }
             updateBalanceSheetTotal();
         });
+    }
 
-        viewModel.getAllAccounts().observe(getViewLifecycleOwner(), accounts -> {
-            accountList = accounts;
-            if (recentTransactionAdapter != null) {
-                recentTransactionsRecyclerView.getAdapter().notifyDataSetChanged();
+    private void updatePieChart(PieChart pieChart, String label, List<AccountWithBalance> accounts) {
+        List<PieEntry> entries = new ArrayList<>();
+        for (AccountWithBalance account : accounts) {
+            float balance = account.balance.abs().floatValue();
+            if (balance > 0) {
+                entries.add(new PieEntry(balance, account.account.getName()));
             }
-        });
+        }
 
-        viewModel.getRecentTransactions().observe(getViewLifecycleOwner(), transactions -> {
-            recentTransactionAdapter = new RecentTransactionAdapter(transactions, accountList, getContext());
-            recentTransactionsRecyclerView.setAdapter(recentTransactionAdapter);
-        });
+        if (entries.isEmpty()) {
+            pieChart.clear();
+            return;
+        }
+
+        PieDataSet dataSet = new PieDataSet(entries, label);
+        dataSet.setSliceSpace(3f);
+        dataSet.setSelectionShift(5f);
+
+        ArrayList<Integer> colors = new ArrayList<>();
+        for (int c : ColorTemplate.VORDIPLOM_COLORS) colors.add(c);
+        for (int c : ColorTemplate.JOYFUL_COLORS) colors.add(c);
+        for (int c : ColorTemplate.COLORFUL_COLORS) colors.add(c);
+        for (int c : ColorTemplate.LIBERTY_COLORS) colors.add(c);
+        for (int c : ColorTemplate.PASTEL_COLORS) colors.add(c);
+        colors.add(ColorTemplate.getHoloBlue());
+        dataSet.setColors(colors);
+
+        PieData data = new PieData(dataSet);
+        data.setValueFormatter(new PercentFormatter(pieChart));
+        data.setValueTextSize(11f);
+        data.setValueTextColor(Color.BLACK);
+        pieChart.setData(data);
+        pieChart.invalidate();
     }
 
     private View createAccountBalanceView(String name, BigDecimal balance) {
@@ -139,7 +189,6 @@ public class DashboardFragment extends Fragment {
 
         return layout;
     }
-
 
     private void updateBalanceSheetTotal() {
         BigDecimal liabilities = viewModel.getTotalLiabilities().getValue();

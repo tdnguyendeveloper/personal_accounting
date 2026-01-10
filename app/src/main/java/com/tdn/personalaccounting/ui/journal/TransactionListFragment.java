@@ -70,6 +70,9 @@ public class TransactionListFragment extends Fragment {
                         case 2:
                             tab.setText(R.string.tab_expenses);
                             break;
+                        case 3:
+                            tab.setText(R.string.tab_analysis);
+                            break;
                     }
                 }
         ).attach();

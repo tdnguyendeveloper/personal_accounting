@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.persistance.CategorySummary;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 import java.math.BigDecimal;
 import java.util.Calendar;
@@ -21,6 +22,7 @@ public class JournalViewModel extends AndroidViewModel {
     private final LiveData<List<Account>> accounts;
     private final LiveData<BigDecimal> income;
     private final LiveData<BigDecimal> expenses;
+    private final LiveData<List<CategorySummary>> categorySummaries;
 
     public JournalViewModel(@NonNull Application application) {
         super(application);
@@ -37,6 +39,12 @@ public class JournalViewModel extends AndroidViewModel {
             Date startDate = getStartDate(period);
             Date endDate = getEndDate(period);
             return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getExpensesBetween(startDate, endDate, Account.AccountType.EXPENSE);
+        });
+
+        categorySummaries = Transformations.switchMap(selectedPeriod, period -> {
+            Date startDate = getStartDate(period);
+            Date endDate = getEndDate(period);
+            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getCategorySummaryBetween(startDate, endDate, Account.AccountType.EXPENSE);
         });
     }
 
@@ -68,7 +76,12 @@ public class JournalViewModel extends AndroidViewModel {
         return expenses;
     }
 
+    public LiveData<List<CategorySummary>> getCategorySummaries() {
+        return categorySummaries;
+    }
+
     private Date getStartDate(String period) {
+        if (period == null) return new Date(0);
         Calendar cal = Calendar.getInstance();
         if (period.contains("-")) {
             String[] dates = period.split("-");
@@ -100,6 +113,7 @@ public class JournalViewModel extends AndroidViewModel {
     }
 
     private Date getEndDate(String period) {
+        if (period == null) return new Date();
         Calendar cal = Calendar.getInstance();
         if (period.contains("-")) {
             String[] dates = period.split("-");
