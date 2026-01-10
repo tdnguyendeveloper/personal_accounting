@@ -11,18 +11,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.tdn.personalaccounting.persistance.DatabaseClient;
 import com.tdn.personalaccounting.ui.dashboard.DashboardFragment;
 import com.tdn.personalaccounting.ui.journal.TransactionListFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
+import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
-import java.util.concurrent.CompletableFuture;
-
 public class MainActivity extends AppCompatActivity {
-
-    private static final String PREFS_NAME = "PersonalAccountingPrefs";
-    private static final String DARK_MODE_KEY = "darkMode";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,8 +25,8 @@ public class MainActivity extends AppCompatActivity {
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
-        SharedPreferences sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        if (sharedPreferences.getBoolean(DARK_MODE_KEY, false)) {
+        SharedPreferences sharedPreferences = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        if (sharedPreferences.getBoolean(Constants.DARK_MODE_KEY, false)) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         } else {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
@@ -70,10 +65,6 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        CompletableFuture.runAsync(() -> {
-            if (DatabaseClient.getInstance(this).getAppDatabase().accountDao().count() == 0) {
-                SampleDataHelper.addSampleData(this);
-            }
-        });
+        DataHelper.init(this);
     }
 }

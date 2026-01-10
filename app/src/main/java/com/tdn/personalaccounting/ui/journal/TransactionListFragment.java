@@ -68,13 +68,13 @@ public class TransactionListFragment extends Fragment {
                 (tab, position) -> {
                     switch (position) {
                         case 0:
-                            tab.setText("All");
+                            tab.setText(R.string.tab_all);
                             break;
                         case 1:
-                            tab.setText("Income");
+                            tab.setText(R.string.tab_income);
                             break;
                         case 2:
-                            tab.setText("Expenses");
+                            tab.setText(R.string.tab_expenses);
                             break;
                     }
                 }
@@ -119,7 +119,7 @@ public class TransactionListFragment extends Fragment {
         journalViewModel.getAccounts().observe(getViewLifecycleOwner(), accountList -> {
             this.accounts = accountList;
             List<String> accountNames = new ArrayList<>();
-            accountNames.add("All Accounts");
+            accountNames.add(getString(R.string.all_accounts));
             accountNames.addAll(accounts.stream().map(Account::getName).collect(Collectors.toList()));
             ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_item, accountNames);
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -208,8 +208,8 @@ public class TransactionListFragment extends Fragment {
 
         new AlertDialog.Builder(getContext())
                 .setView(dialogView)
-                .setTitle("Select Date Range")
-                .setPositiveButton("OK", (dialog, which) -> {
+                .setTitle(R.string.select_date_range)
+                .setPositiveButton(R.string.ok, (dialog, which) -> {
                     Calendar startDate = Calendar.getInstance();
                     startDate.set(startDatePicker.getYear(), startDatePicker.getMonth(), startDatePicker.getDayOfMonth());
 
@@ -218,7 +218,7 @@ public class TransactionListFragment extends Fragment {
 
                     journalViewModel.selectPeriod(startDate.getTimeInMillis() + "-" + endDate.getTimeInMillis());
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 }

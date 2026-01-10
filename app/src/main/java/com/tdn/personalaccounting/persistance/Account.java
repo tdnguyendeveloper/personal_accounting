@@ -3,8 +3,6 @@ package com.tdn.personalaccounting.persistance;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-import java.math.BigDecimal;
-
 @Entity(tableName = "accounts")
 public class Account {
     @PrimaryKey(autoGenerate = true)
@@ -16,7 +14,7 @@ public class Account {
         ASSET,
         LIABILITY,
         EQUITY,
-        REVENUE,
+        INCOME,
         EXPENSE
     }
 

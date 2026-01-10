@@ -76,14 +76,14 @@ public class LedgerFragment extends Fragment {
                 int position = viewHolder.getAdapterPosition();
                 TransactionWithJournalEntries transaction = (TransactionWithJournalEntries) adapter.getItemAt(position);
                 new AlertDialog.Builder(getContext())
-                        .setTitle("Delete Transaction")
-                        .setMessage("Are you sure you want to delete this transaction?")
-                        .setPositiveButton(android.R.string.yes, (dialog, which) -> {
+                        .setTitle(R.string.delete_transaction_title)
+                        .setMessage(R.string.delete_transaction_message)
+                        .setPositiveButton(R.string.yes, (dialog, which) -> {
                             CompletableFuture.runAsync(() -> {
                                 DatabaseClient.getInstance(getContext()).getAppDatabase().transactionDao().delete(transaction.transaction);
                             });
                         })
-                        .setNegativeButton(android.R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
+                        .setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
                         .show();
             }
         });

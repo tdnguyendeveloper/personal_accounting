@@ -45,7 +45,7 @@ public class DashboardViewModel extends AndroidViewModel {
             totalAssets.postValue(generalLedger.getBalanceForAccountType(Account.AccountType.ASSET));
             totalLiabilities.postValue(generalLedger.getBalanceForAccountType(Account.AccountType.LIABILITY));
             totalEquity.postValue(generalLedger.getBalanceForAccountType(Account.AccountType.EQUITY));
-            BigDecimal totalRevenue = generalLedger.getBalanceForAccountType(Account.AccountType.REVENUE);
+            BigDecimal totalRevenue = generalLedger.getBalanceForAccountType(Account.AccountType.INCOME);
             BigDecimal totalExpenses = generalLedger.getBalanceForAccountType(Account.AccountType.EXPENSE);
             netIncome.postValue(totalRevenue.subtract(totalExpenses));
         });

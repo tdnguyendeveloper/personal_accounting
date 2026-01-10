@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
-import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
 
 import java.text.SimpleDateFormat;
@@ -71,10 +71,10 @@ public class AddTransactionActivity extends AppCompatActivity {
 
         viewModel.getTransactionSaved().observe(this, saved -> {
             if (saved) {
-                Toast.makeText(this, "Transaction saved", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.transaction_saved), Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "Error saving transaction", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.error_saving_transaction), Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -114,8 +114,7 @@ public class AddTransactionActivity extends AppCompatActivity {
     }
 
     private void updateDateInView() {
-        String myFormat = "MM/dd/yy"; //In which you need put here
-        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FORMAT_SHORT, Locale.US);
         dateInput.setText(sdf.format(selectedDate.getTime()));
     }
 
@@ -124,7 +123,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         String amountStr = amountInput.getText().toString();
 
         if (description.isEmpty() || amountStr.isEmpty()) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.please_fill_all_fields), Toast.LENGTH_SHORT).show();
             return;
         }
 

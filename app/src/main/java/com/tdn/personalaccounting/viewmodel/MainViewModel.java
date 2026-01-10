@@ -47,7 +47,7 @@ public class MainViewModel extends AndroidViewModel {
         assetAccountsWithBalance = createAccountBalanceListLiveData(allAccounts, generalLedger, Account.AccountType.ASSET);
         liabilityAccountsWithBalance = createAccountBalanceListLiveData(allAccounts, generalLedger, Account.AccountType.LIABILITY);
 
-        income = createBalanceLiveData(allAccounts, generalLedger, Account.AccountType.REVENUE);
+        income = createBalanceLiveData(allAccounts, generalLedger, Account.AccountType.INCOME);
         expenses = createBalanceLiveData(allAccounts, generalLedger, Account.AccountType.EXPENSE);
 
         totalEquity.addSource(baseEquity, value -> updateTotalEquity());

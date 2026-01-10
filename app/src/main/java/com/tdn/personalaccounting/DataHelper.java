@@ -12,8 +12,18 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.concurrent.CompletableFuture;
 
-public class SampleDataHelper {
+public class DataHelper {
+
+    public static void init (Context context){
+
+        CompletableFuture.runAsync(() -> {
+            if (DatabaseClient.getInstance(context).getAppDatabase().accountDao().count() == 0) {
+                DataHelper.addSampleData(context);
+            }
+        });
+    }
 
     public static void addSampleData(Context context) {
         GeneralLedger generalLedger = new GeneralLedger(DatabaseClient.getInstance(context).getAppDatabase());
@@ -26,8 +36,8 @@ public class SampleDataHelper {
         long creditCardId = accountDao.insert(new Account(0, "Credit Card", Account.AccountType.LIABILITY));
         long studentLoanId = accountDao.insert(new Account(0, "Student Loan", Account.AccountType.LIABILITY));
         long openingBalanceId = accountDao.insert(new Account(0, "Opening Balance", Account.AccountType.EQUITY));
-        long salaryId = accountDao.insert(new Account(0, "Salary", Account.AccountType.REVENUE));
-        long freelanceIncomeId = accountDao.insert(new Account(0, "Freelance Income", Account.AccountType.REVENUE));
+        long salaryId = accountDao.insert(new Account(0, "Salary", Account.AccountType.INCOME));
+        long freelanceIncomeId = accountDao.insert(new Account(0, "Freelance Income", Account.AccountType.INCOME));
         long rentId = accountDao.insert(new Account(0, "Rent", Account.AccountType.EXPENSE));
         long groceriesId = accountDao.insert(new Account(0, "Groceries", Account.AccountType.EXPENSE));
         long utilitiesId = accountDao.insert(new Account(0, "Utilities", Account.AccountType.EXPENSE));
@@ -36,7 +46,7 @@ public class SampleDataHelper {
         long insuranceId = accountDao.insert(new Account(0, "Insurance", Account.AccountType.EXPENSE));
         long diningOutId = accountDao.insert(new Account(0, "Dining Out", Account.AccountType.EXPENSE));
         long shoppingId = accountDao.insert(new Account(0, "Shopping", Account.AccountType.EXPENSE));
-        long investmentDividendsId = accountDao.insert(new Account(0, "Investment Dividends", Account.AccountType.REVENUE));
+        long investmentDividendsId = accountDao.insert(new Account(0, "Investment Dividends", Account.AccountType.INCOME));
 
         Calendar cal = Calendar.getInstance();
         Date today = cal.getTime();

@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
+import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 import java.math.BigDecimal;
@@ -73,28 +74,22 @@ public class JournalViewModel extends AndroidViewModel {
             String[] dates = period.split("-");
             cal.setTimeInMillis(Long.parseLong(dates[0]));
         } else {
-            switch (period) {
-                case "This Month":
-                    cal.set(Calendar.DAY_OF_MONTH, 1);
-                    break;
-                case "Last Month":
-                    cal.add(Calendar.MONTH, -1);
-                    cal.set(Calendar.DAY_OF_MONTH, 1);
-                    break;
-                case "Last 3 Months":
-                    cal.add(Calendar.MONTH, -3);
-                    break;
-                case "Last 6 Months":
-                    cal.add(Calendar.MONTH, -6);
-                    break;
-                case "This Year":
-                    cal.set(Calendar.MONTH, Calendar.JANUARY);
-                    cal.set(Calendar.DAY_OF_MONTH, 1);
-                    break;
-                case "All Time":
-                default:
-                    cal.set(1970, Calendar.JANUARY, 1);
-                    break;
+            if (period.equals(getApplication().getString(R.string.period_this_month))) {
+                cal.set(Calendar.DAY_OF_MONTH, 1);
+            } else if (period.equals(getApplication().getString(R.string.period_last_month))) {
+                cal.add(Calendar.MONTH, -1);
+                cal.set(Calendar.DAY_OF_MONTH, 1);
+            } else if (period.equals(getApplication().getString(R.string.period_last_3_months))) {
+                cal.add(Calendar.MONTH, -3);
+            } else if (period.equals(getApplication().getString(R.string.period_last_6_months))) {
+                cal.add(Calendar.MONTH, -6);
+            } else if (period.equals(getApplication().getString(R.string.period_this_year))) {
+                cal.set(Calendar.MONTH, Calendar.JANUARY);
+                cal.set(Calendar.DAY_OF_MONTH, 1);
+            } else if (period.equals(getApplication().getString(R.string.period_all_time))) {
+                cal.set(1970, Calendar.JANUARY, 1);
+            } else {
+                cal.set(1970, Calendar.JANUARY, 1);
             }
         }
         cal.set(Calendar.HOUR_OF_DAY, 0);
@@ -110,19 +105,9 @@ public class JournalViewModel extends AndroidViewModel {
             String[] dates = period.split("-");
             cal.setTimeInMillis(Long.parseLong(dates[1]));
         } else {
-            switch (period) {
-                case "Last Month":
-                    cal.add(Calendar.MONTH, -1);
-                    cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-                    break;
-                case "This Month":
-                case "Last 3 Months":
-                case "Last 6 Months":
-                case "This Year":
-                case "All Time":
-                default:
-                    // For all other cases, we can use the current date as the end date
-                    break;
+            if (period.equals(getApplication().getString(R.string.period_last_month))) {
+                cal.add(Calendar.MONTH, -1);
+                cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
             }
         }
         cal.set(Calendar.HOUR_OF_DAY, 23);

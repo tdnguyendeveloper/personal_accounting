@@ -14,11 +14,9 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.util.Constants;
 
 public class SettingsFragment extends Fragment {
-
-    private static final String PREFS_NAME = "PersonalAccountingPrefs";
-    private static final String DARK_MODE_KEY = "darkMode";
 
     @Nullable
     @Override
@@ -27,13 +25,13 @@ public class SettingsFragment extends Fragment {
 
         SwitchMaterial darkModeSwitch = root.findViewById(R.id.dark_mode_switch);
 
-        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        boolean isDarkMode = sharedPreferences.getBoolean(DARK_MODE_KEY, false);
+        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        boolean isDarkMode = sharedPreferences.getBoolean(Constants.DARK_MODE_KEY, false);
         darkModeSwitch.setChecked(isDarkMode);
 
         darkModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             SharedPreferences.Editor editor = sharedPreferences.edit();
-            editor.putBoolean(DARK_MODE_KEY, isChecked);
+            editor.putBoolean(Constants.DARK_MODE_KEY, isChecked);
             editor.apply();
 
             if (isChecked) {

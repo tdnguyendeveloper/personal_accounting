@@ -65,7 +65,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Income"
+                    android:text="@string/income_label"
                     android:textColor="?attr/textSecondaryColor" />
 
                 <TextView
@@ -95,7 +95,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Expenses"
+                    android:text="@string/expenses_label"
                     android:textColor="?attr/textSecondaryColor" />
 
                 <TextView

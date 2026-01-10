@@ -17,7 +17,7 @@ public class LedgerPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case 1:
-                return LedgerFragment.newInstance(Account.AccountType.REVENUE);
+                return LedgerFragment.newInstance(Account.AccountType.INCOME);
             case 2:
                 return LedgerFragment.newInstance(Account.AccountType.EXPENSE);
             default:
