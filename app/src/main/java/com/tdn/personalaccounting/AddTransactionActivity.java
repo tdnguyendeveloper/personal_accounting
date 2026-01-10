@@ -8,13 +8,11 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
-import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
 
 import java.text.SimpleDateFormat;
@@ -23,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-public class AddTransactionActivity extends AppCompatActivity {
+public class AddTransactionActivity extends BaseActivity {
 
     private EditText descriptionInput;
     private EditText dateInput;
@@ -31,6 +29,7 @@ public class AddTransactionActivity extends AppCompatActivity {
     private Spinner debitAccountSpinner;
     private Spinner creditAccountSpinner;
     private Button saveButton;
+    private Button cancelButton;
 
     private AddTransactionViewModel viewModel;
     private List<Account> accounts;
@@ -51,6 +50,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         debitAccountSpinner = findViewById(R.id.debit_account_spinner);
         creditAccountSpinner = findViewById(R.id.credit_account_spinner);
         saveButton = findViewById(R.id.save_transaction_button);
+        cancelButton = findViewById(R.id.cancel_transaction_button);
 
         updateDateInView();
         dateInput.setOnClickListener(v -> showDatePickerDialog());
@@ -79,6 +79,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         });
 
         saveButton.setOnClickListener(v -> saveTransaction());
+        cancelButton.setOnClickListener(v -> finish());
     }
 
     private void loadTransactionData() {
@@ -114,7 +115,8 @@ public class AddTransactionActivity extends AppCompatActivity {
     }
 
     private void updateDateInView() {
-        SimpleDateFormat sdf = new SimpleDateFormat(Constants.DATE_FORMAT_SHORT, Locale.US);
+        String dateFormat = getString(R.string.date_format_short);
+        SimpleDateFormat sdf = new SimpleDateFormat(dateFormat, Locale.getDefault());
         dateInput.setText(sdf.format(selectedDate.getTime()));
     }
 

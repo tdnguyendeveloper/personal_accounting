@@ -6,39 +6,40 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.DatePicker;
 import android.widget.ImageButton;
-import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.viewpager2.widget.ViewPager2;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.adapter.LedgerPagerAdapter;
+import com.tdn.personalaccounting.adapter.TransactionWithJournalEntriesAdapter;
 import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.persistance.DatabaseClient;
+import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
+import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 public class TransactionListFragment extends Fragment {
 
-    private LedgerPagerAdapter ledgerPagerAdapter;
-    private ViewPager2 viewPager;
-    private TabLayout tabLayout;
+    private ChipGroup periodTypeChipGroup;
     private ChipGroup periodChipGroup;
-    private ImageButton customDateButton;
     private ChipGroup accountChipGroup;
     private JournalViewModel journalViewModel;
-    private TextView incomeTextView;
-    private TextView expensesTextView;
+    private LedgerViewModel ledgerViewModel;
+    private TransactionWithJournalEntriesAdapter adapter;
     private List<Account> accounts;
 
     @Nullable
@@ -52,190 +53,222 @@ public class TransactionListFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
+        ledgerViewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
 
-        ledgerPagerAdapter = new LedgerPagerAdapter(this);
-        viewPager = view.findViewById(R.id.view_pager);
-        viewPager.setAdapter(ledgerPagerAdapter);
-
-        tabLayout = view.findViewById(R.id.tab_layout);
-        new TabLayoutMediator(tabLayout, viewPager,
-                (tab, position) -> {
-                    switch (position) {
-                        case 0:
-                            tab.setText(R.string.tab_all);
-                            break;
-                        case 1:
-                            tab.setText(R.string.tab_income);
-                            break;
-                        case 2:
-                            tab.setText(R.string.tab_expenses);
-                            break;
-                        case 3:
-                            tab.setText(R.string.tab_analysis);
-                            break;
-                    }
-                }
-        ).attach();
-
+        periodTypeChipGroup = view.findViewById(R.id.period_type_chip_group);
         periodChipGroup = view.findViewById(R.id.period_chip_group);
-        customDateButton = view.findViewById(R.id.custom_date_button);
+        ImageButton customDateButton = view.findViewById(R.id.custom_date_button);
         accountChipGroup = view.findViewById(R.id.account_chip_group);
-        incomeTextView = view.findViewById(R.id.income_text_view);
-        expensesTextView = view.findViewById(R.id.expenses_text_view);
 
-        setupPeriodChips();
+        RecyclerView recyclerView = view.findViewById(R.id.ledger_recycler_view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new TransactionWithJournalEntriesAdapter(requireContext());
+        recyclerView.setAdapter(adapter);
 
-        customDateButton.setOnClickListener(v -> showDateRangePicker());
-
-        journalViewModel.getAccounts().observe(getViewLifecycleOwner(), accountList -> {
-            this.accounts = accountList;
-            populateAccountChips();
-        });
-
-        journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
-            updatePeriodSelection(period);
-        });
-
-        journalViewModel.getIncome().observe(getViewLifecycleOwner(), income -> {
-            if (income != null) {
-                incomeTextView.setText(String.format(Locale.getDefault(), "$%.2f", income));
-            } else {
-                incomeTextView.setText("$0.00");
-            }
-        });
-
-        journalViewModel.getExpenses().observe(getViewLifecycleOwner(), expenses -> {
-            if (expenses != null) {
-                expensesTextView.setText(String.format(Locale.getDefault(), "$%.2f", expenses));
-            } else {
-                expensesTextView.setText("$0.00");
-            }
-        });
-    }
-
-    private void setupPeriodChips() {
-        String[] periods = getResources().getStringArray(R.array.period_options);
-        periodChipGroup.removeAllViews();
-        for (String period : periods) {
-            if (period.isEmpty()) continue;
-            Chip chip = new Chip(getContext());
-            chip.setText(period);
-            chip.setCheckable(true);
-            chip.setCheckedIconVisible(false);
-            chip.setId(View.generateViewId());
-            chip.setTag(period);
-            periodChipGroup.addView(chip);
-        }
-
+        setupPeriodTypeChips();
+        
         periodChipGroup.setOnCheckedChangeListener((group, checkedId) -> {
             Chip chip = group.findViewById(checkedId);
             if (chip != null) {
-                String period = (String) chip.getTag();
-                if (period != null && !period.equals(journalViewModel.getSelectedPeriod().getValue())) {
-                    journalViewModel.selectPeriod(period);
+                String tag = (String) chip.getTag();
+                if (tag != null) {
+                    journalViewModel.selectPeriod(tag);
                 }
             }
         });
-
-        // Set initial selection
-        if (journalViewModel.getSelectedPeriod().getValue() == null) {
-            journalViewModel.selectPeriod(periods[0]);
-        }
-    }
-
-    private void updatePeriodSelection(String period) {
-        if (period == null) return;
-
-        boolean found = false;
-        for (int i = 0; i < periodChipGroup.getChildCount(); i++) {
-            Chip chip = (Chip) periodChipGroup.getChildAt(i);
-            if (period.equals(chip.getTag())) {
-                if (!chip.isChecked()) {
-                    chip.setChecked(true);
-                }
-                found = true;
-                break;
-            }
-        }
-
-        if (!found) {
-            periodChipGroup.clearCheck();
-            // If it's a custom range, we could potentially add a temporary chip or just show the icon as active
-        }
-    }
-
-    private void populateAccountChips() {
-        accountChipGroup.removeAllViews();
-
-        Chip allChip = new Chip(getContext());
-        allChip.setText(R.string.all_accounts);
-        allChip.setCheckable(true);
-        allChip.setCheckedIconVisible(false);
-        allChip.setId(View.generateViewId());
-        allChip.setTag(-1L);
-        accountChipGroup.addView(allChip);
-
-        if (accounts != null) {
-            for (Account account : accounts) {
-                Chip chip = new Chip(getContext());
-                chip.setText(account.getName());
-                chip.setCheckable(true);
-                chip.setCheckedIconVisible(false);
-                chip.setId(View.generateViewId());
-                chip.setTag(account.getId());
-                accountChipGroup.addView(chip);
-            }
-        }
 
         accountChipGroup.setOnCheckedChangeListener((group, checkedId) -> {
             Chip chip = group.findViewById(checkedId);
             if (chip != null) {
                 Long accountId = (Long) chip.getTag();
                 if (accountId != null) {
-                    journalViewModel.selectAccount(accountId.intValue());
+                    journalViewModel.selectAccount(accountId);
                 }
             }
         });
 
-        if (accountChipGroup.getCheckedChipId() == View.NO_ID) {
-            allChip.setChecked(true);
+        customDateButton.setOnClickListener(v -> showDateRangePicker());
+
+        journalViewModel.getAccounts().observe(getViewLifecycleOwner(), accountList -> {
+            this.accounts = accountList;
+            adapter.setAccounts(accountList);
+            populateAccountChips();
+        });
+
+        ledgerViewModel.getTransactions().observe(getViewLifecycleOwner(), transactions -> adapter.setTransactions(transactions));
+
+        journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> loadData());
+        journalViewModel.getSelectedAccountId().observe(getViewLifecycleOwner(), accountId -> loadData());
+
+        setupSwipeToDelete(recyclerView);
+
+        // Initialize with Monthly
+        periodTypeChipGroup.check(R.id.chip_monthly);
+    }
+
+    private void setupSwipeToDelete(RecyclerView recyclerView) {
+        ItemTouchHelper itemTouchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public int getSwipeDirs(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+                if (viewHolder instanceof TransactionWithJournalEntriesAdapter.HeaderViewHolder) {
+                    return 0;
+                }
+                return super.getSwipeDirs(recyclerView, viewHolder);
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) return;
+
+                Object item = adapter.getItemAt(position);
+                if (item instanceof TransactionWithJournalEntries) {
+                    TransactionWithJournalEntries transaction = (TransactionWithJournalEntries) item;
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.delete_transaction_title)
+                            .setMessage(R.string.delete_transaction_message)
+                            .setPositiveButton(R.string.yes, (dialog, which) -> CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().transactionDao().delete(transaction.transaction)))
+                            .setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
+                            .show();
+                }
+            }
+        });
+        itemTouchHelper.attachToRecyclerView(recyclerView);
+    }
+
+    private void loadData() {
+        String period = journalViewModel.getSelectedPeriod().getValue();
+        Long accountId = journalViewModel.getSelectedAccountId().getValue();
+        if (accountId == null) {
+            accountId = -1L;
         }
+        ledgerViewModel.loadTransactions(null, period, accountId);
+    }
+
+    private void setupPeriodTypeChips() {
+        periodTypeChipGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == R.id.chip_weekly) {
+                populateWeeklyChips();
+            } else if (checkedId == R.id.chip_monthly) {
+                populateMonthlyChips();
+            } else if (checkedId == R.id.chip_yearly) {
+                populateYearlyChips();
+            } else if (checkedId == R.id.chip_all_time) {
+                journalViewModel.selectPeriod("ALL_TIME");
+                periodChipGroup.removeAllViews();
+            }
+        });
+    }
+
+    private void populateWeeklyChips() {
+        periodChipGroup.removeAllViews();
+        Calendar cal = Calendar.getInstance();
+        SimpleDateFormat sdf = new SimpleDateFormat("MMM d", Locale.getDefault());
+
+        for (int i = 0; i < 8; i++) {
+            Calendar startOfWeek = (Calendar) cal.clone();
+            startOfWeek.set(Calendar.DAY_OF_WEEK, startOfWeek.getFirstDayOfWeek());
+            Calendar endOfWeek = (Calendar) startOfWeek.clone();
+            endOfWeek.add(Calendar.DAY_OF_YEAR, 6);
+
+            String label = i == 0 ? getString(R.string.this_week) : sdf.format(startOfWeek.getTime()) + " - " + sdf.format(endOfWeek.getTime());
+            String tag = startOfWeek.getTimeInMillis() + "-" + endOfWeek.getTimeInMillis();
+            
+            addPeriodChip(label, tag, i == 0);
+            cal.add(Calendar.WEEK_OF_YEAR, -1);
+        }
+    }
+
+    private void populateMonthlyChips() {
+        periodChipGroup.removeAllViews();
+        Calendar cal = Calendar.getInstance();
+        SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
+
+        for (int i = 0; i < 12; i++) {
+            String label = i == 0 ? getString(R.string.this_month) : sdf.format(cal.getTime());
+            
+            Calendar startOfMonth = (Calendar) cal.clone();
+            startOfMonth.set(Calendar.DAY_OF_MONTH, 1);
+            Calendar endOfMonth = (Calendar) cal.clone();
+            endOfMonth.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+            
+            String tag = startOfMonth.getTimeInMillis() + "-" + endOfMonth.getTimeInMillis();
+            addPeriodChip(label, tag, i == 0);
+            cal.add(Calendar.MONTH, -1);
+        }
+    }
+
+    private void populateYearlyChips() {
+        periodChipGroup.removeAllViews();
+        Calendar cal = Calendar.getInstance();
+        for (int i = 0; i < 5; i++) {
+            int year = cal.get(Calendar.YEAR);
+            String label = i == 0 ? getString(R.string.this_year) : String.valueOf(year);
+            
+            Calendar startOfYear = (Calendar) cal.clone();
+            startOfYear.set(Calendar.MONTH, Calendar.JANUARY);
+            startOfYear.set(Calendar.DAY_OF_MONTH, 1);
+            Calendar endOfYear = (Calendar) cal.clone();
+            endOfYear.set(Calendar.MONTH, Calendar.DECEMBER);
+            endOfYear.set(Calendar.DAY_OF_MONTH, 31);
+
+            String tag = startOfYear.getTimeInMillis() + "-" + endOfYear.getTimeInMillis();
+            addPeriodChip(label, tag, i == 0);
+            cal.add(Calendar.YEAR, -1);
+        }
+    }
+
+    private void addPeriodChip(String label, String tag, boolean checked) {
+        Chip chip = (Chip) getLayoutInflater().inflate(R.layout.layout_chip_choice, periodChipGroup, false);
+        chip.setId(View.generateViewId());
+        chip.setText(label);
+        chip.setTag(tag);
+        periodChipGroup.addView(chip);
+        if (checked) {
+            periodChipGroup.check(chip.getId());
+        }
+    }
+
+    private void populateAccountChips() {
+        accountChipGroup.removeAllViews();
+        Chip allChip = (Chip) getLayoutInflater().inflate(R.layout.layout_chip_choice, accountChipGroup, false);
+        allChip.setId(View.generateViewId());
+        allChip.setText(R.string.all_accounts);
+        allChip.setTag(-1L);
+        accountChipGroup.addView(allChip);
+
+        if (accounts != null) {
+            for (Account account : accounts) {
+                Chip chip = (Chip) getLayoutInflater().inflate(R.layout.layout_chip_choice, accountChipGroup, false);
+                chip.setId(View.generateViewId());
+                chip.setText(account.getName());
+                chip.setTag(account.getId());
+                accountChipGroup.addView(chip);
+            }
+        }
+        accountChipGroup.check(allChip.getId());
     }
 
     private void showDateRangePicker() {
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.dialog_date_range_picker, null);
-
         DatePicker startDatePicker = dialogView.findViewById(R.id.start_date_picker);
         DatePicker endDatePicker = dialogView.findViewById(R.id.end_date_picker);
 
-        Calendar now = Calendar.getInstance();
-        startDatePicker.setMaxDate(now.getTimeInMillis());
-        endDatePicker.setMaxDate(now.getTimeInMillis());
-
-        startDatePicker.setOnDateChangedListener((view, year, month, dayOfMonth) -> {
-            Calendar startDate = Calendar.getInstance();
-            startDate.set(year, month, dayOfMonth);
-            endDatePicker.setMinDate(startDate.getTimeInMillis());
-        });
-
-        endDatePicker.setOnDateChangedListener((view, year, month, dayOfMonth) -> {
-            Calendar endDate = Calendar.getInstance();
-            endDate.set(year, month, dayOfMonth);
-            startDatePicker.setMaxDate(endDate.getTimeInMillis());
-        });
-
-        new AlertDialog.Builder(getContext())
+        new AlertDialog.Builder(requireContext())
                 .setView(dialogView)
                 .setTitle(R.string.select_date_range)
                 .setPositiveButton(R.string.ok, (dialog, which) -> {
-                    Calendar startDate = Calendar.getInstance();
-                    startDate.set(startDatePicker.getYear(), startDatePicker.getMonth(), startDatePicker.getDayOfMonth());
-
-                    Calendar endDate = Calendar.getInstance();
-                    endDate.set(endDatePicker.getYear(), endDatePicker.getMonth(), endDatePicker.getDayOfMonth());
-
-                    journalViewModel.selectPeriod(startDate.getTimeInMillis() + "-" + endDate.getTimeInMillis());
+                    Calendar start = Calendar.getInstance();
+                    start.set(startDatePicker.getYear(), startDatePicker.getMonth(), startDatePicker.getDayOfMonth(), 0, 0, 0);
+                    Calendar end = Calendar.getInstance();
+                    end.set(endDatePicker.getYear(), endDatePicker.getMonth(), endDatePicker.getDayOfMonth(), 23, 59, 59);
+                    journalViewModel.selectPeriod(start.getTimeInMillis() + "-" + end.getTimeInMillis());
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

@@ -24,8 +24,43 @@
                 android:id="@+id/dark_mode_switch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Enable Dark Mode"
+                android:text="@string/dark_mode"
                 android:textColor="?android:attr/textColorPrimary" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="?android:attr/listDivider" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/language"
+                android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                android:textColor="?attr/textSecondaryColor" />
+
+            <RadioGroup
+                android:id="@+id/language_radio_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/radio_english"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/english" />
+
+                <RadioButton
+                    android:id="@+id/radio_vietnamese"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/vietnamese" />
+
+            </RadioGroup>
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>

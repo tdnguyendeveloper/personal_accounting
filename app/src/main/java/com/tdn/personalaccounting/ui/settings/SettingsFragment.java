@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RadioGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,8 +25,11 @@ public class SettingsFragment extends Fragment {
         View root = inflater.inflate(R.layout.fragment_settings, container, false);
 
         SwitchMaterial darkModeSwitch = root.findViewById(R.id.dark_mode_switch);
+        RadioGroup languageRadioGroup = root.findViewById(R.id.language_radio_group);
 
         SharedPreferences sharedPreferences = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        
+        // Dark Mode
         boolean isDarkMode = sharedPreferences.getBoolean(Constants.DARK_MODE_KEY, false);
         darkModeSwitch.setChecked(isDarkMode);
 
@@ -38,6 +42,27 @@ public class SettingsFragment extends Fragment {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
             } else {
                 AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+            }
+        });
+
+        // Language
+        String currentLanguage = sharedPreferences.getString(Constants.LANGUAGE_KEY, "en");
+        if ("vi".equals(currentLanguage)) {
+            languageRadioGroup.check(R.id.radio_vietnamese);
+        } else {
+            languageRadioGroup.check(R.id.radio_english);
+        }
+
+        languageRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            String newLanguage = (checkedId == R.id.radio_vietnamese) ? "vi" : "en";
+
+            if (!newLanguage.equals(sharedPreferences.getString(Constants.LANGUAGE_KEY, "en"))) {
+                SharedPreferences.Editor editor = sharedPreferences.edit();
+                editor.putString(Constants.LANGUAGE_KEY, newLanguage);
+                editor.apply();
+                
+                // Use recreate() for a smoother transition that stays on the current fragment
+                requireActivity().recreate();
             }
         });
 

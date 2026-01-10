@@ -1,11 +1,7 @@
 package com.tdn.personalaccounting;
 
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.view.WindowCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -14,23 +10,15 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.dashboard.DashboardFragment;
 import com.tdn.personalaccounting.ui.journal.TransactionListFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
-import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-
-        SharedPreferences sharedPreferences = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
-        if (sharedPreferences.getBoolean(Constants.DARK_MODE_KEY, false)) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-        } else {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-        }
 
         setContentView(R.layout.activity_main);
 

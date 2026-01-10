@@ -36,7 +36,7 @@ public class TransactionListActivity extends AppCompatActivity {
         TransactionListViewModel viewModel = new ViewModelProvider(this).get(TransactionListViewModel.class);
         MainViewModel mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
-        mainViewModel.getAllAccounts().observe(this, accounts -> adapter.setAccounts(accounts));
+//        mainViewModel.getAllAccounts().observe(this, accounts -> adapter.setAccounts(accounts));
         viewModel.getTransactionList().observe(this, transactions -> adapter.setTransactions(transactions));
     }
 }

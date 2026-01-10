@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 
 public class CategorySummary {
     private String categoryName;
-    private BigDecimal totalAmount;
+    private double totalAmount;
 
-    public CategorySummary(String categoryName, BigDecimal totalAmount) {
+    public CategorySummary(String categoryName, double totalAmount) {
         this.categoryName = categoryName;
         this.totalAmount = totalAmount;
     }
@@ -15,7 +15,7 @@ public class CategorySummary {
         return categoryName;
     }
 
-    public BigDecimal getTotalAmount() {
+    public double getTotalAmount() {
         return totalAmount;
     }
 }

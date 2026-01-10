@@ -111,9 +111,9 @@ public class LedgerFragment extends Fragment {
         journalViewModel.getSelectedAccountId().observe(getViewLifecycleOwner(), accountId -> loadData());
 
         MainViewModel mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
-        mainViewModel.getAllAccounts().observe(getViewLifecycleOwner(), accounts -> {
-            adapter.setAccounts(accounts);
-        });
+//        mainViewModel.getAllAccounts().observe(getViewLifecycleOwner(), accounts -> {
+//            adapter.setAccounts(accounts);
+//        });
     }
 
     private void loadData() {

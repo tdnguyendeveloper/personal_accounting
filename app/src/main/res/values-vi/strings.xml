@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kế toán Cá nhân</string>
+    <string name="description">Mô tả</string>
+    <string name="debit_entry">Bút toán Nợ</string>
+    <string name="credit_entry">Bút toán Có</string>
+    <string name="amount">Số tiền</string>
+    <string name="save">Lưu</string>
+    <string name="date">Ngày</string>
+    <string name="tab_all">Tất cả</string>
+    <string name="tab_income">Thu nhập</string>
+    <string name="tab_expenses">Chi phí</string>
+    <string name="tab_analysis">Phân tích</string>
+    <string name="all_accounts">Tất cả tài khoản</string>
+    <string name="select_date_range">Chọn khoảng ngày</string>
+    <string name="ok">Đồng ý</string>
+    <string name="cancel">Hủy</string>
+    <string name="income_label">Thu nhập</string>
+    <string name="expenses_label">Chi phí</string>
+    <string name="tab_net_worth">Tài sản ròng</string>
+    <string name="tab_earnings">Thu nhập</string>
+
+    <!-- Period Options -->
+    <string name="period_this_month">Tháng này</string>
+    <string name="period_last_month">Tháng trước</string>
+    <string name="period_last_3_months">3 tháng qua</string>
+    <string name="period_last_6_months">6 tháng qua</string>
+    <string name="period_this_year">Năm nay</string>
+    <string name="period_all_time">Tất cả thời gian</string>
+
+    <!-- New Period Selection -->
+    <string name="weekly">Hàng tuần</string>
+    <string name="monthly">Hàng tháng</string>
+    <string name="yearly">Hàng năm</string>
+    <string name="all_time">Tất cả</string>
+    
+    <string name="this_week">Tuần này</string>
+    <string name="this_month">Tháng này</string>
+    <string name="this_year">Năm nay</string>
+
+    <!-- Transaction Toasts -->
+    <string name="transaction_saved">Đã lưu giao dịch</string>
+    <string name="error_saving_transaction">Lỗi khi lưu giao dịch</string>
+    <string name="please_fill_all_fields">Vui lòng điền đầy đủ thông tin</string>
+
+    <!-- Delete Dialog -->
+    <string name="delete_transaction_title">Xóa giao dịch</string>
+    <string name="delete_transaction_message">Bạn có chắc chắn muốn xóa giao dịch này không?</string>
+    <string name="yes">Có</string>
+    <string name="no">Không</string>
+
+    <!-- Settings -->
+    <string name="settings">Cài đặt</string>
+    <string name="dark_mode">Chế độ tối</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="vietnamese">Tiếng Việt</string>
+    <string name="english">Tiếng Anh</string>
+
+    <!-- Financial Reports -->
+    <string name="net_income">Thu nhập ròng</string>
+    <string name="total_income">Tổng thu nhập</string>
+    <string name="total_expenses">Tổng chi phí</string>
+    <string name="income_sources">Nguồn thu nhập</string>
+    <string name="expense_categories">Danh mục chi phí</string>
+    <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động Kinh doanh</string>
+    <string name="revenue">Doanh thu</string>
+    <string name="net_profit">Lợi nhuận ròng</string>
+
+    <string name="current_net_worth">Tài sản ròng hiện tại</string>
+    <string name="assets">Tài sản</string>
+    <string name="liabilities">Nợ phải trả</string>
+    <string name="assets_distribution">Phân bổ tài sản</string>
+    <string name="liabilities_distribution">Phân bổ nợ</string>
+    <string name="balance_sheet_details">Chi tiết bảng cân đối kế toán</string>
+    <string name="total_assets">Tổng tài sản</string>
+    <string name="total_liabilities">Tổng nợ phải trả</string>
+    <string name="equity">Vốn chủ sở hữu</string>
+    <string name="total_liabilities_equity">Tổng Nguồn vốn</string>
+
+    <!-- Formatting -->
+    <string name="currency_format">%.2f đ</string>
+    <string name="date_format_month_year">\u0027Tháng\u0027 MM yyyy</string>
+    <string name="date_format_short">dd/MM</string>
+    <string name="date_format_range">dd/MM</string>
+</resources>
