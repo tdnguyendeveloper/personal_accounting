@@ -9,39 +9,59 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:paddingTop="4dp">
 
-        <Spinner
-            android:id="@+id/period_spinner"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="0" />
-
-        <TextView
-            android:id="@+id/date_range_text"
+        <HorizontalScrollView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:padding="8dp"
-            android:textSize="12sp" />
+            android:scrollbars="none"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp"
+            android:clipToPadding="false">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/period_chip_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
 
         <ImageButton
-            android:id="@+id/date_range_picker_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="Select custom date range"
-            android:src="@android:drawable/ic_menu_my_calendar" />
-
+            android:id="@+id/custom_date_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_my_calendar"
+            android:contentDescription="Custom Date Range"
+            app:tint="?attr/colorPrimary"
+            android:layout_marginEnd="4dp"/>
     </LinearLayout>
 
-    <Spinner
-        android:id="@+id/account_spinner"
+    <HorizontalScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:clipToPadding="false">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/account_chip_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
     <GridLayout
         android:layout_width="match_parent"

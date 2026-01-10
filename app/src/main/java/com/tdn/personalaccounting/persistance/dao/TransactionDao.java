@@ -7,6 +7,7 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
+import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -37,7 +38,7 @@ public interface TransactionDao {
 
     @Transaction
     @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :accountType)) ORDER BY date DESC")
-    LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountType(String accountType);
+    LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountType(Account.AccountType accountType);
 
     @Transaction
     @Query("SELECT * FROM transactions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
@@ -50,11 +51,11 @@ public interface TransactionDao {
 
     @Transaction
     @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :accountType)) AND date BETWEEN :startDate AND :endDate ORDER BY date DESC")
-    LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountTypeBetween(String accountType, Date startDate, Date endDate);
+    LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountTypeBetween(Account.AccountType accountType, Date startDate, Date endDate);
 
-    @Query("SELECT SUM(amount) FROM journal_entries WHERE type = 'CREDIT' AND accountId IN (SELECT id FROM accounts WHERE type = 'REVENUE') AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
-    LiveData<BigDecimal> getIncomeBetween(Date startDate, Date endDate);
+    @Query("SELECT SUM(amount) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :incomeType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
+    LiveData<BigDecimal> getIncomeBetween(Date startDate, Date endDate, Account.AccountType incomeType);
 
-    @Query("SELECT SUM(amount) FROM journal_entries WHERE type = 'DEBIT' AND accountId IN (SELECT id FROM accounts WHERE type = 'EXPENSE') AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
-    LiveData<BigDecimal> getExpensesBetween(Date startDate, Date endDate);
+    @Query("SELECT SUM(amount) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :expenseType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
+    LiveData<BigDecimal> getExpensesBetween(Date startDate, Date endDate, Account.AccountType expenseType);
 }

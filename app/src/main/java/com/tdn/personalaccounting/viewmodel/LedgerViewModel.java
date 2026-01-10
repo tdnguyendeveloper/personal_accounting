@@ -39,7 +39,7 @@ public class LedgerViewModel extends AndroidViewModel {
         if (accountId != -1) {
             currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccountBetween(accountId, startDate, endDate);
         } else if (accountType != null) {
-            currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccountTypeBetween(accountType.name(), startDate, endDate);
+            currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsForAccountTypeBetween(accountType, startDate, endDate);
         } else {
             currentSource = DatabaseClient.getInstance(getApplication()).getAppDatabase().transactionDao().getTransactionsBetween(startDate, endDate);
         }

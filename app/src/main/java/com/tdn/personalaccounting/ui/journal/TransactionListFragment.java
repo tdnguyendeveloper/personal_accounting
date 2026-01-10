@@ -4,11 +4,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.DatePicker;
 import android.widget.ImageButton;
-import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,6 +13,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
@@ -24,28 +23,23 @@ import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
 
 public class TransactionListFragment extends Fragment {
 
     private LedgerPagerAdapter ledgerPagerAdapter;
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
-    private Spinner periodSpinner;
-    private TextView dateRangeText;
-    private ImageButton dateRangePickerButton;
-    private Spinner accountSpinner;
+    private ChipGroup periodChipGroup;
+    private ImageButton customDateButton;
+    private ChipGroup accountChipGroup;
     private JournalViewModel journalViewModel;
     private TextView incomeTextView;
     private TextView expensesTextView;
     private List<Account> accounts;
-    private AdapterView.OnItemSelectedListener periodSpinnerListener;
 
     @Nullable
     @Override
@@ -80,90 +74,23 @@ public class TransactionListFragment extends Fragment {
                 }
         ).attach();
 
-        periodSpinner = view.findViewById(R.id.period_spinner);
-        dateRangeText = view.findViewById(R.id.date_range_text);
-        dateRangePickerButton = view.findViewById(R.id.date_range_picker_button);
-        accountSpinner = view.findViewById(R.id.account_spinner);
+        periodChipGroup = view.findViewById(R.id.period_chip_group);
+        customDateButton = view.findViewById(R.id.custom_date_button);
+        accountChipGroup = view.findViewById(R.id.account_chip_group);
         incomeTextView = view.findViewById(R.id.income_text_view);
         expensesTextView = view.findViewById(R.id.expenses_text_view);
 
-        ArrayAdapter<CharSequence> periodAdapter = ArrayAdapter.createFromResource(getContext(),
-                R.array.period_options, android.R.layout.simple_spinner_item);
-        periodAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        periodSpinner.setAdapter(periodAdapter);
+        setupPeriodChips();
 
-        if (savedInstanceState == null) {
-            journalViewModel.selectPeriod(periodAdapter.getItem(0).toString());
-        }
-
-        periodSpinnerListener = new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String selectedPeriod = parent.getItemAtPosition(position).toString();
-                if (selectedPeriod.isEmpty()) { // This is the blank item
-                    return;
-                }
-                if (journalViewModel.getSelectedPeriod().getValue() == null || !journalViewModel.getSelectedPeriod().getValue().equals(selectedPeriod)) {
-                    journalViewModel.selectPeriod(selectedPeriod);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        };
-        periodSpinner.setOnItemSelectedListener(periodSpinnerListener);
-
-        dateRangePickerButton.setOnClickListener(v -> showDateRangePicker());
+        customDateButton.setOnClickListener(v -> showDateRangePicker());
 
         journalViewModel.getAccounts().observe(getViewLifecycleOwner(), accountList -> {
             this.accounts = accountList;
-            List<String> accountNames = new ArrayList<>();
-            accountNames.add(getString(R.string.all_accounts));
-            accountNames.addAll(accounts.stream().map(Account::getName).collect(Collectors.toList()));
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_item, accountNames);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            accountSpinner.setAdapter(adapter);
+            populateAccountChips();
         });
-
-        accountSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) {
-                    journalViewModel.selectAccount(-1);
-                } else {
-                    journalViewModel.selectAccount(accounts.get(position - 1).getId());
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-
 
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
-            ArrayAdapter<CharSequence> adapter = (ArrayAdapter<CharSequence>) periodSpinner.getAdapter();
-            periodSpinner.setOnItemSelectedListener(null); // Detach listener
-            if (period != null && period.contains("-")) {
-                String[] dates = period.split("-");
-                SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yy", Locale.getDefault());
-                String dateRange = sdf.format(new Date(Long.parseLong(dates[0]))) + " - " + sdf.format(new Date(Long.parseLong(dates[1])));
-                dateRangeText.setText(dateRange);
-                int blankPosition = adapter.getCount() - 1;
-                if (periodSpinner.getSelectedItemPosition() != blankPosition) {
-                    periodSpinner.setSelection(blankPosition);
-                }
-            } else {
-                dateRangeText.setText(period);
-                if (period != null) {
-                    int position = adapter.getPosition(period);
-                    if (position >= 0 && periodSpinner.getSelectedItemPosition() != position) {
-                        periodSpinner.setSelection(position);
-                    }
-                }
-            }
-            periodSpinner.setOnItemSelectedListener(periodSpinnerListener); // Re-attach listener
+            updatePeriodSelection(period);
         });
 
         journalViewModel.getIncome().observe(getViewLifecycleOwner(), income -> {
@@ -181,6 +108,95 @@ public class TransactionListFragment extends Fragment {
                 expensesTextView.setText("$0.00");
             }
         });
+    }
+
+    private void setupPeriodChips() {
+        String[] periods = getResources().getStringArray(R.array.period_options);
+        periodChipGroup.removeAllViews();
+        for (String period : periods) {
+            if (period.isEmpty()) continue;
+            Chip chip = new Chip(getContext());
+            chip.setText(period);
+            chip.setCheckable(true);
+            chip.setCheckedIconVisible(false);
+            chip.setId(View.generateViewId());
+            chip.setTag(period);
+            periodChipGroup.addView(chip);
+        }
+
+        periodChipGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            Chip chip = group.findViewById(checkedId);
+            if (chip != null) {
+                String period = (String) chip.getTag();
+                if (period != null && !period.equals(journalViewModel.getSelectedPeriod().getValue())) {
+                    journalViewModel.selectPeriod(period);
+                }
+            }
+        });
+
+        // Set initial selection
+        if (journalViewModel.getSelectedPeriod().getValue() == null) {
+            journalViewModel.selectPeriod(periods[0]);
+        }
+    }
+
+    private void updatePeriodSelection(String period) {
+        if (period == null) return;
+
+        boolean found = false;
+        for (int i = 0; i < periodChipGroup.getChildCount(); i++) {
+            Chip chip = (Chip) periodChipGroup.getChildAt(i);
+            if (period.equals(chip.getTag())) {
+                if (!chip.isChecked()) {
+                    chip.setChecked(true);
+                }
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            periodChipGroup.clearCheck();
+            // If it's a custom range, we could potentially add a temporary chip or just show the icon as active
+        }
+    }
+
+    private void populateAccountChips() {
+        accountChipGroup.removeAllViews();
+
+        Chip allChip = new Chip(getContext());
+        allChip.setText(R.string.all_accounts);
+        allChip.setCheckable(true);
+        allChip.setCheckedIconVisible(false);
+        allChip.setId(View.generateViewId());
+        allChip.setTag(-1L);
+        accountChipGroup.addView(allChip);
+
+        if (accounts != null) {
+            for (Account account : accounts) {
+                Chip chip = new Chip(getContext());
+                chip.setText(account.getName());
+                chip.setCheckable(true);
+                chip.setCheckedIconVisible(false);
+                chip.setId(View.generateViewId());
+                chip.setTag(account.getId());
+                accountChipGroup.addView(chip);
+            }
+        }
+
+        accountChipGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            Chip chip = group.findViewById(checkedId);
+            if (chip != null) {
+                Long accountId = (Long) chip.getTag();
+                if (accountId != null) {
+                    journalViewModel.selectAccount(accountId.intValue());
+                }
+            }
+        });
+
+        if (accountChipGroup.getCheckedChipId() == View.NO_ID) {
+            allChip.setChecked(true);
+        }
     }
 
     private void showDateRangePicker() {

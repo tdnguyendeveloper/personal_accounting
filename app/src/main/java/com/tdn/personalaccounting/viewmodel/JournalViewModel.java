@@ -30,13 +30,13 @@ public class JournalViewModel extends AndroidViewModel {
         income = Transformations.switchMap(selectedPeriod, period -> {
             Date startDate = getStartDate(period);
             Date endDate = getEndDate(period);
-            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getIncomeBetween(startDate, endDate);
+            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getIncomeBetween(startDate, endDate, Account.AccountType.INCOME);
         });
 
         expenses = Transformations.switchMap(selectedPeriod, period -> {
             Date startDate = getStartDate(period);
             Date endDate = getEndDate(period);
-            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getExpensesBetween(startDate, endDate);
+            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getExpensesBetween(startDate, endDate, Account.AccountType.EXPENSE);
         });
     }
 

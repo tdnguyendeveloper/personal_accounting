@@ -73,7 +73,10 @@ public class LedgerFragment extends Fragment {
 
             @Override
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
-                int position = viewHolder.getAdapterPosition();
+                int position = viewHolder.getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
                 TransactionWithJournalEntries transaction = (TransactionWithJournalEntries) adapter.getItemAt(position);
                 new AlertDialog.Builder(getContext())
                         .setTitle(R.string.delete_transaction_title)
