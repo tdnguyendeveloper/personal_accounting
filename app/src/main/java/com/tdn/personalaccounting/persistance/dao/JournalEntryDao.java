@@ -7,6 +7,7 @@ import androidx.room.Update;
 
 import com.tdn.personalaccounting.persistance.JournalEntry;
 
+import java.util.Date;
 import java.util.List;
 
 @Dao
@@ -25,4 +26,7 @@ public interface JournalEntryDao {
 
     @Query("SELECT * FROM journal_entries WHERE accountId = :accountId")
     List<JournalEntry> getEntriesForAccount(long accountId);
+
+    @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.accountId = :accountId AND t.date <= :asOfDate")
+    List<JournalEntry> getEntriesForAccountBeforeDate(long accountId, Date asOfDate);
 }

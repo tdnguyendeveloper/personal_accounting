@@ -18,8 +18,8 @@
     <string name="income_label">Thu nhập</string>
     <string name="expenses_label">Chi phí</string>
     <string name="tab_net_worth">Tài sản ròng</string>
-    <string name="tab_earnings">Thu nhập</string>
-    <string name="tab_journal">Sổ nhật ký</string>
+    <string name="tab_net_income">Thu nhập ròng</string>
+    <string name="tab_journal">Nhật ký</string>
 
     <!-- Period Options -->
     <string name="period_this_month">Tháng này</string>
@@ -57,27 +57,32 @@
     <string name="vietnamese">Tiếng Việt</string>
     <string name="english">Tiếng Anh</string>
 
-    <!-- Financial Reports -->
-    <string name="reports">Báo cáo</string>
+    <!-- Financial Analysis -->
+    <string name="analysis">Phân tích</string>
     <string name="net_income">Thu nhập ròng</string>
     <string name="total_income">Tổng thu nhập</string>
     <string name="total_expenses">Tổng chi phí</string>
     <string name="income_sources">Nguồn thu nhập</string>
     <string name="expense_categories">Danh mục chi phí</string>
-    <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động Kinh doanh</string>
-    <string name="revenue">Doanh thu</string>
+    <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động</string>
+    <string name="incomes">Thu nhập</string>
     <string name="net_profit">Lợi nhuận ròng</string>
 
     <string name="current_net_worth">Tài sản ròng hiện tại</string>
     <string name="assets">Tài sản</string>
     <string name="liabilities">Nợ phải trả</string>
+    <string name="liabilities_and_equity">Nợ phải trả và Vốn chủ sở hữu</string>
     <string name="assets_distribution">Phân bổ tài sản</string>
     <string name="liabilities_distribution">Phân bổ nợ</string>
-    <string name="balance_sheet_details">Chi tiết bảng cân đối kế toán</string>
+    <string name="balance_sheet_details">Chi tiết bảng cân đối</string>
     <string name="total_assets">Tổng tài sản</string>
     <string name="total_liabilities">Tổng nợ phải trả</string>
     <string name="equity">Vốn chủ sở hữu</string>
-    <string name="total_liabilities_equity">Tổng Nguồn vốn</string>
+    
+    <string name="current_assets">Tài sản ngắn hạn</string>
+    <string name="fixed_assets">Tài sản dài hạn</string>
+    <string name="current_liabilities">Nợ ngắn hạn</string>
+    <string name="long_term_liabilities">Nợ dài hạn</string>
 
     <!-- Formatting -->
     <string name="currency_format">%.2f đ</string>
@@ -94,9 +99,25 @@
     <string name="account_name_hint">Tên tài khoản</string>
     <string name="account_type_hint">Loại tài khoản</string>
     <string name="opening_balance_hint">Số dư đầu kỳ</string>
+    <string name="invalid_opening_balance">Số dư đầu kỳ không hợp lệ</string>
 
     <!-- Navigation -->
     <string name="menu_main">Chính</string>
-    <string name="menu_reports">Báo cáo</string>
+    <string name="menu_analysis">Phân tích</string>
     <string name="menu_settings">Cài đặt</string>
+
+    <!-- Financial Ratios -->
+    <string name="liquidity_ratios">Chỉ số thanh khoản</string>
+    <string name="current_ratio">Hệ số thanh toán hiện hành</string>
+    <string name="current_ratio_desc">Khả năng thanh toán các nghĩa vụ ngắn hạn.</string>
+    <string name="solvency_ratios">Chỉ số khả năng thanh toán</string>
+    <string name="debt_to_assets">Nợ trên tài sản</string>
+    <string name="debt_to_assets_desc">Tỷ lệ phần trăm tài sản được tài trợ bằng nợ.</string>
+    <string name="debt_to_equity">Nợ trên vốn chủ sở hữu</string>
+    <string name="debt_to_equity_desc">Tỷ lệ tương đối giữa vốn chủ sở hữu và nợ.</string>
+    <string name="profitability_ratios">Chỉ số khả năng sinh lời</string>
+    <string name="savings_ratio">Tỷ lệ tiết kiệm</string>
+    <string name="savings_ratio_desc">Tỷ lệ phần trăm thu nhập được tiết kiệm.</string>
+    <string name="net_profit_margin">Tỷ suất lợi nhuận ròng</string>
+    <string name="net_profit_margin_desc">Khả năng sinh lời sau khi trừ tất cả chi phí.</string>
 </resources>

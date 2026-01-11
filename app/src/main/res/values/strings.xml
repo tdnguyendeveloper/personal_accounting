@@ -18,7 +18,7 @@
     <string name="income_label">Income</string>
     <string name="expenses_label">Expenses</string>
     <string name="tab_net_worth">Net Worth</string>
-    <string name="tab_earnings">Earnings</string>
+    <string name="tab_net_income">Net Income</string>
     <string name="tab_journal">Journal</string>
 
     <!-- Period Options -->
@@ -32,11 +32,13 @@
     <!-- New Period Selection -->
     <string name="weekly">Weekly</string>
     <string name="monthly">Monthly</string>
+    <string name="quarterly">Quarterly</string>
     <string name="yearly">Yearly</string>
     <string name="all_time">All Time</string>
     
     <string name="this_week">This Week</string>
     <string name="this_month">This Month</string>
+    <string name="this_quarter">This Quarter</string>
     <string name="this_year">This Year</string>
 
     <!-- Transaction Toasts -->
@@ -57,27 +59,32 @@
     <string name="english">English</string>
     <string name="vietnamese">Vietnamese</string>
 
-    <!-- Financial Reports -->
-    <string name="reports">Reports</string>
+    <!-- Financial Analysis -->
+    <string name="analysis">Analysis</string>
     <string name="net_income">Net Income</string>
     <string name="total_income">Total Income</string>
     <string name="total_expenses">Total Expenses</string>
     <string name="income_sources">Income Sources</string>
     <string name="expense_categories">Expense Categories</string>
     <string name="profit_loss_statement">Profit and Loss Statement</string>
-    <string name="revenue">Revenue</string>
+    <string name="incomes">Incomes</string>
     <string name="net_profit">Net Profit</string>
     
     <string name="current_net_worth">Current Net Worth</string>
     <string name="assets">Assets</string>
     <string name="liabilities">Liabilities</string>
+    <string name="liabilities_and_equity">Liabilities and Equity</string>
     <string name="assets_distribution">Assets Distribution</string>
     <string name="liabilities_distribution">Liabilities Distribution</string>
     <string name="balance_sheet_details">Balance Sheet Details</string>
     <string name="total_assets">Total Assets</string>
     <string name="total_liabilities">Total Liabilities</string>
     <string name="equity">Equity</string>
-    <string name="total_liabilities_equity">Total Liabilities + Equity</string>
+    
+    <string name="current_assets">Current Assets</string>
+    <string name="fixed_assets">Fixed Assets</string>
+    <string name="current_liabilities">Current Liabilities</string>
+    <string name="long_term_liabilities">Long Term Liabilities</string>
 
     <!-- Formatting -->
     <string name="currency_format">$%.2f</string>
@@ -94,9 +101,25 @@
     <string name="account_name_hint">Account Name</string>
     <string name="account_type_hint">Account Type</string>
     <string name="opening_balance_hint">Opening Balance</string>
+    <string name="invalid_opening_balance">Invalid opening balance</string>
 
     <!-- Navigation -->
     <string name="menu_main">Main</string>
-    <string name="menu_reports">Reports</string>
+    <string name="menu_analysis">Analysis</string>
     <string name="menu_settings">Settings</string>
+
+    <!-- Financial Ratios -->
+    <string name="liquidity_ratios">Liquidity Ratios</string>
+    <string name="current_ratio">Current Ratio</string>
+    <string name="current_ratio_desc">Ability to pay short-term obligations.</string>
+    <string name="solvency_ratios">Solvency Ratios</string>
+    <string name="debt_to_assets">Debt to Assets</string>
+    <string name="debt_to_assets_desc">Percentage of assets financed by debt.</string>
+    <string name="debt_to_equity">Debt to Equity</string>
+    <string name="debt_to_equity_desc">Relative proportion of equity and debt.</string>
+    <string name="profitability_ratios">Profitability Ratios</string>
+    <string name="savings_ratio">Savings Ratio</string>
+    <string name="savings_ratio_desc">Percentage of income saved.</string>
+    <string name="net_profit_margin">Net Profit Margin</string>
+    <string name="net_profit_margin_desc">Profitability after all expenses.</string>
 </resources>

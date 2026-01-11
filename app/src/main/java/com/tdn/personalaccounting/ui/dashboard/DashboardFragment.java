@@ -43,7 +43,7 @@ public class DashboardFragment extends Fragment {
                             tab.setText(R.string.tab_net_worth);
                             break;
                         case 1:
-                            tab.setText(R.string.tab_earnings);
+                            tab.setText(R.string.tab_net_income);
                             break;
                         case 2:
                             tab.setText(R.string.tab_journal);

@@ -22,24 +22,28 @@ import com.tdn.personalaccounting.adapter.TransactionWithJournalEntriesAdapter;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.ui.util.PeriodFilterHelper;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
 
-import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 
 public class TransactionListFragment extends Fragment {
 
-    private MaterialButtonToggleGroup periodTypeToggleGroup;
-    private MaterialButtonToggleGroup periodToggleGroup;
+    private PeriodFilterHelper periodFilterHelper;
     private MaterialButtonToggleGroup accountToggleGroup;
     private JournalViewModel journalViewModel;
     private LedgerViewModel ledgerViewModel;
     private TransactionWithJournalEntriesAdapter adapter;
     private List<Account> accounts;
+    private Account.AccountType currentTypeFilter = null;
+    private boolean isPopulating = false;
 
     @Nullable
     @Override
@@ -54,38 +58,44 @@ public class TransactionListFragment extends Fragment {
         journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
         ledgerViewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
 
-        periodTypeToggleGroup = view.findViewById(R.id.period_type_toggle_group);
-        periodToggleGroup = view.findViewById(R.id.period_toggle_group);
+        MaterialButtonToggleGroup periodTypeToggleGroup = view.findViewById(R.id.period_type_toggle_group);
+        MaterialButtonToggleGroup periodToggleGroup = view.findViewById(R.id.period_toggle_group);
         MaterialButton customDateButton = view.findViewById(R.id.custom_date_button);
         accountToggleGroup = view.findViewById(R.id.account_toggle_group);
+
+        View quarterlyBtn = view.findViewById(R.id.btn_quarterly);
+        if (quarterlyBtn != null) {
+            quarterlyBtn.setVisibility(View.GONE);
+        }
+
+        periodFilterHelper = new PeriodFilterHelper(requireContext(), 
+                periodTypeToggleGroup, periodToggleGroup,
+                R.id.btn_weekly, R.id.btn_monthly, View.NO_ID, R.id.btn_yearly, R.id.btn_all_time, R.id.custom_date_button,
+                journalViewModel::selectPeriod);
 
         RecyclerView recyclerView = view.findViewById(R.id.ledger_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new TransactionWithJournalEntriesAdapter(requireContext());
         recyclerView.setAdapter(adapter);
 
-        setupPeriodTypeToggle();
-        
-        periodToggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                MaterialButton button = group.findViewById(checkedId);
-                if (button != null) {
-                    String tag = (String) button.getTag();
-                    if (tag != null) {
-                        journalViewModel.selectPeriod(tag);
-                    }
-                }
-            }
-        });
-
         accountToggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                MaterialButton button = group.findViewById(checkedId);
-                if (button != null) {
-                    Long accountId = (Long) button.getTag();
-                    if (accountId != null) {
-                        journalViewModel.selectAccount(accountId);
-                    }
+            if (isPopulating || !isChecked) return;
+            
+            MaterialButton button = group.findViewById(checkedId);
+            if (button != null) {
+                Object tag = button.getTag();
+                if (tag instanceof Long) {
+                    journalViewModel.selectAccount((Long) tag);
+                } else if (tag instanceof Account.AccountType) {
+                    currentTypeFilter = (Account.AccountType) tag;
+                    journalViewModel.selectAccount(-1L);
+                    loadData(); // Force load for the new type
+                    accountToggleGroup.post(this::populateAccountToggles);
+                } else if ("BACK".equals(tag)) {
+                    currentTypeFilter = null;
+                    journalViewModel.selectAccount(-1L);
+                    loadData(); // Force load for "All"
+                    accountToggleGroup.post(this::populateAccountToggles);
                 }
             }
         });
@@ -101,7 +111,11 @@ public class TransactionListFragment extends Fragment {
         ledgerViewModel.getTransactions().observe(getViewLifecycleOwner(), transactions -> adapter.setTransactions(transactions));
 
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> loadData());
-        journalViewModel.getSelectedAccountId().observe(getViewLifecycleOwner(), accountId -> loadData());
+        journalViewModel.getSelectedAccountId().observe(getViewLifecycleOwner(), accountId -> {
+            loadData();
+            // Refresh checked state if selection changes elsewhere
+            populateAccountToggles();
+        });
 
         setupSwipeToDelete(recyclerView);
 
@@ -150,82 +164,7 @@ public class TransactionListFragment extends Fragment {
         if (accountId == null) {
             accountId = -1L;
         }
-        ledgerViewModel.loadTransactions(null, period, accountId);
-    }
-
-    private void setupPeriodTypeToggle() {
-        periodTypeToggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                if (checkedId == R.id.btn_weekly) {
-                    populateWeeklyToggles();
-                } else if (checkedId == R.id.btn_monthly) {
-                    populateMonthlyToggles();
-                } else if (checkedId == R.id.btn_yearly) {
-                    populateYearlyToggles();
-                } else if (checkedId == R.id.btn_all_time) {
-                    journalViewModel.selectPeriod("ALL_TIME");
-                    periodToggleGroup.removeAllViews();
-                }
-            }
-        });
-    }
-
-    private void populateWeeklyToggles() {
-        periodToggleGroup.removeAllViews();
-        Calendar cal = Calendar.getInstance();
-        SimpleDateFormat sdf = new SimpleDateFormat("MMM d", Locale.getDefault());
-
-        for (int i = 0; i < 8; i++) {
-            Calendar startOfWeek = (Calendar) cal.clone();
-            startOfWeek.set(Calendar.DAY_OF_WEEK, startOfWeek.getFirstDayOfWeek());
-            Calendar endOfWeek = (Calendar) startOfWeek.clone();
-            endOfWeek.add(Calendar.DAY_OF_YEAR, 6);
-
-            String label = i == 0 ? getString(R.string.this_week) : sdf.format(startOfWeek.getTime()) + " - " + sdf.format(endOfWeek.getTime());
-            String tag = startOfWeek.getTimeInMillis() + "-" + endOfWeek.getTimeInMillis();
-            
-            addToggleButton(periodToggleGroup, label, tag, i == 0);
-            cal.add(Calendar.WEEK_OF_YEAR, -1);
-        }
-    }
-
-    private void populateMonthlyToggles() {
-        periodToggleGroup.removeAllViews();
-        Calendar cal = Calendar.getInstance();
-        SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
-
-        for (int i = 0; i < 12; i++) {
-            String label = i == 0 ? getString(R.string.this_month) : sdf.format(cal.getTime());
-            
-            Calendar startOfMonth = (Calendar) cal.clone();
-            startOfMonth.set(Calendar.DAY_OF_MONTH, 1);
-            Calendar endOfMonth = (Calendar) cal.clone();
-            endOfMonth.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-            
-            String tag = startOfMonth.getTimeInMillis() + "-" + endOfMonth.getTimeInMillis();
-            addToggleButton(periodToggleGroup, label, tag, i == 0);
-            cal.add(Calendar.MONTH, -1);
-        }
-    }
-
-    private void populateYearlyToggles() {
-        periodToggleGroup.removeAllViews();
-        Calendar cal = Calendar.getInstance();
-        for (int i = 0; i < 5; i++) {
-            int year = cal.get(Calendar.YEAR);
-            String label = i == 0 ? getString(R.string.this_year) : String.valueOf(year);
-            
-            Calendar startOfYear = (Calendar) cal.clone();
-            startOfYear.set(Calendar.MONTH, Calendar.JANUARY);
-            startOfYear.set(Calendar.DAY_OF_MONTH, 1);
-            Calendar endOfYear = (Calendar) cal.clone();
-            endOfYear.set(Calendar.MONTH, Calendar.DECEMBER);
-            endOfYear.set(Calendar.DAY_OF_MONTH, 31);
-
-            String tag = startOfYear.getTimeInMillis() + "-" + endOfYear.getTimeInMillis();
-            addToggleButton(periodToggleGroup, label, tag, i == 0);
-            cal.add(Calendar.YEAR, -1);
-        }
+        ledgerViewModel.loadTransactions(currentTypeFilter, period, accountId);
     }
 
     private void addToggleButton(MaterialButtonToggleGroup group, String label, Object tag, boolean checked) {
@@ -243,14 +182,50 @@ public class TransactionListFragment extends Fragment {
     }
 
     private void populateAccountToggles() {
+        if (accountToggleGroup == null || isPopulating) return;
+        isPopulating = true;
         accountToggleGroup.removeAllViews();
-        addToggleButton(accountToggleGroup, getString(R.string.all_accounts), -1L, true);
+        
+        Long selectedId = journalViewModel.getSelectedAccountId().getValue();
+        if (selectedId == null) selectedId = -1L;
 
-        if (accounts != null) {
-            for (Account account : accounts) {
-                addToggleButton(accountToggleGroup, account.getName(), account.getId(), false);
+        if (currentTypeFilter == null) {
+            // Level 1: "All" and Account Types
+            addToggleButton(accountToggleGroup, getString(R.string.all_accounts), -1L, selectedId == -1L);
+            
+            if (accounts != null && !accounts.isEmpty()) {
+                Map<Account.AccountType, Boolean> types = new TreeMap<>();
+                for (Account a : accounts) {
+                    boolean isTypeActive = types.getOrDefault(a.getType(), false);
+                    if (a.getId() == selectedId) {
+                        isTypeActive = true;
+                    }
+                    types.put(a.getType(), isTypeActive);
+                }
+
+                for (Map.Entry<Account.AccountType, Boolean> entry : types.entrySet()) {
+                    addToggleButton(accountToggleGroup, entry.getKey().toString(), entry.getKey(), entry.getValue());
+                }
+            }
+        } else {
+            // Level 2: Back button and accounts of currentTypeFilter
+            addToggleButton(accountToggleGroup, "← " + currentTypeFilter.toString(), "BACK", false);
+            
+            if (accounts != null) {
+                List<Account> filtered = new ArrayList<>();
+                for (Account a : accounts) {
+                    if (a.getType() == currentTypeFilter) {
+                        filtered.add(a);
+                    }
+                }
+                Collections.sort(filtered, (a1, a2) -> a1.getName().compareToIgnoreCase(a2.getName()));
+                
+                for (Account account : filtered) {
+                    addToggleButton(accountToggleGroup, account.getName(), account.getId(), selectedId == account.getId());
+                }
             }
         }
+        isPopulating = false;
     }
 
     private void showDateRangePicker() {
@@ -267,15 +242,8 @@ public class TransactionListFragment extends Fragment {
                     start.set(startDatePicker.getYear(), startDatePicker.getMonth(), startDatePicker.getDayOfMonth(), 0, 0, 0);
                     Calendar end = Calendar.getInstance();
                     end.set(endDatePicker.getYear(), endDatePicker.getMonth(), endDatePicker.getDayOfMonth(), 23, 59, 59);
-                    String tag = start.getTimeInMillis() + "-" + end.getTimeInMillis();
                     
-                    journalViewModel.selectPeriod(tag);
-                    
-                    // Display chosen range in periodToggleGroup
-                    SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
-                    String label = sdf.format(start.getTime()) + " - " + sdf.format(end.getTime());
-                    periodToggleGroup.removeAllViews();
-                    addToggleButton(periodToggleGroup, label, tag, true);
+                    periodFilterHelper.setCustomRange(start.getTimeInMillis(), end.getTimeInMillis());
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

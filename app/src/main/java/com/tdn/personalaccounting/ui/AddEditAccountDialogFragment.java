@@ -6,7 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -17,20 +16,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
-import com.google.android.material.textfield.TextInputLayout;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 
-import java.math.BigDecimal;
 import java.util.concurrent.CompletableFuture;
 
 public class AddEditAccountDialogFragment extends DialogFragment {
 
     private EditText nameEditText;
     private Spinner typeSpinner;
-    private EditText openingBalanceEditText;
-    private TextInputLayout openingBalanceLayout;
     private Button saveButton;
     private Button cancelButton;
     private long accountId = -1;
@@ -57,8 +52,6 @@ public class AddEditAccountDialogFragment extends DialogFragment {
 
         nameEditText = view.findViewById(R.id.account_name_edit_text);
         typeSpinner = view.findViewById(R.id.account_type_spinner);
-        openingBalanceEditText = view.findViewById(R.id.opening_balance_edit_text);
-        openingBalanceLayout = view.findViewById(R.id.opening_balance_layout);
         saveButton = view.findViewById(R.id.save_button);
         cancelButton = view.findViewById(R.id.cancel_button);
 
@@ -66,21 +59,6 @@ public class AddEditAccountDialogFragment extends DialogFragment {
                 android.R.layout.simple_spinner_item, Account.AccountType.values());
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         typeSpinner.setAdapter(adapter);
-
-        typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                Account.AccountType selectedType = (Account.AccountType) parent.getItemAtPosition(position);
-                if (selectedType == Account.AccountType.ASSET || selectedType == Account.AccountType.LIABILITY) {
-                    openingBalanceLayout.setVisibility(View.VISIBLE);
-                } else {
-                    openingBalanceLayout.setVisibility(View.GONE);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
 
         if (getArguments() != null) {
             accountId = getArguments().getLong("account_id", -1);
@@ -92,7 +70,12 @@ public class AddEditAccountDialogFragment extends DialogFragment {
         } else if (defaultTypeStr != null) {
             try {
                 Account.AccountType defaultType = Account.AccountType.valueOf(defaultTypeStr);
-                typeSpinner.setSelection(defaultType.ordinal());
+                for (int i = 0; i < Account.AccountType.values().length; i++) {
+                    if (Account.AccountType.values()[i] == defaultType) {
+                        typeSpinner.setSelection(i);
+                        break;
+                    }
+                }
             } catch (IllegalArgumentException ignored) {}
         }
 
@@ -119,13 +102,6 @@ public class AddEditAccountDialogFragment extends DialogFragment {
                 requireActivity().runOnUiThread(() -> {
                     nameEditText.setText(account.getName());
                     typeSpinner.setSelection(account.getType().ordinal());
-                    openingBalanceEditText.setText(account.getOpeningBalance().toPlainString());
-                    
-                    if (account.getType() == Account.AccountType.ASSET || account.getType() == Account.AccountType.LIABILITY) {
-                        openingBalanceLayout.setVisibility(View.VISIBLE);
-                    } else {
-                        openingBalanceLayout.setVisibility(View.GONE);
-                    }
                 });
             }
         });
@@ -134,39 +110,23 @@ public class AddEditAccountDialogFragment extends DialogFragment {
     private void saveAccount() {
         String name = nameEditText.getText().toString().trim();
         Account.AccountType type = (Account.AccountType) typeSpinner.getSelectedItem();
-        String openingBalanceStr = openingBalanceEditText.getText().toString().trim();
 
         if (name.isEmpty()) {
             Toast.makeText(requireContext(), R.string.please_fill_all_fields, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        BigDecimal openingBalance = BigDecimal.ZERO;
-        if (!openingBalanceStr.isEmpty()) {
-            try {
-                openingBalance = new BigDecimal(openingBalanceStr);
-            } catch (NumberFormatException e) {
-                Toast.makeText(requireContext(), "Invalid opening balance", Toast.LENGTH_SHORT).show();
-                return;
-            }
-        }
-
-        final BigDecimal finalOpeningBalance = (type == Account.AccountType.ASSET || type == Account.AccountType.LIABILITY) 
-                ? openingBalance : BigDecimal.ZERO;
-
         CompletableFuture.runAsync(() -> {
             if (accountId == -1) {
                 Account newAccount = new Account();
                 newAccount.setName(name);
                 newAccount.setType(type);
-                newAccount.setOpeningBalance(finalOpeningBalance);
                 DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().insert(newAccount);
             } else {
                 Account account = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(accountId);
                 if (account != null) {
                     account.setName(name);
                     account.setType(type);
-                    account.setOpeningBalance(finalOpeningBalance);
                     DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().update(account);
                 }
             }

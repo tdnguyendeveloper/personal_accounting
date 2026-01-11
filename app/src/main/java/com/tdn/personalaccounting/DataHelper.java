@@ -30,23 +30,17 @@ public class DataHelper {
         AccountDao accountDao = DatabaseClient.getInstance(context).getAppDatabase().accountDao();
 
         // Account Creation
-        Account checkingAccount = new Account(0, "Checking Account", Account.AccountType.ASSET);
-        checkingAccount.setOpeningBalance(new BigDecimal("5000"));
-        long checkingAccountId = accountDao.insert(checkingAccount);
-
-        Account savingsAccount = new Account(0, "Savings Account", Account.AccountType.ASSET);
-        savingsAccount.setOpeningBalance(new BigDecimal("10000"));
-        long savingsAccountId = accountDao.insert(savingsAccount);
-
-        long investmentAccountId = accountDao.insert(new Account(0, "Investment Account", Account.AccountType.ASSET));
-        long creditCardId = accountDao.insert(new Account(0, "Credit Card", Account.AccountType.LIABILITY));
-        
-        Account studentLoan = new Account(0, "Student Loan", Account.AccountType.LIABILITY);
-        studentLoan.setOpeningBalance(new BigDecimal("15000"));
-        long studentLoanId = accountDao.insert(studentLoan);
+        long checkingAccountId = accountDao.insert(new Account(0, "Checking Account", Account.AccountType.CURRENT_ASSET));
+        long savingsAccountId = accountDao.insert(new Account(0, "Savings Account", Account.AccountType.CURRENT_ASSET));
+        long investmentAccountId = accountDao.insert(new Account(0, "Investment Account", Account.AccountType.FIX_ASSET));
+        long creditCardId = accountDao.insert(new Account(0, "Credit Card", Account.AccountType.CURRENT_LIABILITY));
+        long studentLoanId = accountDao.insert(new Account(0, "Student Loan", Account.AccountType.LONG_TERM_LIABILITY));
 
         long salaryId = accountDao.insert(new Account(0, "Salary", Account.AccountType.INCOME));
         long freelanceIncomeId = accountDao.insert(new Account(0, "Freelance Income", Account.AccountType.INCOME));
+        long initialBalanceAccountId = accountDao.insert(new Account(0, "Owner Fund", Account.AccountType.INCOME));
+        long investmentDividendsId = accountDao.insert(new Account(0, "Investment Dividends", Account.AccountType.INCOME));
+
         long rentId = accountDao.insert(new Account(0, "Rent", Account.AccountType.EXPENSE));
         long groceriesId = accountDao.insert(new Account(0, "Groceries", Account.AccountType.EXPENSE));
         long utilitiesId = accountDao.insert(new Account(0, "Utilities", Account.AccountType.EXPENSE));
@@ -55,97 +49,95 @@ public class DataHelper {
         long insuranceId = accountDao.insert(new Account(0, "Insurance", Account.AccountType.EXPENSE));
         long diningOutId = accountDao.insert(new Account(0, "Dining Out", Account.AccountType.EXPENSE));
         long shoppingId = accountDao.insert(new Account(0, "Shopping", Account.AccountType.EXPENSE));
-        long investmentDividendsId = accountDao.insert(new Account(0, "Investment Dividends", Account.AccountType.INCOME));
 
         Calendar cal = Calendar.getInstance();
-        Date today = cal.getTime();
+        
+        // --- 1. Opening Balances (Start of Last Year) ---
+        cal.add(Calendar.YEAR, -1);
+        cal.set(Calendar.MONTH, Calendar.JANUARY);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        Date openingDate = cal.getTime();
+        
+        addSimpleTransaction(generalLedger, "Initial Checking Balance", checkingAccountId, initialBalanceAccountId, new BigDecimal("5000"), openingDate);
+        addSimpleTransaction(generalLedger, "Initial Savings Balance", savingsAccountId, initialBalanceAccountId, new BigDecimal("10000"), openingDate);
+        
+        // Student loan is a liability, so Credit StudentLoan, Debit InitialBalance
+        ArrayList<JournalEntry> loanInit = new ArrayList<>();
+        loanInit.add(new JournalEntry(initialBalanceAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("15000")));
+        loanInit.add(new JournalEntry(studentLoanId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("15000")));
+        generalLedger.addTransaction("Initial Loan Balance", loanInit, openingDate);
 
-        // Transactions
-        cal.setTime(today);
-        cal.add(Calendar.MONTH, -1);
-        Date lastMonth = cal.getTime();
+        // --- 2. Recurring Transactions for the Last 12 Months ---
+        for (int i = 0; i < 12; i++) {
+            Calendar mCal = Calendar.getInstance();
+            mCal.add(Calendar.MONTH, -i);
+            
+            // Salary on the 1st
+            mCal.set(Calendar.DAY_OF_MONTH, 1);
+            addSimpleTransaction(generalLedger, "Monthly Salary", checkingAccountId, salaryId, new BigDecimal("3500"), mCal.getTime());
+            
+            // Rent on the 3rd
+            mCal.set(Calendar.DAY_OF_MONTH, 3);
+            addSimpleTransaction(generalLedger, "Rent Payment", rentId, checkingAccountId, new BigDecimal("1200"), mCal.getTime());
+            
+            // Insurance on the 10th
+            mCal.set(Calendar.DAY_OF_MONTH, 10);
+            addSimpleTransaction(generalLedger, "Insurance", insuranceId, checkingAccountId, new BigDecimal("150"), mCal.getTime());
 
-        cal.setTime(today);
-        cal.add(Calendar.DAY_OF_MONTH, -10);
-        Date tenDaysAgo = cal.getTime();
+            // Utilities on the 15th
+            mCal.set(Calendar.DAY_OF_MONTH, 15);
+            addSimpleTransaction(generalLedger, "Utilities Bill", utilitiesId, checkingAccountId, new BigDecimal("180"), mCal.getTime());
+        }
 
-        cal.setTime(today);
-        cal.add(Calendar.DAY_OF_MONTH, -5);
-        Date fiveDaysAgo = cal.getTime();
+        // --- 3. Quarterly Transactions ---
+        for (int i = 0; i < 4; i++) {
+            Calendar qCal = Calendar.getInstance();
+            qCal.add(Calendar.MONTH, -i * 3);
+            qCal.set(Calendar.DAY_OF_MONTH, 20);
+            addSimpleTransaction(generalLedger, "Investment Dividends", checkingAccountId, investmentDividendsId, new BigDecimal("300"), qCal.getTime());
+        }
 
-        ArrayList<JournalEntry> t1 = new ArrayList<>();
-        t1.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("3000")));
-        t1.add(new JournalEntry(salaryId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("3000")));
-        generalLedger.addTransaction("Monthly salary", t1, lastMonth);
+        // --- 4. Weekly Transactions for the Last 4 Weeks ---
+        for (int i = 0; i < 4; i++) {
+            Calendar wCal = Calendar.getInstance();
+            wCal.add(Calendar.WEEK_OF_YEAR, -i);
+            
+            // Weekly Groceries
+            wCal.set(Calendar.DAY_OF_WEEK, Calendar.SATURDAY);
+            addSimpleTransaction(generalLedger, "Weekly Groceries", groceriesId, creditCardId, new BigDecimal("200"), wCal.getTime());
+            
+            // Weekly Transport
+            wCal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            addSimpleTransaction(generalLedger, "Commute Costs", transportId, checkingAccountId, new BigDecimal("60"), wCal.getTime());
+        }
 
-        ArrayList<JournalEntry> t2 = new ArrayList<>();
-        t2.add(new JournalEntry(rentId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("1200")));
-        t2.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("1200")));
-        generalLedger.addTransaction("Monthly rent", t2, lastMonth);
+        // --- 5. Random Recent Transactions ---
+        Calendar rCal = Calendar.getInstance();
+        
+        rCal.add(Calendar.DAY_OF_YEAR, -5);
+        addSimpleTransaction(generalLedger, "Weekend Trip", entertainmentId, checkingAccountId, new BigDecimal("450"), rCal.getTime());
+        
+        rCal.add(Calendar.DAY_OF_YEAR, -2);
+        addSimpleTransaction(generalLedger, "Freelance Project", checkingAccountId, freelanceIncomeId, new BigDecimal("800"), rCal.getTime());
+        
+        rCal.add(Calendar.DAY_OF_YEAR, -1);
+        addSimpleTransaction(generalLedger, "New Clothes", shoppingId, creditCardId, new BigDecimal("120"), rCal.getTime());
+        
+        addSimpleTransaction(generalLedger, "Dinner Out", diningOutId, checkingAccountId, new BigDecimal("85"), new Date());
 
-        ArrayList<JournalEntry> t3 = new ArrayList<>();
-        t3.add(new JournalEntry(groceriesId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("150")));
-        t3.add(new JournalEntry(creditCardId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("150")));
-        generalLedger.addTransaction("Weekly groceries", t3, tenDaysAgo);
+        // --- 6. Transfers & Debt Payments ---
+        rCal = Calendar.getInstance();
+        rCal.add(Calendar.DAY_OF_YEAR, -15);
+        addSimpleTransaction(generalLedger, "Savings Transfer", savingsAccountId, checkingAccountId, new BigDecimal("500"), rCal.getTime());
+        
+        rCal.add(Calendar.DAY_OF_YEAR, -10);
+        addSimpleTransaction(generalLedger, "Loan Repayment", studentLoanId, checkingAccountId, new BigDecimal("300"), rCal.getTime());
+    }
 
-        ArrayList<JournalEntry> t4 = new ArrayList<>();
-        t4.add(new JournalEntry(utilitiesId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("80")));
-        t4.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("80")));
-        generalLedger.addTransaction("Gas bill", t4, tenDaysAgo);
-
-        ArrayList<JournalEntry> t5 = new ArrayList<>();
-        t5.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("500")));
-        t5.add(new JournalEntry(freelanceIncomeId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("500")));
-        generalLedger.addTransaction("Freelance work payment", t5, fiveDaysAgo);
-
-        ArrayList<JournalEntry> t6 = new ArrayList<>();
-        t6.add(new JournalEntry(entertainmentId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("40")));
-        t6.add(new JournalEntry(creditCardId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("40")));
-        generalLedger.addTransaction("Movie night", t6, fiveDaysAgo);
-
-        ArrayList<JournalEntry> t7 = new ArrayList<>();
-        t7.add(new JournalEntry(insuranceId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("120")));
-        t7.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("120")));
-        generalLedger.addTransaction("Monthly car insurance", t7, lastMonth);
-
-        ArrayList<JournalEntry> t8 = new ArrayList<>();
-        t8.add(new JournalEntry(transportId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("60")));
-        t8.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("60")));
-        generalLedger.addTransaction("Bus pass", t8, today);
-
-        ArrayList<JournalEntry> t9 = new ArrayList<>();
-        t9.add(new JournalEntry(diningOutId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("75")));
-        t9.add(new JournalEntry(creditCardId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("75")));
-        generalLedger.addTransaction("Dinner with friends", t9, today);
-
-        ArrayList<JournalEntry> t10 = new ArrayList<>();
-        t10.add(new JournalEntry(savingsAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("500")));
-        t10.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("500")));
-        generalLedger.addTransaction("Transfer to savings", t10, lastMonth);
-
-        ArrayList<JournalEntry> t11 = new ArrayList<>();
-        t11.add(new JournalEntry(investmentAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("1000")));
-        t11.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("1000")));
-        generalLedger.addTransaction("Invest in stocks", t11, lastMonth);
-
-        ArrayList<JournalEntry> t12 = new ArrayList<>();
-        t12.add(new JournalEntry(creditCardId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("265")));
-        t12.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("265")));
-        generalLedger.addTransaction("Credit card payment", t12, fiveDaysAgo);
-
-        ArrayList<JournalEntry> t13 = new ArrayList<>();
-        t13.add(new JournalEntry(studentLoanId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("250")));
-        t13.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("250")));
-        generalLedger.addTransaction("Student loan payment", t13, today);
-
-        ArrayList<JournalEntry> t14 = new ArrayList<>();
-        t14.add(new JournalEntry(shoppingId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("125")));
-        t14.add(new JournalEntry(creditCardId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("125")));
-        generalLedger.addTransaction("New clothes", t14, tenDaysAgo);
-
-        ArrayList<JournalEntry> t15 = new ArrayList<>();
-        t15.add(new JournalEntry(investmentAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("50")));
-        t15.add(new JournalEntry(investmentDividendsId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("50")));
-        generalLedger.addTransaction("Stock dividends", t15, today);
+    private static void addSimpleTransaction(GeneralLedger gl, String desc, long debitAcc, long creditAcc, BigDecimal amount, Date date) {
+        ArrayList<JournalEntry> entries = new ArrayList<>();
+        entries.add(new JournalEntry(debitAcc, 0, JournalEntry.EntryType.DEBIT, amount));
+        entries.add(new JournalEntry(creditAcc, 0, JournalEntry.EntryType.CREDIT, amount));
+        gl.addTransaction(desc, entries, date);
     }
 }

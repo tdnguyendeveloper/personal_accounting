@@ -41,7 +41,7 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             for (Map.Entry<Account.AccountType, List<Account>> entry : grouped.entrySet()) {
-                items.add(entry.getKey().toString()); // Header
+                items.add(entry.getKey()); // Header is now AccountType object
                 items.addAll(entry.getValue()); // Items
             }
         }
@@ -54,7 +54,7 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     @Override
     public int getItemViewType(int position) {
-        return items.get(position) instanceof String ? TYPE_HEADER : TYPE_ITEM;
+        return items.get(position) instanceof Account.AccountType ? TYPE_HEADER : TYPE_ITEM;
     }
 
     @NonNull
@@ -72,7 +72,8 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         if (holder instanceof HeaderViewHolder) {
-            ((HeaderViewHolder) holder).titleTextView.setText((String) items.get(position));
+            Account.AccountType type = (Account.AccountType) items.get(position);
+            ((HeaderViewHolder) holder).titleTextView.setText(type.getDisplayName(holder.itemView.getContext()));
         } else if (holder instanceof AccountViewHolder) {
             Account account = (Account) items.get(position);
             ((AccountViewHolder) holder).nameTextView.setText(account.getName());
@@ -100,9 +101,6 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         public AccountViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.account_name);
-            
-//            TextView typeTextView = itemView.findViewById(R.id.account_type);
-//            if (typeTextView != null) typeTextView.setVisibility(View.GONE);
         }
     }
 }

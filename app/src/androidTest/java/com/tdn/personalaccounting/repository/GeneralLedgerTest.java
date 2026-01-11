@@ -36,7 +36,7 @@ public class GeneralLedgerTest {
                 .build();
         generalLedger = new GeneralLedger(db);
 
-        Account cashAccount = new Account(0, "Cash", Account.AccountType.ASSET);
+        Account cashAccount = new Account(0, "Cash", Account.AccountType.CURRENT_ASSET);
         Account foodAccount = new Account(0, "Food", Account.AccountType.EXPENSE);
         Account incomeAccount = new Account(0, "Income", Account.AccountType.INCOME);
 
@@ -58,8 +58,8 @@ public class GeneralLedgerTest {
         
         generalLedger.addTransaction("Bought groceries", entries, new Date());
 
-        assertEquals(new BigDecimal("-20.00"), generalLedger.getBalanceForAccount(cashAccountId));
-        assertEquals(new BigDecimal("20.00"), generalLedger.getBalanceForAccount(foodAccountId));
+        assertEquals(0, new BigDecimal("-20.00").compareTo(generalLedger.getBalanceForAccount(cashAccountId)));
+        assertEquals(0, new BigDecimal("20.00").compareTo(generalLedger.getBalanceForAccount(foodAccountId)));
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -79,7 +79,7 @@ public class GeneralLedgerTest {
         
         generalLedger.addTransaction("Paycheck", entries, new Date());
 
-        assertEquals(new BigDecimal("1000.00"), generalLedger.getBalanceForAccount(cashAccountId));
-        assertEquals(new BigDecimal("1000.00"), generalLedger.getBalanceForAccount(incomeAccountId));
+        assertEquals(0, new BigDecimal("1000.00").compareTo(generalLedger.getBalanceForAccount(cashAccountId)));
+        assertEquals(0, new BigDecimal("1000.00").compareTo(generalLedger.getBalanceForAccount(incomeAccountId)));
     }
 }

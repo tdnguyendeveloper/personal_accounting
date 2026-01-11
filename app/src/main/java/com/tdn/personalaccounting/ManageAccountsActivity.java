@@ -37,7 +37,7 @@ public class ManageAccountsActivity extends BaseActivity {
         viewPager.setAdapter(new AccountPagerAdapter(this));
 
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            tab.setText(Account.AccountType.values()[position].toString());
+            tab.setText(Account.AccountType.values()[position].getDisplayName(this));
         }).attach();
 
         FloatingActionButton fab = findViewById(R.id.add_account_fab);

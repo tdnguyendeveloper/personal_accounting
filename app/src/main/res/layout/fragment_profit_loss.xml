@@ -24,89 +24,8 @@
                 android:orientation="vertical"
                 android:padding="8dp">
 
-                <!-- Period Type Toggle Row (Scrollable) -->
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:scrollbars="none"
-                    android:fillViewport="true"
-                    android:layout_marginBottom="8dp">
+                <include layout="@layout/layout_period_selection" />
 
-                    <FrameLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content">
-
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/pl_period_type_toggle_group"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            app:singleSelection="true"
-                            app:selectionRequired="true">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/pl_btn_weekly"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/weekly"
-                                android:textSize="12sp"
-                                android:paddingHorizontal="12dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/pl_btn_monthly"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/monthly"
-                                android:textSize="12sp"
-                                android:paddingHorizontal="12dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/pl_btn_yearly"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/yearly"
-                                android:textSize="12sp"
-                                android:paddingHorizontal="12dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/pl_btn_all_time"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/all_time"
-                                android:textSize="12sp"
-                                android:paddingHorizontal="12dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/pl_custom_date_button"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                                android:layout_width="48dp"
-                                android:layout_height="wrap_content"
-                                android:paddingHorizontal="0dp"
-                                app:icon="@android:drawable/ic_menu_my_calendar"
-                                app:iconGravity="textStart"
-                                app:iconPadding="0dp"
-                                app:iconTint="?attr/colorPrimary" />
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
-                    </FrameLayout>
-                </HorizontalScrollView>
-
-                <!-- Specific Period Selection -->
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:scrollbars="none">
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/pl_period_toggle_group"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:singleSelection="true"
-                        app:selectionRequired="true" />
-                </HorizontalScrollView>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -314,13 +233,31 @@
                         android:textAppearance="@style/TextAppearance.AppCompat.Title"
                         android:textColor="?attr/textColor" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Incomes Breakdown Header -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/revenue"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="?attr/textColor" />
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/incomes"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                            android:textStyle="bold"
+                            android:textColor="?attr/textColor" />
+
+                        <TextView
+                            android:id="@+id/total_income_detail_text_view"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="$0.00"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                            android:textStyle="bold"
+                            android:textColor="?attr/textColor" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/income_container"
@@ -328,13 +265,31 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Expenses Breakdown Header -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/expenses_label"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="?attr/textColor" />
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/expenses_label"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                            android:textStyle="bold"
+                            android:textColor="?attr/textColor" />
+
+                        <TextView
+                            android:id="@+id/total_expenses_detail_text_view"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="$0.00"
+                            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                            android:textStyle="bold"
+                            android:textColor="?attr/textColor" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/expenses_container"
@@ -344,9 +299,9 @@
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="8dp"
-                        android:background="?android:attr/listDivider" />
+                        android:layout_height="2dp"
+                        android:layout_marginTop="16dp"
+                        android:background="?attr/colorAccent" />
 
                     <LinearLayout
                         android:layout_width="match_parent"

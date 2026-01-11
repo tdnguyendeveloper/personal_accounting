@@ -67,22 +67,28 @@ public class GeneralLedger {
     }
 
     public BigDecimal getBalanceForAccount(long accountId) {
+        return getBalanceForAccountAtDate(accountId, new Date());
+    }
+
+    public BigDecimal getBalanceForAccountAtDate(long accountId, Date asOfDate) {
         Account account = db.accountDao().getById(accountId);
         if (account == null) {
             return BigDecimal.ZERO;
         }
 
-        List<JournalEntry> entries = db.journalEntryDao().getEntriesForAccount(accountId);
-        BigDecimal balance = account.getOpeningBalance() != null ? account.getOpeningBalance() : BigDecimal.ZERO;
+        List<JournalEntry> entries = db.journalEntryDao().getEntriesForAccountBeforeDate(accountId, asOfDate);
+        BigDecimal balance = BigDecimal.ZERO;
 
         for (JournalEntry entry : entries) {
-            if (account.getType() == Account.AccountType.ASSET || account.getType() == Account.AccountType.EXPENSE) {
+            if (account.getType() == Account.AccountType.CURRENT_ASSET || 
+                account.getType() == Account.AccountType.FIX_ASSET || 
+                account.getType() == Account.AccountType.EXPENSE) {
                 if (entry.getType() == JournalEntry.EntryType.DEBIT) {
                     balance = balance.add(entry.getAmount());
                 } else {
                     balance = balance.subtract(entry.getAmount());
                 }
-            } else { // LIABILITY, INCOME
+            } else { // CURRENT_LIABILITY, LONG_TERM_LIABILITY, INCOME
                 if (entry.getType() == JournalEntry.EntryType.CREDIT) {
                     balance = balance.add(entry.getAmount());
                 } else {
@@ -94,10 +100,14 @@ public class GeneralLedger {
     }
 
     public BigDecimal getBalanceForAccountType(Account.AccountType type) {
+        return getBalanceForAccountTypeAtDate(type, new Date());
+    }
+
+    public BigDecimal getBalanceForAccountTypeAtDate(Account.AccountType type, Date asOfDate) {
         List<Account> accounts = db.accountDao().getAccountsByType(type.name());
         BigDecimal totalBalance = BigDecimal.ZERO;
         for (Account account : accounts) {
-            totalBalance = totalBalance.add(getBalanceForAccount(account.getId()));
+            totalBalance = totalBalance.add(getBalanceForAccountAtDate(account.getId(), asOfDate));
         }
         return totalBalance;
     }

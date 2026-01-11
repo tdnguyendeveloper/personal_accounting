@@ -1,8 +1,9 @@
 package com.tdn.personalaccounting.persistance;
 
+import android.content.Context;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-import java.math.BigDecimal;
+import com.tdn.personalaccounting.R;
 
 @Entity(tableName = "accounts")
 public class Account {
@@ -10,13 +11,26 @@ public class Account {
     private long id;
     private String name;
     private AccountType type;
-    private BigDecimal openingBalance = BigDecimal.ZERO;
 
     public enum AccountType {
-        ASSET,
-        LIABILITY,
+        CURRENT_ASSET,
+        FIX_ASSET,
+        CURRENT_LIABILITY,
+        LONG_TERM_LIABILITY,
         INCOME,
-        EXPENSE
+        EXPENSE;
+
+        public String getDisplayName(Context context) {
+            switch (this) {
+                case CURRENT_ASSET: return context.getString(R.string.current_assets);
+                case FIX_ASSET: return context.getString(R.string.fixed_assets);
+                case CURRENT_LIABILITY: return context.getString(R.string.current_liabilities);
+                case LONG_TERM_LIABILITY: return context.getString(R.string.long_term_liabilities);
+                case INCOME: return context.getString(R.string.incomes);
+                case EXPENSE: return context.getString(R.string.expenses_label);
+                default: return name();
+            }
+        }
     }
 
     public Account() {}
@@ -25,7 +39,6 @@ public class Account {
         this.id = id;
         this.name = name;
         this.type = type;
-        this.openingBalance = BigDecimal.ZERO;
     }
 
     public long getId() {
@@ -50,13 +63,5 @@ public class Account {
 
     public void setType(AccountType type) {
         this.type = type;
-    }
-
-    public BigDecimal getOpeningBalance() {
-        return openingBalance;
-    }
-
-    public void setOpeningBalance(BigDecimal openingBalance) {
-        this.openingBalance = openingBalance;
     }
 }
