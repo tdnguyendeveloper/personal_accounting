@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.dashboard.DashboardFragment;
-import com.tdn.personalaccounting.ui.journal.TransactionListFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
@@ -30,8 +29,6 @@ public class MainActivity extends BaseActivity {
             int itemId = item.getItemId();
             if (itemId == R.id.navigation_overview) {
                 selectedFragment = new DashboardFragment();
-            } else if (itemId == R.id.navigation_journal) {
-                selectedFragment = new TransactionListFragment();
             } else if (itemId == R.id.navigation_settings) {
                 selectedFragment = new SettingsFragment();
             }

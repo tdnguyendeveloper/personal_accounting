@@ -9,7 +9,9 @@ public class DatabaseClient {
     private final AppDatabase appDatabase;
 
     private DatabaseClient(Context context) {
-        appDatabase = Room.databaseBuilder(context, AppDatabase.class, "PersonalAccounting").build();
+        appDatabase = Room.databaseBuilder(context, AppDatabase.class, "PersonalAccounting")
+                .fallbackToDestructiveMigration()
+                .build();
     }
 
     public static synchronized DatabaseClient getInstance(Context context) {

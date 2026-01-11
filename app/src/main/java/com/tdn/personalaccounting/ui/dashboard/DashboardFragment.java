@@ -38,10 +38,16 @@ public class DashboardFragment extends Fragment {
         tabLayout = view.findViewById(R.id.dashboard_tab_layout);
         new TabLayoutMediator(tabLayout, viewPager,
                 (tab, position) -> {
-                    if (position == 0) {
-                        tab.setText(R.string.tab_net_worth);
-                    } else {
-                        tab.setText(R.string.tab_earnings);
+                    switch (position) {
+                        case 0:
+                            tab.setText(R.string.tab_net_worth);
+                            break;
+                        case 1:
+                            tab.setText(R.string.tab_earnings);
+                            break;
+                        case 2:
+                            tab.setText(R.string.tab_journal);
+                            break;
                     }
                 }
         ).attach();

@@ -42,12 +42,15 @@ public class DashboardViewModel extends AndroidViewModel {
     public void loadDashboardData() {
         CompletableFuture.runAsync(() -> {
             GeneralLedger generalLedger = new GeneralLedger(DatabaseClient.getInstance(getApplication()).getAppDatabase());
-            totalAssets.postValue(generalLedger.getBalanceForAccountType(Account.AccountType.ASSET));
-            totalLiabilities.postValue(generalLedger.getBalanceForAccountType(Account.AccountType.LIABILITY));
-            totalEquity.postValue(generalLedger.getBalanceForAccountType(Account.AccountType.EQUITY));
-            BigDecimal totalRevenue = generalLedger.getBalanceForAccountType(Account.AccountType.INCOME);
-            BigDecimal totalExpenses = generalLedger.getBalanceForAccountType(Account.AccountType.EXPENSE);
-            netIncome.postValue(totalRevenue.subtract(totalExpenses));
+            BigDecimal assets = generalLedger.getBalanceForAccountType(Account.AccountType.ASSET);
+            BigDecimal liabilities = generalLedger.getBalanceForAccountType(Account.AccountType.LIABILITY);
+            BigDecimal revenue = generalLedger.getBalanceForAccountType(Account.AccountType.INCOME);
+            BigDecimal expenses = generalLedger.getBalanceForAccountType(Account.AccountType.EXPENSE);
+            
+            totalAssets.postValue(assets);
+            totalLiabilities.postValue(liabilities);
+            totalEquity.postValue(assets.subtract(liabilities));
+            netIncome.postValue(revenue.subtract(expenses));
         });
     }
 }

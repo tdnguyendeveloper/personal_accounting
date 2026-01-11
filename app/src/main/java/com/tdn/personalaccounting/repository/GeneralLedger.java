@@ -73,7 +73,7 @@ public class GeneralLedger {
         }
 
         List<JournalEntry> entries = db.journalEntryDao().getEntriesForAccount(accountId);
-        BigDecimal balance = BigDecimal.ZERO;
+        BigDecimal balance = account.getOpeningBalance() != null ? account.getOpeningBalance() : BigDecimal.ZERO;
 
         for (JournalEntry entry : entries) {
             if (account.getType() == Account.AccountType.ASSET || account.getType() == Account.AccountType.EXPENSE) {
@@ -82,7 +82,7 @@ public class GeneralLedger {
                 } else {
                     balance = balance.subtract(entry.getAmount());
                 }
-            } else { // LIABILITY, REVENUE, EQUITY
+            } else { // LIABILITY, INCOME
                 if (entry.getType() == JournalEntry.EntryType.CREDIT) {
                     balance = balance.add(entry.getAmount());
                 } else {

@@ -2,8 +2,11 @@ package com.tdn.personalaccounting.persistance.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Update;
+
 import com.tdn.personalaccounting.persistance.Account;
 import java.util.List;
 
@@ -26,4 +29,10 @@ public interface AccountDao {
 
     @Insert
     void insertAll(Account... accounts);
+
+    @Update
+    void update(Account account);
+
+    @Delete
+    void delete(Account account);
 }

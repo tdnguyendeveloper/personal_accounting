@@ -40,7 +40,7 @@ public class AddTransactionActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        setContentView(R.layout.activity_add_transaction);
+        setContentView(R.layout.activity_add_edit_transaction);
 
         viewModel = new ViewModelProvider(this).get(AddTransactionViewModel.class);
 

@@ -2,6 +2,7 @@ package com.tdn.personalaccounting.persistance;
 
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import java.math.BigDecimal;
 
 @Entity(tableName = "accounts")
 public class Account {
@@ -9,11 +10,11 @@ public class Account {
     private long id;
     private String name;
     private AccountType type;
+    private BigDecimal openingBalance = BigDecimal.ZERO;
 
     public enum AccountType {
         ASSET,
         LIABILITY,
-        EQUITY,
         INCOME,
         EXPENSE
     }
@@ -24,6 +25,7 @@ public class Account {
         this.id = id;
         this.name = name;
         this.type = type;
+        this.openingBalance = BigDecimal.ZERO;
     }
 
     public long getId() {
@@ -48,5 +50,13 @@ public class Account {
 
     public void setType(AccountType type) {
         this.type = type;
+    }
+
+    public BigDecimal getOpeningBalance() {
+        return openingBalance;
+    }
+
+    public void setOpeningBalance(BigDecimal openingBalance) {
+        this.openingBalance = openingBalance;
     }
 }

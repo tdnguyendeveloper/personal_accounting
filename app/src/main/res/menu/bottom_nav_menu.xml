@@ -3,17 +3,13 @@
     <item
         android:id="@+id/navigation_overview"
         android:icon="@drawable/ic_dashboard_black_24dp"
-        android:title="Overview" />
-    <item
-        android:id="@+id/navigation_journal"
-        android:icon="@drawable/ic_book_black_24dp"
-        android:title="Journal" />
+        android:title="@string/menu_main" />
     <item
         android:id="@+id/navigation_reports"
         android:icon="@drawable/ic_assessment_black_24dp"
-        android:title="Reports" />
+        android:title="@string/menu_reports" />
     <item
         android:id="@+id/navigation_settings"
         android:icon="@drawable/ic_settings_black_24dp"
-        android:title="Settings" />
+        android:title="@string/menu_settings" />
 </menu>

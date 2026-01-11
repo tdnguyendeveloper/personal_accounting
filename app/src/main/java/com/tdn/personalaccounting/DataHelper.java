@@ -30,12 +30,21 @@ public class DataHelper {
         AccountDao accountDao = DatabaseClient.getInstance(context).getAppDatabase().accountDao();
 
         // Account Creation
-        long checkingAccountId = accountDao.insert(new Account(0, "Checking Account", Account.AccountType.ASSET));
-        long savingsAccountId = accountDao.insert(new Account(0, "Savings Account", Account.AccountType.ASSET));
+        Account checkingAccount = new Account(0, "Checking Account", Account.AccountType.ASSET);
+        checkingAccount.setOpeningBalance(new BigDecimal("5000"));
+        long checkingAccountId = accountDao.insert(checkingAccount);
+
+        Account savingsAccount = new Account(0, "Savings Account", Account.AccountType.ASSET);
+        savingsAccount.setOpeningBalance(new BigDecimal("10000"));
+        long savingsAccountId = accountDao.insert(savingsAccount);
+
         long investmentAccountId = accountDao.insert(new Account(0, "Investment Account", Account.AccountType.ASSET));
         long creditCardId = accountDao.insert(new Account(0, "Credit Card", Account.AccountType.LIABILITY));
-        long studentLoanId = accountDao.insert(new Account(0, "Student Loan", Account.AccountType.LIABILITY));
-        long openingBalanceId = accountDao.insert(new Account(0, "Opening Balance", Account.AccountType.EQUITY));
+        
+        Account studentLoan = new Account(0, "Student Loan", Account.AccountType.LIABILITY);
+        studentLoan.setOpeningBalance(new BigDecimal("15000"));
+        long studentLoanId = accountDao.insert(studentLoan);
+
         long salaryId = accountDao.insert(new Account(0, "Salary", Account.AccountType.INCOME));
         long freelanceIncomeId = accountDao.insert(new Account(0, "Freelance Income", Account.AccountType.INCOME));
         long rentId = accountDao.insert(new Account(0, "Rent", Account.AccountType.EXPENSE));
@@ -50,25 +59,6 @@ public class DataHelper {
 
         Calendar cal = Calendar.getInstance();
         Date today = cal.getTime();
-
-        cal.add(Calendar.MONTH, -2);
-        Date twoMonthsAgo = cal.getTime();
-
-        // Initial Balances
-        ArrayList<JournalEntry> entries1 = new ArrayList<>();
-        entries1.add(new JournalEntry(checkingAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("5000")));
-        entries1.add(new JournalEntry(openingBalanceId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("5000")));
-        generalLedger.addTransaction("Initial checking balance", entries1, twoMonthsAgo);
-
-        ArrayList<JournalEntry> entries2 = new ArrayList<>();
-        entries2.add(new JournalEntry(savingsAccountId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("10000")));
-        entries2.add(new JournalEntry(openingBalanceId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("10000")));
-        generalLedger.addTransaction("Initial savings balance", entries2, twoMonthsAgo);
-
-        ArrayList<JournalEntry> entries3 = new ArrayList<>();
-        entries3.add(new JournalEntry(openingBalanceId, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("15000")));
-        entries3.add(new JournalEntry(studentLoanId, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("15000")));
-        generalLedger.addTransaction("Initial student loan balance", entries3, twoMonthsAgo);
 
         // Transactions
         cal.setTime(today);
