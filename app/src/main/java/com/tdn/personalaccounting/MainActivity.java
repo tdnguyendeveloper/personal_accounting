@@ -1,15 +1,18 @@
 package com.tdn.personalaccounting;
 
 import android.os.Bundle;
+
 import androidx.core.view.WindowCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
-import com.tdn.personalaccounting.ui.dashboard.DashboardFragment;
 import com.tdn.personalaccounting.ui.analysis.AnalysisFragment;
+import com.tdn.personalaccounting.ui.dashboard.DashboardFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
+import com.tdn.personalaccounting.util.data.DataHelper;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
 public class MainActivity extends BaseActivity {
@@ -52,6 +55,6 @@ public class MainActivity extends BaseActivity {
             AddEditTransactionDialogFragment.newInstance(-1).show(getSupportFragmentManager(), "add_transaction");
         });
 
-        DataHelper.init(this);
+        DataHelper.initData(this);
     }
 }

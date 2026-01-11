@@ -1,9 +1,8 @@
 package com.tdn.personalaccounting.repository;
 
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.AppDatabase;
-import com.tdn.personalaccounting.persistance.JournalEntry;
-import com.tdn.personalaccounting.persistance.Transaction;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.entity.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.Transaction;
 
 import java.math.BigDecimal;
 import java.util.Date;

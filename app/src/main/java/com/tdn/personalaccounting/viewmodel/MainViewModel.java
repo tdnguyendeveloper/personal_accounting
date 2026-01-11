@@ -8,10 +8,10 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import com.tdn.personalaccounting.model.AccountWithBalance;
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.CategorySummary;
-import com.tdn.personalaccounting.persistance.DatabaseClient;
-import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.repository.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.repository.GeneralLedger;
 
 import java.math.BigDecimal;

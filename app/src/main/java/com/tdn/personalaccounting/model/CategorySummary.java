@@ -1,6 +1,4 @@
-package com.tdn.personalaccounting.persistance;
-
-import java.math.BigDecimal;
+package com.tdn.personalaccounting.model;
 
 public class CategorySummary {
     private String categoryName;

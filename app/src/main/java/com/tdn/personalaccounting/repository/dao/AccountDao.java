@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.persistance.dao;
+package com.tdn.personalaccounting.repository.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -7,7 +7,7 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
 
-import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.repository.entity.Account;
 import java.util.List;
 
 @Dao

@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.persistance.converter;
+package com.tdn.personalaccounting.util.converter;
 
 import androidx.room.TypeConverter;
 import java.math.BigDecimal;

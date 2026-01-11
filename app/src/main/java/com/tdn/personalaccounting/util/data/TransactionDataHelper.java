@@ -1,7 +1,8 @@
-package com.tdn.personalaccounting;
+package com.tdn.personalaccounting.util.data;
 
-import com.tdn.personalaccounting.persistance.JournalEntry;
+import com.tdn.personalaccounting.DefaultAccountIds;
 import com.tdn.personalaccounting.repository.GeneralLedger;
+import com.tdn.personalaccounting.repository.entity.JournalEntry;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -10,7 +11,7 @@ import java.util.Date;
 
 public class TransactionDataHelper {
 
-    public static void createTransactions(GeneralLedger generalLedger, AccountIds ids) {
+    public static void createTransactions(GeneralLedger generalLedger, DefaultAccountIds ids) {
         Calendar cal = Calendar.getInstance();
 
         // --- 1. Opening Balances (Start of Last Year) ---
@@ -27,8 +28,8 @@ public class TransactionDataHelper {
         loanInit.add(new JournalEntry(ids.studentLoan, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("15000")));
         generalLedger.addTransaction("Initial Loan Balance", loanInit, openingDate);
 
-        // --- 2. Recurring Transactions for the Last 12 Months ---
-        for (int i = 0; i < 12; i++) {
+        // --- 2. Recurring Transactions for the Last 24 Months ---
+        for (int i = 0; i < 24; i++) {
             Calendar mCal = Calendar.getInstance();
             mCal.add(Calendar.MONTH, -i);
 
@@ -50,7 +51,7 @@ public class TransactionDataHelper {
         }
 
         // --- 3. Quarterly Transactions ---
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 8; i++) {
             Calendar qCal = Calendar.getInstance();
             qCal.add(Calendar.MONTH, -i * 3);
             qCal.set(Calendar.DAY_OF_MONTH, 20);
@@ -58,7 +59,7 @@ public class TransactionDataHelper {
         }
 
         // --- 4. Weekly Transactions for the Last 4 Weeks ---
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 8; i++) {
             Calendar wCal = Calendar.getInstance();
             wCal.add(Calendar.WEEK_OF_YEAR, -i);
 

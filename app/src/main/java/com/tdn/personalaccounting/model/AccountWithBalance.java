@@ -1,6 +1,6 @@
 package com.tdn.personalaccounting.model;
 
-import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.repository.entity.Account;
 import java.math.BigDecimal;
 
 public class AccountWithBalance {

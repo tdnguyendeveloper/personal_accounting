@@ -16,8 +16,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.AccountAdapter;
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.ui.AddEditAccountDialogFragment;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 

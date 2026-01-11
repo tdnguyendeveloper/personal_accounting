@@ -19,8 +19,8 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
 
 import java.text.SimpleDateFormat;

@@ -6,9 +6,9 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.DatabaseClient;
-import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 
 import java.util.Calendar;
 import java.util.Date;

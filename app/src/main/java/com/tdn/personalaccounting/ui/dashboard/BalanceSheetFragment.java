@@ -25,8 +25,8 @@ import com.github.mikephil.charting.utils.ColorTemplate;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.AccountWithBalance;
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.ui.util.PeriodFilterHelper;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.util.PeriodFilterHelper;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
 import java.math.BigDecimal;

@@ -17,8 +17,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.DatabaseClient;
 
 import java.util.concurrent.CompletableFuture;
 

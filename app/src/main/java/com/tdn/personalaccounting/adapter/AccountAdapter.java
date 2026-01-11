@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.persistance.Account;
+import com.tdn.personalaccounting.repository.entity.Account;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.persistance.dao;
+package com.tdn.personalaccounting.repository.dao;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -7,9 +7,9 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.CategorySummary;
-import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -25,13 +25,13 @@ public interface TransactionDao {
     LiveData<TransactionWithJournalEntries> get(long id);
 
     @Insert
-    long insert(com.tdn.personalaccounting.persistance.Transaction transaction);
+    long insert(com.tdn.personalaccounting.repository.entity.Transaction transaction);
 
     @Update
-    void update(com.tdn.personalaccounting.persistance.Transaction transaction);
+    void update(com.tdn.personalaccounting.repository.entity.Transaction transaction);
 
     @Delete
-    void delete(com.tdn.personalaccounting.persistance.Transaction transaction);
+    void delete(com.tdn.personalaccounting.repository.entity.Transaction transaction);
 
     @Transaction
     @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId = :accountId) ORDER BY date DESC")

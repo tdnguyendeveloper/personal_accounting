@@ -6,13 +6,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.dao.AccountDao;
-import com.tdn.personalaccounting.persistance.AppDatabase;
-import com.tdn.personalaccounting.persistance.JournalEntry;
-import com.tdn.personalaccounting.persistance.dao.JournalEntryDao;
-import com.tdn.personalaccounting.persistance.Transaction;
-import com.tdn.personalaccounting.persistance.dao.TransactionDao;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.dao.AccountDao;
+import com.tdn.personalaccounting.repository.entity.JournalEntry;
+import com.tdn.personalaccounting.repository.dao.JournalEntryDao;
+import com.tdn.personalaccounting.repository.entity.Transaction;
+import com.tdn.personalaccounting.repository.dao.TransactionDao;
 
 import org.junit.Before;
 import org.junit.Test;

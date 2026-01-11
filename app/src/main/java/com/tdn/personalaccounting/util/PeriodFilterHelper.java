@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.ui.util;
+package com.tdn.personalaccounting.util;
 
 import android.content.Context;
 import android.view.View;

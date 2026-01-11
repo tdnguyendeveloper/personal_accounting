@@ -1,7 +1,7 @@
-package com.tdn.personalaccounting.persistance.converter;
+package com.tdn.personalaccounting.util.converter;
 
 import androidx.room.TypeConverter;
-import com.tdn.personalaccounting.persistance.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.JournalEntry;
 
 public class EntryTypeConverter {
     @TypeConverter

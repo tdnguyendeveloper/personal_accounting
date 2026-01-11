@@ -1,12 +1,13 @@
-package com.tdn.personalaccounting;
+package com.tdn.personalaccounting.util.data;
 
-import com.tdn.personalaccounting.persistance.Account;
-import com.tdn.personalaccounting.persistance.dao.AccountDao;
+import com.tdn.personalaccounting.DefaultAccountIds;
+import com.tdn.personalaccounting.repository.dao.AccountDao;
+import com.tdn.personalaccounting.repository.entity.Account;
 
 public class AccountDataHelper {
 
-    public static AccountIds createAccounts(AccountDao accountDao) {
-        AccountIds ids = new AccountIds();
+    public static DefaultAccountIds createAccounts(AccountDao accountDao) {
+        DefaultAccountIds ids = new DefaultAccountIds();
 
         // Assets
         ids.checking = accountDao.insert(new Account(0, "Checking Account", Account.AccountType.CURRENT_ASSET));

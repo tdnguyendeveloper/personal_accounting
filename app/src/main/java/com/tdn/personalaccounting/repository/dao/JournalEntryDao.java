@@ -1,11 +1,11 @@
-package com.tdn.personalaccounting.persistance.dao;
+package com.tdn.personalaccounting.repository.dao;
 
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
 
-import com.tdn.personalaccounting.persistance.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.JournalEntry;
 
 import java.util.Date;
 import java.util.List;

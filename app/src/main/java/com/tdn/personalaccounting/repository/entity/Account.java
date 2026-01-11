@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.persistance;
+package com.tdn.personalaccounting.repository.entity;
 
 import android.content.Context;
 import androidx.room.Entity;
