@@ -20,11 +20,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".AddTransactionActivity" />
-        <activity android:name=".AccountBalancesActivity" />
-        <activity android:name=".LedgerActivity" />
         <activity android:name=".ManageAccountsActivity" />
-        <activity android:name=".AddEditAccountActivity" />
     </application>
 
 </manifest>

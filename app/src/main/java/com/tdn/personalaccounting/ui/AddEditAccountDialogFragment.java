@@ -1,7 +1,11 @@
-package com.tdn.personalaccounting;
+package com.tdn.personalaccounting.ui;
 
+import android.app.Dialog;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -9,14 +13,19 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
 import com.google.android.material.textfield.TextInputLayout;
+import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 
 import java.math.BigDecimal;
 import java.util.concurrent.CompletableFuture;
 
-public class AddEditAccountActivity extends BaseActivity {
+public class AddEditAccountDialogFragment extends DialogFragment {
 
     private EditText nameEditText;
     private Spinner typeSpinner;
@@ -25,20 +34,35 @@ public class AddEditAccountActivity extends BaseActivity {
     private Button saveButton;
     private Button cancelButton;
     private long accountId = -1;
+    private String defaultTypeStr = null;
+
+    public static AddEditAccountDialogFragment newInstance(long accountId, String defaultType) {
+        AddEditAccountDialogFragment fragment = new AddEditAccountDialogFragment();
+        Bundle args = new Bundle();
+        args.putLong("account_id", accountId);
+        args.putString("default_account_type", defaultType);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_dialog_add_edit_account, container, false);
+    }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_add_edit_account);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        nameEditText = findViewById(R.id.account_name_edit_text);
-        typeSpinner = findViewById(R.id.account_type_spinner);
-        openingBalanceEditText = findViewById(R.id.opening_balance_edit_text);
-        openingBalanceLayout = findViewById(R.id.opening_balance_layout);
-        saveButton = findViewById(R.id.save_button);
-        cancelButton = findViewById(R.id.cancel_button);
+        nameEditText = view.findViewById(R.id.account_name_edit_text);
+        typeSpinner = view.findViewById(R.id.account_type_spinner);
+        openingBalanceEditText = view.findViewById(R.id.opening_balance_edit_text);
+        openingBalanceLayout = view.findViewById(R.id.opening_balance_layout);
+        saveButton = view.findViewById(R.id.save_button);
+        cancelButton = view.findViewById(R.id.cancel_button);
 
-        ArrayAdapter<Account.AccountType> adapter = new ArrayAdapter<>(this,
+        ArrayAdapter<Account.AccountType> adapter = new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_spinner_item, Account.AccountType.values());
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         typeSpinner.setAdapter(adapter);
@@ -58,36 +82,45 @@ public class AddEditAccountActivity extends BaseActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        if (getIntent().hasExtra("account_id")) {
-            accountId = getIntent().getLongExtra("account_id", -1);
+        if (getArguments() != null) {
+            accountId = getArguments().getLong("account_id", -1);
+            defaultTypeStr = getArguments().getString("default_account_type");
+        }
+
+        if (accountId != -1) {
             loadAccountData();
-            setTitle(R.string.edit_account);
-        } else {
-            setTitle(R.string.add_account);
-            if (getIntent().hasExtra("default_account_type")) {
-                String typeStr = getIntent().getStringExtra("default_account_type");
-                try {
-                    Account.AccountType defaultType = Account.AccountType.valueOf(typeStr);
-                    typeSpinner.setSelection(defaultType.ordinal());
-                } catch (IllegalArgumentException ignored) {}
-            }
+        } else if (defaultTypeStr != null) {
+            try {
+                Account.AccountType defaultType = Account.AccountType.valueOf(defaultTypeStr);
+                typeSpinner.setSelection(defaultType.ordinal());
+            } catch (IllegalArgumentException ignored) {}
         }
 
         saveButton.setOnClickListener(v -> saveAccount());
-        cancelButton.setOnClickListener(v -> finish());
+        cancelButton.setOnClickListener(v -> dismiss());
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        Dialog dialog = getDialog();
+        if (dialog != null) {
+            int width = WindowManager.LayoutParams.MATCH_PARENT;
+            int height = WindowManager.LayoutParams.WRAP_CONTENT;
+            dialog.getWindow().setLayout(width, height);
+        }
     }
 
     private void loadAccountData() {
         CompletableFuture.supplyAsync(() ->
-                DatabaseClient.getInstance(this).getAppDatabase().accountDao().getById(accountId)
+                DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(accountId)
         ).thenAccept(account -> {
-            if (account != null) {
-                runOnUiThread(() -> {
+            if (account != null && isAdded()) {
+                requireActivity().runOnUiThread(() -> {
                     nameEditText.setText(account.getName());
                     typeSpinner.setSelection(account.getType().ordinal());
                     openingBalanceEditText.setText(account.getOpeningBalance().toPlainString());
                     
-                    // Trigger UI update for opening balance field visibility
                     if (account.getType() == Account.AccountType.ASSET || account.getType() == Account.AccountType.LIABILITY) {
                         openingBalanceLayout.setVisibility(View.VISIBLE);
                     } else {
@@ -104,7 +137,7 @@ public class AddEditAccountActivity extends BaseActivity {
         String openingBalanceStr = openingBalanceEditText.getText().toString().trim();
 
         if (name.isEmpty()) {
-            Toast.makeText(this, R.string.please_fill_all_fields, Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.please_fill_all_fields, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -113,7 +146,7 @@ public class AddEditAccountActivity extends BaseActivity {
             try {
                 openingBalance = new BigDecimal(openingBalanceStr);
             } catch (NumberFormatException e) {
-                Toast.makeText(this, "Invalid opening balance", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Invalid opening balance", Toast.LENGTH_SHORT).show();
                 return;
             }
         }
@@ -127,20 +160,22 @@ public class AddEditAccountActivity extends BaseActivity {
                 newAccount.setName(name);
                 newAccount.setType(type);
                 newAccount.setOpeningBalance(finalOpeningBalance);
-                DatabaseClient.getInstance(this).getAppDatabase().accountDao().insert(newAccount);
+                DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().insert(newAccount);
             } else {
-                Account account = DatabaseClient.getInstance(this).getAppDatabase().accountDao().getById(accountId);
+                Account account = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(accountId);
                 if (account != null) {
                     account.setName(name);
                     account.setType(type);
                     account.setOpeningBalance(finalOpeningBalance);
-                    DatabaseClient.getInstance(this).getAppDatabase().accountDao().update(account);
+                    DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().update(account);
                 }
             }
-            runOnUiThread(() -> {
-                Toast.makeText(this, R.string.transaction_saved, Toast.LENGTH_SHORT).show();
-                finish();
-            });
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() -> {
+                    Toast.makeText(requireContext(), R.string.transaction_saved, Toast.LENGTH_SHORT).show();
+                    dismiss();
+                });
+            }
         });
     }
 }

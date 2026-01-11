@@ -1,20 +1,20 @@
 package com.tdn.personalaccounting.adapter;
 
 import android.content.Context;
-import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
-import com.tdn.personalaccounting.AddTransactionActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.JournalEntry;
 import com.tdn.personalaccounting.persistance.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -130,9 +130,10 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
             }
 
             holder.itemView.setOnClickListener(v -> {
-                Intent intent = new Intent(context, AddTransactionActivity.class);
-                intent.putExtra("transactionId", transaction.transaction.getId());
-                context.startActivity(intent);
+                if (context instanceof AppCompatActivity) {
+                    AddEditTransactionDialogFragment.newInstance(transaction.transaction.getId())
+                            .show(((AppCompatActivity) context).getSupportFragmentManager(), "edit_transaction");
+                }
             });
         }
     }

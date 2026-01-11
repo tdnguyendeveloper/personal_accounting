@@ -100,14 +100,9 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         public AccountViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.account_name);
-            // Hide specific buttons if we use swipe/click
-            View editButton = itemView.findViewById(R.id.edit_button);
-            if (editButton != null) editButton.setVisibility(View.GONE);
-            View deleteButton = itemView.findViewById(R.id.delete_button);
-            if (deleteButton != null) deleteButton.setVisibility(View.GONE);
             
-            TextView typeTextView = itemView.findViewById(R.id.account_type);
-            if (typeTextView != null) typeTextView.setVisibility(View.GONE);
+//            TextView typeTextView = itemView.findViewById(R.id.account_type);
+//            if (typeTextView != null) typeTextView.setVisibility(View.GONE);
         }
     }
 }

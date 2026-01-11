@@ -3,8 +3,7 @@
     android:id="@+id/header_title"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?attr/cardSecondaryBackgroundColor"
     android:padding="12dp"
     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-    android:textStyle="bold"
-    android:textColor="?attr/textSecondaryColor"
-    android:background="?android:attr/windowBackground" />
+    android:textStyle="bold" />

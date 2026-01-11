@@ -1,16 +1,24 @@
-package com.tdn.personalaccounting;
+package com.tdn.personalaccounting.ui;
 
 import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
-import androidx.core.view.WindowCompat;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
 import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
@@ -21,7 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-public class AddTransactionActivity extends BaseActivity {
+public class AddEditTransactionDialogFragment extends DialogFragment {
 
     private EditText descriptionInput;
     private EditText dateInput;
@@ -36,54 +44,79 @@ public class AddTransactionActivity extends BaseActivity {
     private Calendar selectedDate = Calendar.getInstance();
     private long transactionId = -1;
 
+    public static AddEditTransactionDialogFragment newInstance(long transactionId) {
+        AddEditTransactionDialogFragment fragment = new AddEditTransactionDialogFragment();
+        Bundle args = new Bundle();
+        args.putLong("transactionId", transactionId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        setContentView(R.layout.activity_add_edit_transaction);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_dialog_add_edit_transaction, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         viewModel = new ViewModelProvider(this).get(AddTransactionViewModel.class);
 
-        descriptionInput = findViewById(R.id.description_input);
-        dateInput = findViewById(R.id.date_input);
-        amountInput = findViewById(R.id.amount_input);
-        debitAccountSpinner = findViewById(R.id.debit_account_spinner);
-        creditAccountSpinner = findViewById(R.id.credit_account_spinner);
-        saveButton = findViewById(R.id.save_transaction_button);
-        cancelButton = findViewById(R.id.cancel_transaction_button);
+        descriptionInput = view.findViewById(R.id.description_input);
+        dateInput = view.findViewById(R.id.date_input);
+        amountInput = view.findViewById(R.id.amount_input);
+        debitAccountSpinner = view.findViewById(R.id.debit_account_spinner);
+        creditAccountSpinner = view.findViewById(R.id.credit_account_spinner);
+        saveButton = view.findViewById(R.id.save_transaction_button);
+        cancelButton = view.findViewById(R.id.cancel_transaction_button);
 
         updateDateInView();
         dateInput.setOnClickListener(v -> showDatePickerDialog());
 
-        viewModel.getAccountList().observe(this, accountList -> {
+        viewModel.getAccountList().observe(getViewLifecycleOwner(), accountList -> {
             this.accounts = accountList;
             List<String> accountNames = accounts.stream().map(Account::getName).collect(Collectors.toList());
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, accountNames);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, accountNames);
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             debitAccountSpinner.setAdapter(adapter);
             creditAccountSpinner.setAdapter(adapter);
 
-            if (getIntent().hasExtra("transactionId")) {
-                transactionId = getIntent().getLongExtra("transactionId", -1);
-                loadTransactionData();
+            if (getArguments() != null && transactionId == -1) {
+                transactionId = getArguments().getLong("transactionId", -1);
+                if (transactionId != -1) {
+                    loadTransactionData();
+                }
             }
         });
 
-        viewModel.getTransactionSaved().observe(this, saved -> {
+        viewModel.getTransactionSaved().observe(getViewLifecycleOwner(), saved -> {
             if (saved) {
-                Toast.makeText(this, getString(R.string.transaction_saved), Toast.LENGTH_SHORT).show();
-                finish();
+                Toast.makeText(requireContext(), getString(R.string.transaction_saved), Toast.LENGTH_SHORT).show();
+                dismiss();
             } else {
-                Toast.makeText(this, getString(R.string.error_saving_transaction), Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.error_saving_transaction), Toast.LENGTH_SHORT).show();
             }
         });
 
         saveButton.setOnClickListener(v -> saveTransaction());
-        cancelButton.setOnClickListener(v -> finish());
+        cancelButton.setOnClickListener(v -> dismiss());
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        Dialog dialog = getDialog();
+        if (dialog != null) {
+            int width = WindowManager.LayoutParams.MATCH_PARENT;
+            int height = WindowManager.LayoutParams.WRAP_CONTENT;
+            dialog.getWindow().setLayout(width, height);
+        }
     }
 
     private void loadTransactionData() {
-        DatabaseClient.getInstance(this).getAppDatabase().transactionDao().get(transactionId).observe(this, transactionWithJournalEntries -> {
+        DatabaseClient.getInstance(requireContext()).getAppDatabase().transactionDao().get(transactionId).observe(getViewLifecycleOwner(), transactionWithJournalEntries -> {
             if (transactionWithJournalEntries != null) {
                 descriptionInput.setText(transactionWithJournalEntries.transaction.getDescription());
                 amountInput.setText(transactionWithJournalEntries.journalEntries.get(0).getAmount().toPlainString());
@@ -102,7 +135,7 @@ public class AddTransactionActivity extends BaseActivity {
     }
 
     private void showDatePickerDialog() {
-        new DatePickerDialog(this,
+        new DatePickerDialog(requireContext(),
                 (view, year, month, dayOfMonth) -> {
                     selectedDate.set(Calendar.YEAR, year);
                     selectedDate.set(Calendar.MONTH, month);
@@ -125,7 +158,7 @@ public class AddTransactionActivity extends BaseActivity {
         String amountStr = amountInput.getText().toString();
 
         if (description.isEmpty() || amountStr.isEmpty()) {
-            Toast.makeText(this, getString(R.string.please_fill_all_fields), Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), getString(R.string.please_fill_all_fields), Toast.LENGTH_SHORT).show();
             return;
         }
 

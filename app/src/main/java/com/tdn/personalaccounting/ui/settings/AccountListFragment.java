@@ -1,6 +1,5 @@
 package com.tdn.personalaccounting.ui.settings;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,14 +14,13 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.tdn.personalaccounting.AddEditAccountActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.AccountAdapter;
 import com.tdn.personalaccounting.persistance.Account;
 import com.tdn.personalaccounting.persistance.DatabaseClient;
+import com.tdn.personalaccounting.ui.AddEditAccountDialogFragment;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -71,10 +69,6 @@ public class AccountListFragment extends Fragment implements AccountAdapter.OnAc
                 List<Account> filteredAccounts = accounts.stream()
                         .filter(a -> a.getType() == accountType)
                         .collect(Collectors.toList());
-                // We pass the filtered list to the adapter. 
-                // Since we are filtering by type, we don't need headers inside the fragment.
-                // But the current AccountAdapter is built for grouped items.
-                // Let's use a simpler version or update setAccounts.
                 adapter.setAccounts(filteredAccounts);
             }
         });
@@ -117,8 +111,7 @@ public class AccountListFragment extends Fragment implements AccountAdapter.OnAc
 
     @Override
     public void onAccountClick(Account account) {
-        Intent intent = new Intent(requireContext(), AddEditAccountActivity.class);
-        intent.putExtra("account_id", account.getId());
-        startActivity(intent);
+        AddEditAccountDialogFragment.newInstance(account.getId(), account.getType().name())
+                .show(getParentFragmentManager(), "edit_account");
     }
 }

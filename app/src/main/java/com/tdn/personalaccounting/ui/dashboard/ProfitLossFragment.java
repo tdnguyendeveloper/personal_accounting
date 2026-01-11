@@ -5,11 +5,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.DatePicker;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -20,8 +22,8 @@ import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.github.mikephil.charting.utils.ColorTemplate;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.persistance.CategorySummary;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
@@ -44,8 +46,8 @@ public class ProfitLossFragment extends Fragment {
     private LinearLayout expensesContainer;
     private PieChart incomePieChart;
     private PieChart expensesPieChart;
-    private ChipGroup periodTypeChipGroup;
-    private ChipGroup periodChipGroup;
+    private MaterialButtonToggleGroup periodTypeToggleGroup;
+    private MaterialButtonToggleGroup periodToggleGroup;
 
     @Nullable
     @Override
@@ -60,12 +62,15 @@ public class ProfitLossFragment extends Fragment {
         expensesContainer = root.findViewById(R.id.expenses_container);
         incomePieChart = root.findViewById(R.id.income_pie_chart);
         expensesPieChart = root.findViewById(R.id.expenses_pie_chart);
-        periodTypeChipGroup = root.findViewById(R.id.pl_period_type_chip_group);
-        periodChipGroup = root.findViewById(R.id.pl_period_chip_group);
+        periodTypeToggleGroup = root.findViewById(R.id.pl_period_type_toggle_group);
+        periodToggleGroup = root.findViewById(R.id.pl_period_toggle_group);
+
+        MaterialButton customDateButton = root.findViewById(R.id.pl_custom_date_button);
+        customDateButton.setOnClickListener(v -> showDateRangePicker());
 
         setupPieChart(incomePieChart);
         setupPieChart(expensesPieChart);
-        setupPeriodTypeChips();
+        setupPeriodTypeToggle();
 
         return root;
     }
@@ -95,23 +100,37 @@ public class ProfitLossFragment extends Fragment {
         l.setEnabled(true);
     }
 
-    private void setupPeriodTypeChips() {
-        periodTypeChipGroup.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId == R.id.pl_chip_weekly) {
-                populateWeeklyChips();
-            } else if (checkedId == R.id.pl_chip_monthly) {
-                populateMonthlyChips();
-            } else if (checkedId == R.id.pl_chip_yearly) {
-                populateYearlyChips();
-            } else if (checkedId == R.id.pl_chip_all_time) {
-                viewModel.selectPLPeriod("ALL_TIME");
-                periodChipGroup.removeAllViews();
+    private void setupPeriodTypeToggle() {
+        periodTypeToggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                if (checkedId == R.id.pl_btn_weekly) {
+                    populateWeeklyToggles();
+                } else if (checkedId == R.id.pl_btn_monthly) {
+                    populateMonthlyToggles();
+                } else if (checkedId == R.id.pl_btn_yearly) {
+                    populateYearlyToggles();
+                } else if (checkedId == R.id.pl_btn_all_time) {
+                    viewModel.selectPLPeriod("ALL_TIME");
+                    periodToggleGroup.removeAllViews();
+                }
+            }
+        });
+
+        periodToggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                MaterialButton button = group.findViewById(checkedId);
+                if (button != null) {
+                    String tag = (String) button.getTag();
+                    if (tag != null) {
+                        viewModel.selectPLPeriod(tag);
+                    }
+                }
             }
         });
     }
 
-    private void populateWeeklyChips() {
-        periodChipGroup.removeAllViews();
+    private void populateWeeklyToggles() {
+        periodToggleGroup.removeAllViews();
         Calendar cal = Calendar.getInstance();
         SimpleDateFormat sdf = new SimpleDateFormat("MMM d", Locale.getDefault());
         for (int i = 0; i < 8; i++) {
@@ -119,31 +138,31 @@ public class ProfitLossFragment extends Fragment {
             startOfWeek.set(Calendar.DAY_OF_WEEK, startOfWeek.getFirstDayOfWeek());
             Calendar endOfWeek = (Calendar) startOfWeek.clone();
             endOfWeek.add(Calendar.DAY_OF_YEAR, 6);
-            String label = i == 0 ? "This Week" : sdf.format(startOfWeek.getTime()) + " - " + sdf.format(endOfWeek.getTime());
+            String label = i == 0 ? getString(R.string.this_week) : sdf.format(startOfWeek.getTime()) + " - " + sdf.format(endOfWeek.getTime());
             String tag = startOfWeek.getTimeInMillis() + "-" + endOfWeek.getTimeInMillis();
-            addPeriodChip(label, tag, i == 0);
+            addToggleButton(periodToggleGroup, label, tag, i == 0);
             cal.add(Calendar.WEEK_OF_YEAR, -1);
         }
     }
 
-    private void populateMonthlyChips() {
-        periodChipGroup.removeAllViews();
+    private void populateMonthlyToggles() {
+        periodToggleGroup.removeAllViews();
         Calendar cal = Calendar.getInstance();
         SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
         for (int i = 0; i < 12; i++) {
-            String label = i == 0 ? "This Month" : sdf.format(cal.getTime());
+            String label = i == 0 ? getString(R.string.this_month) : sdf.format(cal.getTime());
             Calendar startOfMonth = (Calendar) cal.clone();
             startOfMonth.set(Calendar.DAY_OF_MONTH, 1);
             Calendar endOfMonth = (Calendar) cal.clone();
             endOfMonth.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
             String tag = startOfMonth.getTimeInMillis() + "-" + endOfMonth.getTimeInMillis();
-            addPeriodChip(label, tag, i == 0);
+            addToggleButton(periodToggleGroup, label, tag, i == 0);
             cal.add(Calendar.MONTH, -1);
         }
     }
 
-    private void populateYearlyChips() {
-        periodChipGroup.removeAllViews();
+    private void populateYearlyToggles() {
+        periodToggleGroup.removeAllViews();
         Calendar cal = Calendar.getInstance();
         for (int i = 0; i < 5; i++) {
             int year = cal.get(Calendar.YEAR);
@@ -154,22 +173,51 @@ public class ProfitLossFragment extends Fragment {
             endOfYear.set(Calendar.MONTH, Calendar.DECEMBER);
             endOfYear.set(Calendar.DAY_OF_MONTH, 31);
             String tag = startOfYear.getTimeInMillis() + "-" + endOfYear.getTimeInMillis();
-            addPeriodChip(String.valueOf(year), tag, i == 0);
+            String label = i == 0 ? getString(R.string.this_year) : String.valueOf(year);
+            addToggleButton(periodToggleGroup, label, tag, i == 0);
             cal.add(Calendar.YEAR, -1);
         }
     }
 
-    private void addPeriodChip(String label, String tag, boolean checked) {
-        Chip chip = (Chip) getLayoutInflater().inflate(R.layout.layout_chip_choice, periodChipGroup, false);
-        chip.setId(View.generateViewId());
-        chip.setText(label);
-        chip.setTag(tag);
-        chip.setOnClickListener(v -> viewModel.selectPLPeriod(tag));
-        periodChipGroup.addView(chip);
+    private void addToggleButton(MaterialButtonToggleGroup group, String label, Object tag, boolean checked) {
+        MaterialButton button = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        button.setId(View.generateViewId());
+        button.setText(label);
+        button.setTag(tag);
+        button.setCheckable(true);
+        button.setPadding(24, 0, 24, 0);
+        button.setTextSize(12);
+        group.addView(button);
         if (checked) {
-            chip.setChecked(true);
-            viewModel.selectPLPeriod(tag);
+            group.check(button.getId());
         }
+    }
+
+    private void showDateRangePicker() {
+        LayoutInflater inflater = requireActivity().getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_date_range_picker, null);
+        DatePicker startDatePicker = dialogView.findViewById(R.id.start_date_picker);
+        DatePicker endDatePicker = dialogView.findViewById(R.id.end_date_picker);
+
+        new AlertDialog.Builder(requireContext())
+                .setView(dialogView)
+                .setTitle(R.string.select_date_range)
+                .setPositiveButton(R.string.ok, (dialog, which) -> {
+                    Calendar start = Calendar.getInstance();
+                    start.set(startDatePicker.getYear(), startDatePicker.getMonth(), startDatePicker.getDayOfMonth(), 0, 0, 0);
+                    Calendar end = Calendar.getInstance();
+                    end.set(endDatePicker.getYear(), endDatePicker.getMonth(), endDatePicker.getDayOfMonth(), 23, 59, 59);
+                    String tag = start.getTimeInMillis() + "-" + end.getTimeInMillis();
+                    
+                    viewModel.selectPLPeriod(tag);
+                    
+                    SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
+                    String label = sdf.format(start.getTime()) + " - " + sdf.format(end.getTime());
+                    periodToggleGroup.removeAllViews();
+                    addToggleButton(periodToggleGroup, label, tag, true);
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     @Override
@@ -204,7 +252,7 @@ public class ProfitLossFragment extends Fragment {
         });
 
         // Initialize with Monthly
-        periodTypeChipGroup.check(R.id.pl_chip_monthly);
+        periodTypeToggleGroup.check(R.id.pl_btn_monthly);
     }
 
     private void updatePieChart(PieChart pieChart, String label, List<CategorySummary> accounts) {
