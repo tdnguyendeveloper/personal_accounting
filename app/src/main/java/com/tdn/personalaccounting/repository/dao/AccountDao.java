@@ -15,6 +15,9 @@ public interface AccountDao {
     @Query("SELECT * FROM accounts")
     LiveData<List<Account>> getAll();
 
+    @Query("SELECT * FROM accounts")
+    List<Account> getAllSync();
+
     @Query("SELECT COUNT(*) FROM accounts")
     int count();
 

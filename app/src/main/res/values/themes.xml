@@ -22,6 +22,24 @@
         <item name="textColor">@color/black</item>
         <item name="textSecondaryColor">@color/text_gray</item>
         <item name="iconColor">@color/black</item>
+        <item name="ledgerHeaderBackground">#F3F4F6</item> <!-- gray-100 -->
+    </style>
+
+    <style name="SmallDatePickerTheme" parent="Theme.MaterialComponents.Light.Dialog">
+        <item name="android:datePickerStyle">@style/CompactDatePickerStyle</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="CompactDatePickerStyle" parent="android:Widget.Material.DatePicker">
+        <item name="android:headerBackground">?attr/colorPrimary</item>
+        <item name="android:headerDayOfMonthTextAppearance">@style/SmallHeaderText</item>
+        <item name="android:headerMonthTextAppearance">@style/SmallHeaderText</item>
+        <item name="android:headerYearTextAppearance">@style/SmallHeaderText</item>
+    </style>
+
+    <style name="SmallHeaderText" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
     </style>
 
     <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />

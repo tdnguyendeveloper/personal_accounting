@@ -3,21 +3,19 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:padding="8dp">
 
     <TextView
-        android:id="@+id/category_name_text"
+        android:id="@+id/category_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColor="?attr/textColor" />
+        android:text="Category" />
 
     <TextView
-        android:id="@+id/category_total_text"
+        android:id="@+id/category_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColor="?attr/textColor"
-        android:textStyle="bold" />
+        android:text="$0.00" />
+
 </LinearLayout>

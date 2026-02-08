@@ -7,12 +7,14 @@
     android:orientation="vertical">
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/account_filter_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
         app:cardCornerRadius="12dp"
         app:cardElevation="2dp"
-        app:cardBackgroundColor="?attr/cardBackgroundColor">
+        app:cardBackgroundColor="?attr/cardBackgroundColor"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -20,13 +22,10 @@
             android:orientation="vertical"
             android:padding="8dp">
 
-            <include layout="@layout/layout_period_selection" />
-
             <!-- Account Selection -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:scrollbars="none">
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
@@ -38,6 +37,11 @@
             </HorizontalScrollView>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
+
+    <include
+        android:id="@+id/ledger_header_row"
+        layout="@layout/layout_ledger_header"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/ledger_recycler_view"

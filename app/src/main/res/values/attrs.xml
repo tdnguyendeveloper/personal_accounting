@@ -4,4 +4,5 @@
     <attr name="textColor" format="color" />
     <attr name="textSecondaryColor" format="color" />
     <attr name="iconColor" format="color" />
+    <attr name="ledgerHeaderBackground" format="color" />
 </resources>

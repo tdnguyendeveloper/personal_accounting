@@ -10,6 +10,7 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.model.CategorySummary;
 import com.tdn.personalaccounting.repository.DatabaseClient;
+import com.tdn.personalaccounting.util.SingleLiveEvent;
 import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
@@ -19,6 +20,7 @@ public class JournalViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<Long> selectedAccountId = new MutableLiveData<>();
+    private final SingleLiveEvent<Void> showDateRangePicker = new SingleLiveEvent<>();
     private final LiveData<List<Account>> accounts;
     private final LiveData<BigDecimal> income;
     private final LiveData<BigDecimal> expenses;
@@ -28,6 +30,11 @@ public class JournalViewModel extends AndroidViewModel {
         super(application);
 
         accounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
+
+        // Default to "Current" for to-date snapshots (Net Worth)
+        selectedPeriod.setValue(application.getString(R.string.period_current));
+        
+        selectedAccountId.setValue(-1L);
 
         income = Transformations.switchMap(selectedPeriod, period -> {
             Date startDate = getStartDate(period);
@@ -49,7 +56,15 @@ public class JournalViewModel extends AndroidViewModel {
     }
 
     public void selectPeriod(String period) {
-        selectedPeriod.setValue(period);
+        if (period.equals(getApplication().getString(R.string.period_custom_to_date))) {
+            showDateRangePicker.call();
+        } else {
+            selectedPeriod.setValue(period);
+        }
+    }
+
+    public void setCustomDateRange(long startMillis, long endMillis) {
+        selectedPeriod.setValue(startMillis + "-" + endMillis);
     }
 
     public void selectAccount(long accountId) {
@@ -80,6 +95,10 @@ public class JournalViewModel extends AndroidViewModel {
         return categorySummaries;
     }
 
+    public SingleLiveEvent<Void> getShowDateRangePicker() {
+        return showDateRangePicker;
+    }
+
     private Date getStartDate(String period) {
         if (period == null) return new Date(0);
         Calendar cal = Calendar.getInstance();
@@ -87,7 +106,9 @@ public class JournalViewModel extends AndroidViewModel {
             String[] dates = period.split("-");
             cal.setTimeInMillis(Long.parseLong(dates[0]));
         } else {
-            if (period.equals(getApplication().getString(R.string.period_this_month))) {
+            if (period.equals(getApplication().getString(R.string.period_current))) {
+                cal.set(1970, Calendar.JANUARY, 1);
+            } else if (period.equals(getApplication().getString(R.string.period_this_month))) {
                 cal.set(Calendar.DAY_OF_MONTH, 1);
             } else if (period.equals(getApplication().getString(R.string.period_last_month))) {
                 cal.add(Calendar.MONTH, -1);

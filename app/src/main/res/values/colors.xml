@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#6200EE</color>
-    <color name="background_dark">#121212</color>
-    <color name="background_light">#FFFFFF</color>
+    <color name="primary">#13ec80</color>
+    <color name="background_dark">#102219</color>
+    <color name="surface_dark">#1c2721</color>
+    <color name="surface_highlight">#283930</color>
+    <color name="background_light">#f6f8f7</color>
+    
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="text_gray">#808080</color>
-    <color name="credit_color">#008000</color> <!-- Green -->
-    <color name="debit_color">#FF0000</color> <!-- Red -->
+    <color name="text_gray">#9db9ab</color>
+    <color name="credit_color">#13ec80</color> <!-- Match primary green for credits/positive -->
+    <color name="debit_color">#ff4d4d</color> <!-- Red for debits/negative in typical ledger, though snippet uses it differently -->
+    <color name="debit_text_color">#10b981</color> <!-- emerald-700 from snippet -->
+    <color name="credit_text_color">#f87171</color> <!-- red-400 from snippet -->
 </resources>

@@ -20,6 +20,7 @@
     <string name="tab_net_worth">Net Worth</string>
     <string name="tab_net_income">Net Income</string>
     <string name="tab_journal">Journal</string>
+    <string name="tab_ledger">Ledger</string>
 
     <!-- Period Options -->
     <string name="period_this_month">This Month</string>
@@ -28,6 +29,19 @@
     <string name="period_last_6_months">Last 6 Months</string>
     <string name="period_this_year">This Year</string>
     <string name="period_all_time">All Time</string>
+    
+    <!-- Balance Sheet Specific Periods -->
+    <string name="period_current">Current</string>
+    <string name="period_previous_year">Full (Dec 31)</string>
+    <string name="period_q1">Q1 (Mar 31)</string>
+    <string name="period_q2">Q2 (Jun 30)</string>
+    <string name="period_q3">Q3 (Sep 30)</string>
+    <string name="period_q4">Q4 (Dec 31)</string>
+    <string name="period_prev_q1">Prev Q1 (Mar 31)</string>
+    <string name="period_prev_q2">Prev Q2 (Jun 30)</string>
+    <string name="period_prev_q3">Prev Q3 (Sep 30)</string>
+    <string name="period_prev_q4">Prev Q4 (Dec 31)</string>
+    <string name="period_custom_to_date">Custom To Date</string>
 
     <!-- New Period Selection -->
     <string name="weekly">Weekly</string>
@@ -122,4 +136,20 @@
     <string name="savings_ratio_desc">Percentage of income saved.</string>
     <string name="net_profit_margin">Net Profit Margin</string>
     <string name="net_profit_margin_desc">Profitability after all expenses.</string>
+
+    <!-- Ledger Labels -->
+    <string name="opening_label">Opening</string>
+    <string name="debits_label">Debits (+)</string>
+    <string name="credits_label">Credits (-)</string>
+    <string name="closing_label">Closing</string>
+    <string name="zero_balance">$0.00</string>
+    <string name="ledger_title">Ledger View</string>
+    <string name="active_account_label">Active Account</string>
+    <string name="balance_label">Balance</string>
+    <string name="ref_acc_label">Ref Acc</string>
+    <string name="debit_label">Debit</string>
+    <string name="credit_label">Credit</string>
+    <string name="general_ledger">General Ledger</string>
+    <string name="notifications">Notifications</string>
+    <string name="expenses">Expenses</string>
 </resources>

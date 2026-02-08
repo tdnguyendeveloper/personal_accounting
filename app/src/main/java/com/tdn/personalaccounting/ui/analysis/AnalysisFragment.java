@@ -1,5 +1,6 @@
 package com.tdn.personalaccounting.ui.analysis;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,25 +11,40 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.github.mikephil.charting.charts.HorizontalBarChart;
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
+import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.util.PeriodFilterHelper;
+import com.tdn.personalaccounting.adapter.CategorySummaryAdapter;
+import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.ui.DateRangePickerDialog;
+import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 public class AnalysisFragment extends Fragment {
 
-    private MainViewModel viewModel;
-    private PeriodFilterHelper periodFilterHelper;
+    private MainViewModel mainViewModel;
+    private JournalViewModel journalViewModel;
 
-    private View ratioCurrentView;
-    private View ratioDebtToAssetsView;
-    private View ratioDebtToEquityView;
-    private View ratioSavingsView;
-    private View ratioNetProfitMarginView;
+    private PieChart incomePieChart, expensePieChart;
+    private HorizontalBarChart netIncomeSummaryChart;
+    private CategorySummaryAdapter incomeAdapter, expenseAdapter;
 
     @Nullable
     @Override
@@ -40,114 +56,144 @@ public class AnalysisFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        viewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
+        mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
+        journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
 
-        ratioCurrentView = view.findViewById(R.id.ratio_current);
-        ratioDebtToAssetsView = view.findViewById(R.id.ratio_debt_to_assets);
-        ratioDebtToEquityView = view.findViewById(R.id.ratio_debt_to_equity);
-        ratioSavingsView = view.findViewById(R.id.ratio_savings);
-        ratioNetProfitMarginView = view.findViewById(R.id.ratio_net_profit_margin);
-
-        setupRatioItem(ratioCurrentView, R.string.current_ratio, R.string.current_ratio_desc);
-        setupRatioItem(ratioDebtToAssetsView, R.string.debt_to_assets, R.string.debt_to_assets_desc);
-        setupRatioItem(ratioDebtToEquityView, R.string.debt_to_equity, R.string.debt_to_equity_desc);
-        setupRatioItem(ratioSavingsView, R.string.savings_ratio, R.string.savings_ratio_desc);
-        setupRatioItem(ratioNetProfitMarginView, R.string.net_profit_margin, R.string.net_profit_margin_desc);
-
-        MaterialButtonToggleGroup periodTypeToggleGroup = view.findViewById(R.id.period_type_toggle_group);
-        MaterialButtonToggleGroup periodToggleGroup = view.findViewById(R.id.period_toggle_group);
-
-        // Hide options not needed for Analysis
-        view.findViewById(R.id.btn_weekly).setVisibility(View.GONE);
-        view.findViewById(R.id.btn_monthly).setVisibility(View.GONE);
-        view.findViewById(R.id.btn_all_time).setVisibility(View.GONE);
-        view.findViewById(R.id.custom_date_button).setVisibility(View.GONE);
-
-        periodFilterHelper = new PeriodFilterHelper(requireContext(),
-                periodTypeToggleGroup, periodToggleGroup,
-                View.NO_ID, View.NO_ID, R.id.btn_quarterly, R.id.btn_yearly, View.NO_ID, View.NO_ID,
-                tag -> {
-                    viewModel.selectPLPeriod(tag);
-                    viewModel.selectBSPeriod(tag);
-                });
-
-        observeRatios();
-
-        // Initialize with Quarterly
-        View quarterlyBtn = view.findViewById(R.id.btn_quarterly);
-        if (quarterlyBtn != null) {
-            ((MaterialButtonToggleGroup)quarterlyBtn.getParent()).check(R.id.btn_quarterly);
-        }
+        setupViews(view);
+        setupObservers();
     }
 
-    private void setupRatioItem(View view, int nameResId, int descResId) {
-        ((TextView) view.findViewById(R.id.ratio_name)).setText(nameResId);
-        ((TextView) view.findViewById(R.id.ratio_description)).setText(descResId);
-    }
-
-    private void observeRatios() {
-        // Current Ratio = Current Assets / Current Liabilities
-        viewModel.getBsTotalCurrentAssets().observe(getViewLifecycleOwner(), ca -> updateLiquidityRatios());
-        viewModel.getBsTotalCurrentLiabilities().observe(getViewLifecycleOwner(), cl -> updateLiquidityRatios());
-
-        // Solvency Ratios
-        viewModel.getBsTotalAssets().observe(getViewLifecycleOwner(), ta -> updateSolvencyRatios());
-        viewModel.getBsTotalLiabilities().observe(getViewLifecycleOwner(), tl -> updateSolvencyRatios());
-        viewModel.getBsTotalEquity().observe(getViewLifecycleOwner(), te -> updateSolvencyRatios());
-
-        // Profitability Ratios
-        viewModel.getPlIncome().observe(getViewLifecycleOwner(), ti -> updateProfitabilityRatios());
-        viewModel.getPlExpenses().observe(getViewLifecycleOwner(), te -> updateProfitabilityRatios());
-    }
-
-    private void updateLiquidityRatios() {
-        BigDecimal ca = viewModel.getBsTotalCurrentAssets().getValue();
-        BigDecimal cl = viewModel.getBsTotalCurrentLiabilities().getValue();
+    private void setupViews(View view) {
+        incomePieChart = view.findViewById(R.id.income_pie_chart);
+        expensePieChart = view.findViewById(R.id.expense_pie_chart);
+        netIncomeSummaryChart = view.findViewById(R.id.net_income_summary_chart);
         
-        if (ca != null && cl != null && cl.compareTo(BigDecimal.ZERO) != 0) {
-            BigDecimal ratio = ca.divide(cl, 2, RoundingMode.HALF_UP);
-            updateRatioValue(ratioCurrentView, ratio.toString());
-        } else {
-            updateRatioValue(ratioCurrentView, "N/A");
-        }
+        RecyclerView incomeCategoryList = view.findViewById(R.id.income_category_list);
+        RecyclerView expenseCategoryList = view.findViewById(R.id.expense_category_list);
+
+        incomeCategoryList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        expenseCategoryList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        incomeAdapter = new CategorySummaryAdapter(new ArrayList<>());
+        expenseAdapter = new CategorySummaryAdapter(new ArrayList<>());
+        incomeCategoryList.setAdapter(incomeAdapter);
+        expenseCategoryList.setAdapter(expenseAdapter);
+
+        setupSummaryChart();
     }
 
-    private void updateSolvencyRatios() {
-        BigDecimal ta = viewModel.getBsTotalAssets().getValue();
-        BigDecimal tl = viewModel.getBsTotalLiabilities().getValue();
-        BigDecimal te = viewModel.getBsTotalEquity().getValue();
+    private void setupSummaryChart() {
+        netIncomeSummaryChart.setDrawBarShadow(false);
+        netIncomeSummaryChart.setDrawValueAboveBar(true);
+        netIncomeSummaryChart.getDescription().setEnabled(false);
+        netIncomeSummaryChart.setPinchZoom(false);
+        netIncomeSummaryChart.setDrawGridBackground(false);
 
-        if (ta != null && tl != null && ta.compareTo(BigDecimal.ZERO) != 0) {
-            BigDecimal dta = tl.multiply(new BigDecimal("100")).divide(ta, 2, RoundingMode.HALF_UP);
-            updateRatioValue(ratioDebtToAssetsView, dta + "%");
-        } else {
-            updateRatioValue(ratioDebtToAssetsView, "N/A");
-        }
+        XAxis xAxis = netIncomeSummaryChart.getXAxis();
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        xAxis.setDrawGridLines(false);
+        xAxis.setGranularity(1f);
+        xAxis.setLabelCount(2);
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{"Income", "Exp. & Net"}));
 
-        if (tl != null && te != null && te.compareTo(BigDecimal.ZERO) != 0) {
-            BigDecimal dte = tl.divide(te, 2, RoundingMode.HALF_UP);
-            updateRatioValue(ratioDebtToEquityView, dte.toString());
-        } else {
-            updateRatioValue(ratioDebtToEquityView, "N/A");
-        }
+        netIncomeSummaryChart.getAxisLeft().setEnabled(false);
+        netIncomeSummaryChart.getAxisRight().setDrawGridLines(false);
+        netIncomeSummaryChart.getLegend().setEnabled(false);
     }
 
-    private void updateProfitabilityRatios() {
-        BigDecimal income = viewModel.getPlIncome().getValue();
-        BigDecimal expenses = viewModel.getPlExpenses().getValue();
+    private void setupObservers() {
+        mainViewModel.getPlIncome().observe(getViewLifecycleOwner(), total -> updateNetIncomeSummaryChart());
+        mainViewModel.getPlExpenses().observe(getViewLifecycleOwner(), total -> updateNetIncomeSummaryChart());
+        
+        mainViewModel.getPlIncomeAccounts().observe(getViewLifecycleOwner(), this::updateIncomeData);
+        mainViewModel.getPlExpenseAccounts().observe(getViewLifecycleOwner(), this::updateExpenseData);
 
-        if (income != null && expenses != null && income.compareTo(BigDecimal.ZERO) != 0) {
-            BigDecimal netProfit = income.subtract(expenses);
-            BigDecimal savingsRatio = netProfit.multiply(new BigDecimal("100")).divide(income, 2, RoundingMode.HALF_UP);
-            updateRatioValue(ratioSavingsView, savingsRatio + "%");
-            updateRatioValue(ratioNetProfitMarginView, savingsRatio + "%");
-        } else {
-            updateRatioValue(ratioSavingsView, "N/A");
-            updateRatioValue(ratioNetProfitMarginView, "N/A");
-        }
+        journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
+            mainViewModel.selectPLPeriod(period);
+        });
+
+        journalViewModel.getShowDateRangePicker().observe(getViewLifecycleOwner(), unused -> {
+            DateRangePickerDialog.show(requireContext(), (startMillis, endMillis) -> {
+                journalViewModel.setCustomDateRange(startMillis, endMillis);
+            });
+        });
     }
 
-    private void updateRatioValue(View view, String value) {
-        ((TextView) view.findViewById(R.id.ratio_value)).setText(value);
+    private void updateNetIncomeSummaryChart() {
+        BigDecimal income = mainViewModel.getPlIncome().getValue() != null ? mainViewModel.getPlIncome().getValue() : BigDecimal.ZERO;
+        BigDecimal expenses = mainViewModel.getPlExpenses().getValue() != null ? mainViewModel.getPlExpenses().getValue() : BigDecimal.ZERO;
+        BigDecimal netIncome = income.subtract(expenses);
+
+        List<BarEntry> entries = new ArrayList<>();
+        // Bar 0: Total Income
+        entries.add(new BarEntry(0f, income.floatValue()));
+        
+        // Bar 1: Stacked Expenses + Net Income (if positive)
+        if (netIncome.compareTo(BigDecimal.ZERO) >= 0) {
+            entries.add(new BarEntry(1f, new float[]{expenses.floatValue(), netIncome.floatValue()}));
+        } else {
+            // If negative net income, just show expenses (which will be larger than income)
+            entries.add(new BarEntry(1f, expenses.floatValue()));
+        }
+
+        BarDataSet dataSet = new BarDataSet(entries, "Net Income Summary");
+        dataSet.setColors(new int[]{
+            Color.parseColor("#4CAF50"), // Green for Income
+            Color.parseColor("#F44336"), // Red for Expenses
+            Color.parseColor("#2196F3")  // Blue for Net Income
+        });
+
+        dataSet.setValueTextSize(10f);
+        dataSet.setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                return formatCurrency(new BigDecimal(value));
+            }
+        });
+
+        BarData data = new BarData(dataSet);
+        data.setBarWidth(0.7f);
+        netIncomeSummaryChart.setData(data);
+        netIncomeSummaryChart.invalidate();
+    }
+
+    private void updateIncomeData(List<CategorySummary> summaries) {
+        incomeAdapter.updateData(summaries);
+        updatePieChart(incomePieChart, summaries, "Income");
+    }
+
+    private void updateExpenseData(List<CategorySummary> summaries) {
+        expenseAdapter.updateData(summaries);
+        updatePieChart(expensePieChart, summaries, "Expenses");
+    }
+
+    private void updatePieChart(PieChart chart, List<CategorySummary> summaries, String label) {
+        List<PieEntry> entries = new ArrayList<>();
+        if (summaries != null) {
+            for (CategorySummary summary : summaries) {
+                if (summary.getTotalAmount().compareTo(BigDecimal.ZERO) != 0) {
+                    entries.add(new PieEntry(summary.getTotalAmount().abs().floatValue(), summary.getCategoryName()));
+                }
+            }
+        }
+
+        PieDataSet dataSet = new PieDataSet(entries, label);
+        dataSet.setColors(getChartColors());
+        dataSet.setValueTextColor(Color.BLACK);
+        dataSet.setValueTextSize(12f);
+
+        PieData data = new PieData(dataSet);
+        chart.setData(data);
+        chart.setEntryLabelColor(Color.BLACK);
+        chart.getDescription().setEnabled(false);
+        chart.getLegend().setEnabled(false);
+        chart.invalidate();
+    }
+
+    private int[] getChartColors() {
+        return new int[]{Color.parseColor("#4CAF50"), Color.parseColor("#F44336"), Color.parseColor("#2196F3"), Color.parseColor("#FF9800"), Color.parseColor("#9C27B0")};
+    }
+
+    private String formatCurrency(BigDecimal amount) {
+        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount : BigDecimal.ZERO);
     }
 }

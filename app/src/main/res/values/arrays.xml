@@ -7,6 +7,16 @@
         <item>@string/period_last_6_months</item>
         <item>@string/period_this_year</item>
         <item>@string/period_all_time</item>
-        <item></item>
+        <item>@string/period_custom_to_date</item>
+    </string-array>
+
+    <string-array name="report_periods">
+        <item>@string/period_this_month</item>
+        <item>@string/period_last_month</item>
+        <item>@string/period_last_3_months</item>
+        <item>@string/period_last_6_months</item>
+        <item>@string/period_this_year</item>
+        <item>@string/period_all_time</item>
+        <item>@string/period_custom_to_date</item>
     </string-array>
 </resources>

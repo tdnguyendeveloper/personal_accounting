@@ -17,11 +17,12 @@
         <item name="android:windowBackground">@color/background_dark</item>
 
         <!-- Custom Attributes -->
-        <item name="cardBackgroundColor">@color/card_dark</item>
-        <item name="cardSecondaryBackgroundColor">@color/secondary_dark</item>
+        <item name="cardBackgroundColor">@color/surface_dark</item>
+        <item name="cardSecondaryBackgroundColor">@color/surface_highlight</item>
         <item name="textColor">@color/white</item>
         <item name="textSecondaryColor">@color/text_gray</item>
         <item name="iconColor">@color/white</item>
+        <item name="ledgerHeaderBackground">#151E18</item>
     </style>
 
     <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />

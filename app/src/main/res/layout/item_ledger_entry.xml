@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingVertical="12dp"
+    android:paddingHorizontal="12dp"
+    android:gravity="center_vertical"
+    android:background="?attr/selectableItemBackground">
+
+    <TextView
+        android:id="@+id/ledger_date"
+        android:layout_width="45dp"
+        android:layout_height="wrap_content"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:textColor="?attr/textColor"
+        android:lineSpacingExtra="-2dp" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="4dp"
+        android:background="?android:attr/dividerVertical"
+        android:alpha="0.1"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="4dp">
+        
+        <TextView
+            android:id="@+id/ledger_description"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="?attr/textColor"
+            android:lineSpacingExtra="-1dp" />
+
+        <TextView
+            android:id="@+id/ledger_ref"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="9sp"
+            android:textColor="?attr/textSecondaryColor"
+            android:textAllCaps="true"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="4dp"
+        android:background="?android:attr/dividerVertical"
+        android:alpha="0.1"/>
+
+    <TextView
+        android:id="@+id/ledger_debit"
+        android:layout_width="60dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textSize="@dimen/textSize"
+        android:textStyle="bold"
+        android:textColor="@color/debit_text_color"
+        android:fontFamily="monospace" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="4dp"
+        android:background="?android:attr/dividerVertical"
+        android:alpha="0.1"/>
+
+    <TextView
+        android:id="@+id/ledger_credit"
+        android:layout_width="60dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textSize="@dimen/textSize"
+        android:textStyle="bold"
+        android:textColor="@color/credit_text_color"
+        android:fontFamily="monospace" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="4dp"
+        android:background="?android:attr/dividerVertical"
+        android:alpha="0.1"/>
+
+    <TextView
+        android:id="@+id/ledger_balance"
+        android:layout_width="70dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textSize="@dimen/textSize"
+        android:textStyle="bold"
+        android:textColor="?attr/textColor"
+        android:fontFamily="monospace" />
+
+</LinearLayout>

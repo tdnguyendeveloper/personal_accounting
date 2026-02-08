@@ -3,33 +3,66 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="8dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Select Start Date"
-        android:textAppearance="?attr/textAppearanceHeadline6"/>
-
-    <DatePicker
-        android:id="@+id/start_date_picker"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:calendarViewShown="false"
-        android:datePickerMode="spinner"/>
+        android:orientation="horizontal"
+        android:baselineAligned="false">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Select End Date"
-        android:layout_marginTop="16dp"
-        android:textAppearance="?attr/textAppearanceHeadline6"/>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
-    <DatePicker
-        android:id="@+id/end_date_picker"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:calendarViewShown="false"
-        android:datePickerMode="spinner"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="From"
+                android:textSize="@dimen/textSize"
+                android:textStyle="bold"
+                android:textAllCaps="true"
+                android:textColor="?android:attr/textColorSecondary"/>
+
+            <DatePicker
+                android:id="@+id/start_date_picker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:datePickerMode="calendar"
+                android:theme="@style/SmallDatePickerTheme"
+                android:scaleX="0.9"
+                android:scaleY="0.9"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="To"
+                android:textSize="@dimen/textSize"
+                android:textStyle="bold"
+                android:textAllCaps="true"
+                android:textColor="?android:attr/textColorSecondary"/>
+
+            <DatePicker
+                android:id="@+id/end_date_picker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:datePickerMode="calendar"
+                android:theme="@style/SmallDatePickerTheme"
+                android:scaleX="0.9"
+                android:scaleY="0.9"/>
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>

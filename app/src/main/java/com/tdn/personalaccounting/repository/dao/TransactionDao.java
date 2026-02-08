@@ -60,9 +60,9 @@ public interface TransactionDao {
     @Query("SELECT SUM(amount) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :expenseType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
     LiveData<BigDecimal> getExpensesBetween(Date startDate, Date endDate, Account.AccountType expenseType);
 
-    @Query("SELECT accounts.name as categoryName, SUM(journal_entries.amount) as totalAmount FROM journal_entries " +
+    @Query("SELECT accounts.id as accountId, accounts.name as categoryName, SUM(journal_entries.amount) as totalAmount FROM journal_entries " +
            "JOIN accounts ON journal_entries.accountId = accounts.id " +
            "WHERE accounts.type = :accountType AND journal_entries.transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate) " +
-           "GROUP BY accounts.name ORDER BY totalAmount DESC")
+           "GROUP BY accounts.id, accounts.name ORDER BY totalAmount DESC")
     LiveData<List<CategorySummary>> getCategorySummaryBetween(Date startDate, Date endDate, Account.AccountType accountType);
 }

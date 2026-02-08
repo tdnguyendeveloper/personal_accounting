@@ -13,17 +13,22 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.mikephil.charting.charts.HorizontalBarChart;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.components.Legend;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.github.mikephil.charting.formatter.PercentFormatter;
+import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.github.mikephil.charting.utils.ColorTemplate;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.CategorySummary;
-import com.tdn.personalaccounting.util.PeriodFilterHelper;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
 import java.math.BigDecimal;
@@ -34,10 +39,7 @@ import java.util.Locale;
 public class ProfitLossFragment extends Fragment {
 
     private MainViewModel viewModel;
-    private PeriodFilterHelper periodFilterHelper;
-    private TextView netIncomeTextView;
-    private TextView totalIncomeTextView;
-    private TextView totalExpensesTextView;
+    private HorizontalBarChart performanceChart;
     private TextView totalIncomeDetailTextView;
     private TextView totalExpensesDetailTextView;
     private TextView netProfitTotalTextView;
@@ -50,10 +52,8 @@ public class ProfitLossFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_profit_loss, container, false);
-
-        netIncomeTextView = root.findViewById(R.id.net_income_text_view);
-        totalIncomeTextView = root.findViewById(R.id.total_income_text_view);
-        totalExpensesTextView = root.findViewById(R.id.total_expenses_text_view);
+        
+        performanceChart = root.findViewById(R.id.performance_chart);
         totalIncomeDetailTextView = root.findViewById(R.id.total_income_detail_text_view);
         totalExpensesDetailTextView = root.findViewById(R.id.total_expenses_detail_text_view);
         netProfitTotalTextView = root.findViewById(R.id.net_profit_total_text_view);
@@ -62,22 +62,30 @@ public class ProfitLossFragment extends Fragment {
         incomePieChart = root.findViewById(R.id.income_pie_chart);
         expensesPieChart = root.findViewById(R.id.expenses_pie_chart);
 
-        MaterialButtonToggleGroup periodTypeToggleGroup = root.findViewById(R.id.period_type_toggle_group);
-        MaterialButtonToggleGroup periodToggleGroup = root.findViewById(R.id.period_toggle_group);
-        View customDateButton = root.findViewById(R.id.custom_date_button);
-        if (customDateButton != null) {
-            customDateButton.setVisibility(View.GONE);
-        }
-
-        periodFilterHelper = new PeriodFilterHelper(requireContext(),
-                periodTypeToggleGroup, periodToggleGroup,
-                R.id.btn_weekly, R.id.btn_monthly, R.id.btn_quarterly, R.id.btn_yearly, R.id.btn_all_time, View.NO_ID,
-                tag -> viewModel.selectPLPeriod(tag));
-
+        setupPerformanceChart();
         setupPieChart(incomePieChart);
         setupPieChart(expensesPieChart);
 
         return root;
+    }
+
+    private void setupPerformanceChart() {
+        performanceChart.setDrawBarShadow(false);
+        performanceChart.setDrawValueAboveBar(true);
+        performanceChart.getDescription().setEnabled(false);
+        performanceChart.setPinchZoom(false);
+        performanceChart.setDrawGridBackground(false);
+
+        XAxis xAxis = performanceChart.getXAxis();
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        xAxis.setDrawGridLines(false);
+        xAxis.setGranularity(1f);
+        xAxis.setLabelCount(2);
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{"Income", "Exp. & Net"}));
+
+        performanceChart.getAxisLeft().setEnabled(false);
+        performanceChart.getAxisRight().setDrawGridLines(false);
+        performanceChart.getLegend().setEnabled(false);
     }
 
     private void setupPieChart(PieChart pieChart) {
@@ -111,21 +119,17 @@ public class ProfitLossFragment extends Fragment {
         viewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
 
         viewModel.getPlIncome().observe(getViewLifecycleOwner(), income -> {
-            String formatted = formatCurrency(income);
-            totalIncomeTextView.setText(formatted);
+            updatePerformanceChart();
             if (totalIncomeDetailTextView != null) {
-                totalIncomeDetailTextView.setText(formatted);
+                totalIncomeDetailTextView.setText(formatCurrency(income));
             }
-            updateNetProfit();
         });
 
         viewModel.getPlExpenses().observe(getViewLifecycleOwner(), expenses -> {
-            String formatted = formatCurrency(expenses);
-            totalExpensesTextView.setText(formatted);
+            updatePerformanceChart();
             if (totalExpensesDetailTextView != null) {
-                totalExpensesDetailTextView.setText(formatted);
+                totalExpensesDetailTextView.setText(formatCurrency(expenses));
             }
-            updateNetProfit();
         });
 
         viewModel.getPlIncomeAccounts().observe(getViewLifecycleOwner(), accounts -> {
@@ -133,7 +137,7 @@ public class ProfitLossFragment extends Fragment {
             updatePieChart(incomePieChart, getString(R.string.tab_income), accounts);
             if (accounts != null) {
                 for (CategorySummary summary : accounts) {
-                    incomeContainer.addView(createAccountBalanceView(summary.getCategoryName(), BigDecimal.valueOf(summary.getTotalAmount())));
+                    incomeContainer.addView(createAccountBalanceView(summary.getCategoryName(), summary.getTotalAmount()));
                 }
             }
         });
@@ -143,27 +147,64 @@ public class ProfitLossFragment extends Fragment {
             updatePieChart(expensesPieChart, getString(R.string.tab_expenses), accounts);
             if (accounts != null) {
                 for (CategorySummary summary : accounts) {
-                    expensesContainer.addView(createAccountBalanceView(summary.getCategoryName(), BigDecimal.valueOf(summary.getTotalAmount())));
+                    expensesContainer.addView(createAccountBalanceView(summary.getCategoryName(), summary.getTotalAmount()));
                 }
             }
         });
+    }
 
-        // Initialize with Monthly
-        View monthlyBtn = view.findViewById(R.id.btn_monthly);
-        if (monthlyBtn != null) {
-            ((MaterialButtonToggleGroup)monthlyBtn.getParent()).check(R.id.btn_monthly);
+    private void updatePerformanceChart() {
+        BigDecimal income = viewModel.getPlIncome().getValue() != null ? viewModel.getPlIncome().getValue() : BigDecimal.ZERO;
+        BigDecimal expenses = viewModel.getPlExpenses().getValue() != null ? viewModel.getPlExpenses().getValue() : BigDecimal.ZERO;
+        BigDecimal netProfit = income.subtract(expenses);
+
+        // Update detail net profit text
+        if (netProfitTotalTextView != null) {
+            netProfitTotalTextView.setText(formatCurrency(netProfit));
         }
+
+        List<BarEntry> entries = new ArrayList<>();
+        // Bar 0: Total Income
+        entries.add(new BarEntry(0f, income.floatValue()));
+        
+        // Bar 1: Stacked Expenses + Net Profit (if positive)
+        if (netProfit.compareTo(BigDecimal.ZERO) >= 0) {
+            entries.add(new BarEntry(1f, new float[]{expenses.floatValue(), netProfit.floatValue()}));
+        } else {
+            // If net profit is negative, just show expenses
+            entries.add(new BarEntry(1f, expenses.floatValue()));
+        }
+
+        BarDataSet dataSet = new BarDataSet(entries, "Performance Summary");
+        dataSet.setColors(new int[]{
+            Color.parseColor("#4CAF50"), // Green for Income
+            Color.parseColor("#F44336"), // Red for Expenses
+            Color.parseColor("#2196F3")  // Blue for Net Profit
+        });
+
+        dataSet.setValueTextSize(10f);
+        dataSet.setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                return formatCurrency(new BigDecimal(value));
+            }
+        });
+
+        BarData data = new BarData(dataSet);
+        data.setBarWidth(0.7f);
+        performanceChart.setData(data);
+        performanceChart.invalidate();
     }
 
     private String formatCurrency(BigDecimal amount) {
-        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount : 0.0);
+        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount.doubleValue() : 0.0);
     }
 
     private void updatePieChart(PieChart pieChart, String label, List<CategorySummary> accounts) {
         List<PieEntry> entries = new ArrayList<>();
         if (accounts != null) {
             for (CategorySummary summary : accounts) {
-                float balance = (float) Math.abs(summary.getTotalAmount());
+                float balance = summary.getTotalAmount().abs().floatValue();
                 if (balance > 0) {
                     entries.add(new PieEntry(balance, summary.getCategoryName()));
                 }
@@ -175,6 +216,16 @@ public class ProfitLossFragment extends Fragment {
             return;
         }
 
+        PieDataSet dataSet = createPieDataSet(entries, label);
+        PieData data = new PieData(dataSet);
+        data.setValueFormatter(new PercentFormatter(pieChart));
+        data.setValueTextSize(11f);
+        data.setValueTextColor(Color.BLACK);
+        pieChart.setData(data);
+        pieChart.invalidate();
+    }
+
+    private PieDataSet createPieDataSet(List<PieEntry> entries, String label) {
         PieDataSet dataSet = new PieDataSet(entries, label);
         dataSet.setSliceSpace(3f);
         dataSet.setSelectionShift(5f);
@@ -187,13 +238,7 @@ public class ProfitLossFragment extends Fragment {
         for (int c : ColorTemplate.PASTEL_COLORS) colors.add(c);
         colors.add(ColorTemplate.getHoloBlue());
         dataSet.setColors(colors);
-
-        PieData data = new PieData(dataSet);
-        data.setValueFormatter(new PercentFormatter(pieChart));
-        data.setValueTextSize(11f);
-        data.setValueTextColor(Color.BLACK);
-        pieChart.setData(data);
-        pieChart.invalidate();
+        return dataSet;
     }
 
     private View createAccountBalanceView(String name, BigDecimal balance) {
@@ -207,18 +252,5 @@ public class ProfitLossFragment extends Fragment {
         balanceTextView.setText(formatCurrency(balance));
         layout.addView(balanceTextView);
         return layout;
-    }
-
-    private void updateNetProfit() {
-        BigDecimal income = viewModel.getPlIncome().getValue();
-        BigDecimal expenses = viewModel.getPlExpenses().getValue();
-        
-        BigDecimal safeIncome = income != null ? income : BigDecimal.ZERO;
-        BigDecimal safeExpenses = expenses != null ? expenses : BigDecimal.ZERO;
-        
-        BigDecimal netProfit = safeIncome.subtract(safeExpenses);
-        String formatted = formatCurrency(netProfit);
-        netIncomeTextView.setText(formatted);
-        netProfitTotalTextView.setText(formatted);
     }
 }

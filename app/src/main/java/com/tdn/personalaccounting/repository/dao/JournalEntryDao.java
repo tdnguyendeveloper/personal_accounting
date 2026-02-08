@@ -29,4 +29,7 @@ public interface JournalEntryDao {
 
     @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.accountId = :accountId AND t.date <= :asOfDate")
     List<JournalEntry> getEntriesForAccountBeforeDate(long accountId, Date asOfDate);
+
+    @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.accountId = :accountId AND t.date BETWEEN :startDate AND :endDate")
+    List<JournalEntry> getEntriesForAccountBetweenDates(long accountId, Date startDate, Date endDate);
 }

@@ -1,10 +1,12 @@
 package com.tdn.personalaccounting.repository;
 
+import com.tdn.personalaccounting.model.AccountSummary;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.Transaction;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -65,19 +67,63 @@ public class GeneralLedger {
         }
     }
 
-    public BigDecimal getBalanceForAccount(long accountId) {
-        return getBalanceForAccountAtDate(accountId, new Date());
-    }
-
     public BigDecimal getBalanceForAccountAtDate(long accountId, Date asOfDate) {
         Account account = db.accountDao().getById(accountId);
-        if (account == null) {
-            return BigDecimal.ZERO;
+        if (account == null) return BigDecimal.ZERO;
+        List<JournalEntry> entries = db.journalEntryDao().getEntriesForAccountBeforeDate(accountId, asOfDate);
+        return calculateBalanceFromEntries(account, entries);
+    }
+
+    public BigDecimal getBalanceForAccountTypeAtDate(Account.AccountType type, Date asOfDate) {
+        List<Account> accounts = db.accountDao().getAccountsByType(type.name());
+        BigDecimal totalBalance = BigDecimal.ZERO;
+        for (Account account : accounts) {
+            totalBalance = totalBalance.add(getBalanceForAccountAtDate(account.getId(), asOfDate));
+        }
+        return totalBalance;
+    }
+
+    public AccountSummary getAccountSummary(long accountId, Date startDate, Date endDate) {
+        Account account = db.accountDao().getById(accountId);
+        if (account == null) return null;
+
+        BigDecimal openingBalance;
+        // Income and Expense accounts are temporary and always start a period at zero
+        if (account.getType() == Account.AccountType.INCOME || account.getType() == Account.AccountType.EXPENSE) {
+            openingBalance = BigDecimal.ZERO;
+        } else {
+            openingBalance = getBalanceForAccountAtDate(accountId, new Date(startDate.getTime() - 1));
+        }
+        
+        List<JournalEntry> entriesInPeriod = db.journalEntryDao().getEntriesForAccountBetweenDates(accountId, startDate, endDate);
+        BigDecimal debitTotal = BigDecimal.ZERO;
+        BigDecimal creditTotal = BigDecimal.ZERO;
+        
+        for (JournalEntry entry : entriesInPeriod) {
+            if (entry.getType() == JournalEntry.EntryType.DEBIT) {
+                debitTotal = debitTotal.add(entry.getAmount());
+            } else {
+                creditTotal = creditTotal.add(entry.getAmount());
+            }
         }
 
-        List<JournalEntry> entries = db.journalEntryDao().getEntriesForAccountBeforeDate(accountId, asOfDate);
-        BigDecimal balance = BigDecimal.ZERO;
+        BigDecimal closingBalance = calculateClosingBalance(account, openingBalance, debitTotal, creditTotal);
+        
+        return new AccountSummary(account, openingBalance, debitTotal, creditTotal, closingBalance);
+    }
 
+    private BigDecimal calculateClosingBalance(Account account, BigDecimal opening, BigDecimal debits, BigDecimal credits) {
+        if (account.getType() == Account.AccountType.CURRENT_ASSET || 
+            account.getType() == Account.AccountType.FIX_ASSET || 
+            account.getType() == Account.AccountType.EXPENSE) {
+            return opening.add(debits).subtract(credits);
+        } else { // LIABILITIES and INCOME
+            return opening.add(credits).subtract(debits);
+        }
+    }
+
+    private BigDecimal calculateBalanceFromEntries(Account account, List<JournalEntry> entries) {
+        BigDecimal balance = BigDecimal.ZERO;
         for (JournalEntry entry : entries) {
             if (account.getType() == Account.AccountType.CURRENT_ASSET || 
                 account.getType() == Account.AccountType.FIX_ASSET || 
@@ -87,7 +133,7 @@ public class GeneralLedger {
                 } else {
                     balance = balance.subtract(entry.getAmount());
                 }
-            } else { // CURRENT_LIABILITY, LONG_TERM_LIABILITY, INCOME
+            } else { 
                 if (entry.getType() == JournalEntry.EntryType.CREDIT) {
                     balance = balance.add(entry.getAmount());
                 } else {
@@ -98,16 +144,12 @@ public class GeneralLedger {
         return balance;
     }
 
-    public BigDecimal getBalanceForAccountType(Account.AccountType type) {
-        return getBalanceForAccountTypeAtDate(type, new Date());
-    }
-
-    public BigDecimal getBalanceForAccountTypeAtDate(Account.AccountType type, Date asOfDate) {
+    public List<AccountSummary> getSummariesForType(Account.AccountType type, Date startDate, Date endDate) {
         List<Account> accounts = db.accountDao().getAccountsByType(type.name());
-        BigDecimal totalBalance = BigDecimal.ZERO;
+        List<AccountSummary> summaries = new ArrayList<>();
         for (Account account : accounts) {
-            totalBalance = totalBalance.add(getBalanceForAccountAtDate(account.getId(), asOfDate));
+            summaries.add(getAccountSummary(account.getId(), startDate, endDate));
         }
-        return totalBalance;
+        return summaries;
     }
 }

@@ -6,6 +6,55 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="2dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Snapshot Filter (Balance Sheet) -->
+            <include 
+                android:id="@+id/snapshot_filter"
+                layout="@layout/layout_period_selector_modern" />
+
+            <!-- Range Filter (Income/Expenses) -->
+            <LinearLayout
+                android:id="@+id/range_filter_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <include 
+                    android:id="@+id/tier1_selector"
+                    layout="@layout/layout_period_selector_modern" />
+
+                <HorizontalScrollView
+                    android:id="@+id/tier2_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+                    
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/tier2_toggle_group"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:singleSelection="true"
+                        app:selectionRequired="true" />
+                </HorizontalScrollView>
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/dashboard_tab_layout"
         android:layout_width="match_parent"
