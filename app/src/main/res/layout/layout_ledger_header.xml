@@ -12,7 +12,7 @@
         android:layout_width="45dp"
         android:layout_height="wrap_content"
         android:text="@string/date"
-        android:textSize="9sp"
+        android:textSize="@dimen/textSize"
         android:textStyle="bold"
         android:textAllCaps="true"
         android:textColor="?attr/textSecondaryColor" />
@@ -30,7 +30,7 @@
         android:layout_weight="1"
         android:paddingHorizontal="4dp"
         android:text="@string/ref_acc_label"
-        android:textSize="9sp"
+        android:textSize="@dimen/textSize"
         android:textStyle="bold"
         android:textAllCaps="true"
         android:textColor="?attr/textSecondaryColor" />
@@ -47,7 +47,7 @@
         android:layout_height="wrap_content"
         android:gravity="end"
         android:text="@string/debit_label"
-        android:textSize="9sp"
+        android:textSize="@dimen/textSize"
         android:textStyle="bold"
         android:textAllCaps="true"
         android:textColor="@color/debit_text_color" />
@@ -64,7 +64,7 @@
         android:layout_height="wrap_content"
         android:gravity="end"
         android:text="@string/credit_label"
-        android:textSize="9sp"
+        android:textSize="@dimen/textSize"
         android:textStyle="bold"
         android:textAllCaps="true"
         android:textColor="@color/credit_text_color" />
@@ -81,7 +81,7 @@
         android:layout_height="wrap_content"
         android:gravity="end"
         android:text="@string/balance_label"
-        android:textSize="9sp"
+        android:textSize="@dimen/textSize"
         android:textStyle="bold"
         android:textAllCaps="true"
         android:textColor="?attr/textColor" />

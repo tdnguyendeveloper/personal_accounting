@@ -20,6 +20,7 @@
     <string name="tab_net_worth">Tài sản ròng</string>
     <string name="tab_net_income">Thu nhập ròng</string>
     <string name="tab_journal">Nhật ký</string>
+    <string name="tab_ledger">Sổ cái</string>
 
     <!-- Period Options -->
     <string name="period_this_month">Tháng này</string>
@@ -27,16 +28,39 @@
     <string name="period_last_3_months">3 tháng qua</string>
     <string name="period_last_6_months">6 tháng qua</string>
     <string name="period_this_year">Năm nay</string>
+    <string name="period_last_year">Năm trước</string>
     <string name="period_all_time">Tất cả thời gian</string>
+    <string name="period_custom_range">Khoảng tùy chỉnh</string>
+    
+    <!-- Balance Sheet Specific Periods -->
+    <string name="period_current">Hiện tại</string>
+    <string name="period_previous_year">Cả năm (31/12)</string>
+    <string name="period_q1">Quý 1 (31/03)</string>
+    <string name="period_q2">Quý 2 (30/06)</string>
+    <string name="period_q3">Quý 3 (30/09)</string>
+    <string name="period_q4">Quý 4 (31/12)</string>
+    <string name="period_prev_q1">Quý 1 năm trước (31/03)</string>
+    <string name="period_prev_q2">Quý 2 năm trước (30/06)</string>
+    <string name="period_prev_q3">Quý 3 năm trước (30/09)</string>
+    <string name="period_prev_q4">Quý 4 năm trước (31/12)</string>
+    <string name="period_custom_to_date">Tùy chỉnh đến ngày</string>
+
+    <!-- Dashboard/Filter Labels -->
+    <string name="select_period">Chọn khoảng thời gian</string>
+    <string name="full_year">Cả năm</string>
+    <string name="as_of">Tính đến %s</string>
+    <string name="as_of_with_year">Tính đến %1$s, %2$d</string>
 
     <!-- New Period Selection -->
     <string name="weekly">Hàng tuần</string>
     <string name="monthly">Hàng tháng</string>
+    <string name="quarterly">Hàng quý</string>
     <string name="yearly">Hàng năm</string>
     <string name="all_time">Tất cả</string>
     
     <string name="this_week">Tuần này</string>
     <string name="this_month">Tháng này</string>
+    <string name="this_quarter">Quý này</string>
     <string name="this_year">Năm nay</string>
 
     <!-- Transaction Toasts -->
@@ -67,6 +91,8 @@
     <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động</string>
     <string name="incomes">Thu nhập</string>
     <string name="net_profit">Lợi nhuận ròng</string>
+    <string name="performance_summary">Tổng quan hoạt động</string>
+    <string name="financial_status">Tình trạng tài chính</string>
 
     <string name="current_net_worth">Tài sản ròng hiện tại</string>
     <string name="assets">Tài sản</string>
@@ -89,6 +115,7 @@
     <string name="date_format_month_year">\u0027Tháng\u0027 MM yyyy</string>
     <string name="date_format_short">dd/MM</string>
     <string name="date_format_range">dd/MM</string>
+    <string name="date_format_full">dd/MM/yyyy</string>
 
     <!-- Account Management -->
     <string name="manage_accounts">Quản lý tài khoản</string>
@@ -120,4 +147,41 @@
     <string name="savings_ratio_desc">Tỷ lệ phần trăm thu nhập được tiết kiệm.</string>
     <string name="net_profit_margin">Tỷ suất lợi nhuận ròng</string>
     <string name="net_profit_margin_desc">Khả năng sinh lời sau khi trừ tất cả chi phí.</string>
+
+    <!-- Ledger Labels -->
+    <string name="opening_label">Đầu kỳ</string>
+    <string name="debits_label">Ghi Nợ (+)</string>
+    <string name="credits_label">Ghi Có (-)</string>
+    <string name="closing_label">Cuối kỳ</string>
+    <string name="zero_balance">0.00 đ</string>
+    <string name="ledger_title">Xem Sổ cái</string>
+    <string name="active_account_label">Tài khoản Hoạt động</string>
+    <string name="balance_label">Số dư</string>
+    <string name="ref_acc_label">TK Đối ứng</string>
+    <string name="debit_label">Nợ</string>
+    <string name="credit_label">Có</string>
+    <string name="general_ledger">Sổ cái Tổng hợp</string>
+    <string name="notifications">Thông báo</string>
+    <string name="expenses">Chi phí</string>
+    <string name="ratio_name">Tên chỉ số</string>
+    <string name="default_float">0.00</string>
+    <string name="description_of_the_ratio">Mô tả chỉ số</string>
+    <string name="account_name">Tên tài khoản</string>
+    <string name="default_money_amount">0.00 đ</string>
+    <string name="cash_wallet">Tiền mặt - Ví</string>
+    <string name="opening">Đầu kỳ</string>
+    <string name="debits">Ghi Nợ (+)</string>
+    <string name="credits">Ghi Có (-)</string>
+    <string name="closing">Cuối kỳ</string>
+    <string name="category">Danh mục</string>
+    <string name="from">Từ</string>
+    <string name="to">Đến</string>
+    
+    <string name="ledger_report_general">Tổng hợp</string>
+    <string name="ledger_report_assets">Tài sản</string>
+    <string name="ledger_report_liabilities">Nợ phải trả</string>
+    <string name="ledger_report_incomes">Thu nhập</string>
+    <string name="ledger_report_expenses">Chi phí</string>
+    <string name="multiple_accounts">Nhiều tài khoản</string>
+    <string name="opening_balance">Số dư đầu kỳ</string>
 </resources>

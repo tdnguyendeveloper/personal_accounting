@@ -28,7 +28,9 @@
     <string name="period_last_3_months">Last 3 Months</string>
     <string name="period_last_6_months">Last 6 Months</string>
     <string name="period_this_year">This Year</string>
+    <string name="period_last_year">Last Year</string>
     <string name="period_all_time">All Time</string>
+    <string name="period_custom_range">Custom Range</string>
     
     <!-- Balance Sheet Specific Periods -->
     <string name="period_current">Current</string>
@@ -42,6 +44,12 @@
     <string name="period_prev_q3">Prev Q3 (Sep 30)</string>
     <string name="period_prev_q4">Prev Q4 (Dec 31)</string>
     <string name="period_custom_to_date">Custom To Date</string>
+
+    <!-- Dashboard/Filter Labels -->
+    <string name="select_period">Select Period</string>
+    <string name="full_year">Full Year</string>
+    <string name="as_of">As of %s</string>
+    <string name="as_of_with_year">As of %1$s, %2$d</string>
 
     <!-- New Period Selection -->
     <string name="weekly">Weekly</string>
@@ -83,6 +91,8 @@
     <string name="profit_loss_statement">Profit and Loss Statement</string>
     <string name="incomes">Incomes</string>
     <string name="net_profit">Net Profit</string>
+    <string name="performance_summary">Performance Summary</string>
+    <string name="financial_status">Financial Status</string>
     
     <string name="current_net_worth">Current Net Worth</string>
     <string name="assets">Assets</string>
@@ -105,6 +115,7 @@
     <string name="date_format_month_year">MMMM yyyy</string>
     <string name="date_format_short">MMM dd</string>
     <string name="date_format_range">MMM d</string>
+    <string name="date_format_full">MMM d, yyyy</string>
 
     <!-- Account Management -->
     <string name="manage_accounts">Manage Accounts</string>
@@ -152,4 +163,25 @@
     <string name="general_ledger">General Ledger</string>
     <string name="notifications">Notifications</string>
     <string name="expenses">Expenses</string>
+    <string name="ratio_name">Ratio Name</string>
+    <string name="default_float">0.00</string>
+    <string name="description_of_the_ratio">Description of the ratio</string>
+    <string name="account_name">Account Name</string>
+    <string name="default_money_amount">$0.00</string>
+    <string name="cash_wallet">Cash - Wallet</string>
+    <string name="opening">Opening</string>
+    <string name="debits">Debits (+)</string>
+    <string name="credits">Credits (-)</string>
+    <string name="closing">Closing</string>
+    <string name="category">Category</string>
+    <string name="from">From</string>
+    <string name="to">To</string>
+    
+    <string name="ledger_report_general">General</string>
+    <string name="ledger_report_assets">Assets</string>
+    <string name="ledger_report_liabilities">Liabilities</string>
+    <string name="ledger_report_incomes">Incomes</string>
+    <string name="ledger_report_expenses">Expenses</string>
+    <string name="multiple_accounts">Multiple Accounts</string>
+    <string name="opening_balance">Opening Balance</string>
 </resources>

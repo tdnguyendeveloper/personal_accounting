@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -66,6 +67,8 @@ public class BalanceSheetFragment extends Fragment {
     }
 
     private void setupChart() {
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+
         financialStatusChart.setDrawBarShadow(false);
         financialStatusChart.setDrawValueAboveBar(true);
         financialStatusChart.getDescription().setEnabled(false);
@@ -77,11 +80,14 @@ public class BalanceSheetFragment extends Fragment {
         xAxis.setDrawGridLines(false);
         xAxis.setGranularity(1f);
         xAxis.setLabelCount(2);
-        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{"Assets", "Liab. & Equity"}));
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{getString(R.string.assets), getString(R.string.liabilities_and_equity)}));
+        xAxis.setTextColor(textColor);
 
         financialStatusChart.getAxisLeft().setEnabled(false);
         financialStatusChart.getAxisRight().setDrawGridLines(false);
+        financialStatusChart.getAxisRight().setTextColor(textColor);
         financialStatusChart.getLegend().setEnabled(false);
+        financialStatusChart.getLegend().setTextColor(textColor);
     }
 
     private void setupObservers() {
@@ -101,11 +107,11 @@ public class BalanceSheetFragment extends Fragment {
 
         mainViewModel.getBsAssetAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
             populateAccountList(assetsContainer, list);
-            updatePieChart(assetsPieChart, list, "Assets");
+            updatePieChart(assetsPieChart, list, getString(R.string.assets));
         });
         mainViewModel.getBsLiabilityAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
             populateAccountList(liabilitiesContainer, list);
-            updatePieChart(liabilitiesPieChart, list, "Liabilities");
+            updatePieChart(liabilitiesPieChart, list, getString(R.string.liabilities));
         });
     }
 
@@ -120,14 +126,15 @@ public class BalanceSheetFragment extends Fragment {
         // Bar 1: Stacked Liabilities + Equity (Net Worth)
         entries.add(new BarEntry(1f, new float[]{liabilities.floatValue(), netWorth.floatValue()}));
 
-        BarDataSet dataSet = new BarDataSet(entries, "Financial Status");
-        // Green for Assets, Red for Liabilities, Blue for Net Worth (Equity)
+        BarDataSet dataSet = new BarDataSet(entries, getString(R.string.financial_status));
         dataSet.setColors(new int[]{
-            Color.parseColor("#4CAF50"), // Color for Assets
-            Color.parseColor("#F44336"), // Color for Liabilities (first stack element)
-            Color.parseColor("#2196F3")  // Color for Net Worth (second stack element)
+            ContextCompat.getColor(requireContext(), R.color.color_assets),
+            ContextCompat.getColor(requireContext(), R.color.color_liabilities),
+            ContextCompat.getColor(requireContext(), R.color.color_net_worth)
         });
         
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+        dataSet.setValueTextColor(textColor);
         dataSet.setValueTextSize(10f);
         dataSet.setValueFormatter(new ValueFormatter() {
             @Override
@@ -158,16 +165,19 @@ public class BalanceSheetFragment extends Fragment {
             }
         }
 
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+
         PieDataSet dataSet = new PieDataSet(entries, label);
         dataSet.setColors(getChartColors());
-        dataSet.setValueTextColor(Color.BLACK);
+        dataSet.setValueTextColor(textColor);
         dataSet.setValueTextSize(12f);
 
         PieData data = new PieData(dataSet);
         chart.setData(data);
-        chart.setEntryLabelColor(Color.BLACK);
+        chart.setEntryLabelColor(textColor);
         chart.getDescription().setEnabled(false);
         chart.getLegend().setEnabled(false);
+        chart.getLegend().setTextColor(textColor);
         chart.invalidate();
     }
 
@@ -188,10 +198,16 @@ public class BalanceSheetFragment extends Fragment {
     }
 
     private int[] getChartColors() {
-        return new int[]{Color.parseColor("#4CAF50"), Color.parseColor("#F44336"), Color.parseColor("#2196F3"), Color.parseColor("#FF9800"), Color.parseColor("#9C27B0")};
+        return new int[]{
+            ContextCompat.getColor(requireContext(), R.color.color_assets),
+            ContextCompat.getColor(requireContext(), R.color.color_liabilities),
+            ContextCompat.getColor(requireContext(), R.color.color_net_worth),
+            Color.parseColor("#FF9800"),
+            Color.parseColor("#9C27B0")
+        };
     }
 
     private String formatCurrency(BigDecimal amount) {
-        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount : BigDecimal.ZERO);
+        return String.format(Locale.getDefault(), getString(R.string.currency_format), amount != null ? amount : BigDecimal.ZERO);
     }
 }

@@ -9,8 +9,20 @@
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="text_gray">#9db9ab</color>
-    <color name="credit_color">#13ec80</color> <!-- Match primary green for credits/positive -->
-    <color name="debit_color">#ff4d4d</color> <!-- Red for debits/negative in typical ledger, though snippet uses it differently -->
-    <color name="debit_text_color">#10b981</color> <!-- emerald-700 from snippet -->
-    <color name="credit_text_color">#f87171</color> <!-- red-400 from snippet -->
+    
+    <!-- Functional Colors -->
+    <color name="color_assets">#4CAF50</color>
+    <color name="color_liabilities">#F44336</color>
+    <color name="color_net_worth">#2196F3</color>
+    <color name="color_income">#4CAF50</color>
+    <color name="color_expenses">#F44336</color>
+    <color name="color_net_profit">#2196F3</color>
+
+    <!-- Chart Colors -->
+    <color name="chart_text_color">#000000</color>
+
+    <color name="credit_color">#13ec80</color>
+    <color name="debit_color">#ff4d4d</color>
+    <color name="debit_text_color">#10b981</color>
+    <color name="credit_text_color">#f87171</color>
 </resources>

@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -70,6 +71,8 @@ public class ProfitLossFragment extends Fragment {
     }
 
     private void setupPerformanceChart() {
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+
         performanceChart.setDrawBarShadow(false);
         performanceChart.setDrawValueAboveBar(true);
         performanceChart.getDescription().setEnabled(false);
@@ -81,14 +84,19 @@ public class ProfitLossFragment extends Fragment {
         xAxis.setDrawGridLines(false);
         xAxis.setGranularity(1f);
         xAxis.setLabelCount(2);
-        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{"Income", "Exp. & Net"}));
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{getString(R.string.income_label), getString(R.string.expenses_label)}));
+        xAxis.setTextColor(textColor);
 
         performanceChart.getAxisLeft().setEnabled(false);
         performanceChart.getAxisRight().setDrawGridLines(false);
+        performanceChart.getAxisRight().setTextColor(textColor);
         performanceChart.getLegend().setEnabled(false);
+        performanceChart.getLegend().setTextColor(textColor);
     }
 
     private void setupPieChart(PieChart pieChart) {
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+
         pieChart.setUsePercentValues(true);
         pieChart.getDescription().setEnabled(false);
         pieChart.setExtraOffsets(5, 10, 5, 5);
@@ -111,6 +119,7 @@ public class ProfitLossFragment extends Fragment {
         l.setOrientation(Legend.LegendOrientation.VERTICAL);
         l.setDrawInside(false);
         l.setEnabled(true);
+        l.setTextColor(textColor);
     }
 
     @Override
@@ -175,13 +184,15 @@ public class ProfitLossFragment extends Fragment {
             entries.add(new BarEntry(1f, expenses.floatValue()));
         }
 
-        BarDataSet dataSet = new BarDataSet(entries, "Performance Summary");
+        BarDataSet dataSet = new BarDataSet(entries, getString(R.string.performance_summary));
         dataSet.setColors(new int[]{
-            Color.parseColor("#4CAF50"), // Green for Income
-            Color.parseColor("#F44336"), // Red for Expenses
-            Color.parseColor("#2196F3")  // Blue for Net Profit
+            ContextCompat.getColor(requireContext(), R.color.color_income),
+            ContextCompat.getColor(requireContext(), R.color.color_expenses),
+            ContextCompat.getColor(requireContext(), R.color.color_net_profit)
         });
 
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+        dataSet.setValueTextColor(textColor);
         dataSet.setValueTextSize(10f);
         dataSet.setValueFormatter(new ValueFormatter() {
             @Override
@@ -197,7 +208,7 @@ public class ProfitLossFragment extends Fragment {
     }
 
     private String formatCurrency(BigDecimal amount) {
-        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount.doubleValue() : 0.0);
+        return String.format(Locale.getDefault(), getString(R.string.currency_format), amount != null ? amount.doubleValue() : 0.0);
     }
 
     private void updatePieChart(PieChart pieChart, String label, List<CategorySummary> accounts) {
@@ -216,12 +227,16 @@ public class ProfitLossFragment extends Fragment {
             return;
         }
 
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+
         PieDataSet dataSet = createPieDataSet(entries, label);
         PieData data = new PieData(dataSet);
         data.setValueFormatter(new PercentFormatter(pieChart));
         data.setValueTextSize(11f);
-        data.setValueTextColor(Color.BLACK);
+        data.setValueTextColor(textColor);
         pieChart.setData(data);
+        pieChart.setEntryLabelColor(textColor);
+        pieChart.getLegend().setTextColor(textColor);
         pieChart.invalidate();
     }
 

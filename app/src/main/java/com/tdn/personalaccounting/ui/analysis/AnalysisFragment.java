@@ -5,10 +5,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -82,6 +82,8 @@ public class AnalysisFragment extends Fragment {
     }
 
     private void setupSummaryChart() {
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+
         netIncomeSummaryChart.setDrawBarShadow(false);
         netIncomeSummaryChart.setDrawValueAboveBar(true);
         netIncomeSummaryChart.getDescription().setEnabled(false);
@@ -93,11 +95,14 @@ public class AnalysisFragment extends Fragment {
         xAxis.setDrawGridLines(false);
         xAxis.setGranularity(1f);
         xAxis.setLabelCount(2);
-        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{"Income", "Exp. & Net"}));
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{getString(R.string.income_label), getString(R.string.expenses_label)}));
+        xAxis.setTextColor(textColor);
 
         netIncomeSummaryChart.getAxisLeft().setEnabled(false);
         netIncomeSummaryChart.getAxisRight().setDrawGridLines(false);
+        netIncomeSummaryChart.getAxisRight().setTextColor(textColor);
         netIncomeSummaryChart.getLegend().setEnabled(false);
+        netIncomeSummaryChart.getLegend().setTextColor(textColor);
     }
 
     private void setupObservers() {
@@ -135,13 +140,15 @@ public class AnalysisFragment extends Fragment {
             entries.add(new BarEntry(1f, expenses.floatValue()));
         }
 
-        BarDataSet dataSet = new BarDataSet(entries, "Net Income Summary");
+        BarDataSet dataSet = new BarDataSet(entries, getString(R.string.performance_summary));
         dataSet.setColors(new int[]{
-            Color.parseColor("#4CAF50"), // Green for Income
-            Color.parseColor("#F44336"), // Red for Expenses
-            Color.parseColor("#2196F3")  // Blue for Net Income
+            ContextCompat.getColor(requireContext(), R.color.color_income),
+            ContextCompat.getColor(requireContext(), R.color.color_expenses),
+            ContextCompat.getColor(requireContext(), R.color.color_net_profit)
         });
 
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+        dataSet.setValueTextColor(textColor);
         dataSet.setValueTextSize(10f);
         dataSet.setValueFormatter(new ValueFormatter() {
             @Override
@@ -158,12 +165,12 @@ public class AnalysisFragment extends Fragment {
 
     private void updateIncomeData(List<CategorySummary> summaries) {
         incomeAdapter.updateData(summaries);
-        updatePieChart(incomePieChart, summaries, "Income");
+        updatePieChart(incomePieChart, summaries, getString(R.string.income_label));
     }
 
     private void updateExpenseData(List<CategorySummary> summaries) {
         expenseAdapter.updateData(summaries);
-        updatePieChart(expensePieChart, summaries, "Expenses");
+        updatePieChart(expensePieChart, summaries, getString(R.string.expenses_label));
     }
 
     private void updatePieChart(PieChart chart, List<CategorySummary> summaries, String label) {
@@ -176,24 +183,33 @@ public class AnalysisFragment extends Fragment {
             }
         }
 
+        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+
         PieDataSet dataSet = new PieDataSet(entries, label);
         dataSet.setColors(getChartColors());
-        dataSet.setValueTextColor(Color.BLACK);
+        dataSet.setValueTextColor(textColor);
         dataSet.setValueTextSize(12f);
 
         PieData data = new PieData(dataSet);
         chart.setData(data);
-        chart.setEntryLabelColor(Color.BLACK);
+        chart.setEntryLabelColor(textColor);
         chart.getDescription().setEnabled(false);
         chart.getLegend().setEnabled(false);
+        chart.getLegend().setTextColor(textColor);
         chart.invalidate();
     }
 
     private int[] getChartColors() {
-        return new int[]{Color.parseColor("#4CAF50"), Color.parseColor("#F44336"), Color.parseColor("#2196F3"), Color.parseColor("#FF9800"), Color.parseColor("#9C27B0")};
+        return new int[]{
+                ContextCompat.getColor(requireContext(), R.color.color_assets),
+                ContextCompat.getColor(requireContext(), R.color.color_liabilities),
+                ContextCompat.getColor(requireContext(), R.color.color_net_worth),
+                Color.parseColor("#FF9800"), 
+                Color.parseColor("#9C27B0")
+        };
     }
 
     private String formatCurrency(BigDecimal amount) {
-        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount : BigDecimal.ZERO);
+        return String.format(Locale.getDefault(), getString(R.string.currency_format), amount != null ? amount : BigDecimal.ZERO);
     }
 }

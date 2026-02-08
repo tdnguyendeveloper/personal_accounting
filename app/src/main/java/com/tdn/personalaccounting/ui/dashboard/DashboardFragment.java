@@ -31,7 +31,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.TimeZone;
 
 public class DashboardFragment extends Fragment {
 
@@ -149,15 +148,19 @@ public class DashboardFragment extends Fragment {
     }
 
     private void showTier1Dropdown() {
-        String[] options = {"This Year", "Last Year", "Custom Range"};
+        String[] options = {
+            getString(R.string.period_this_year),
+            getString(R.string.period_last_year),
+            getString(R.string.period_custom_range)
+        };
         new AlertDialog.Builder(requireContext())
-                .setTitle("Select Period")
+                .setTitle(R.string.select_period)
                 .setItems(options, (dialog, which) -> {
                     Calendar cal = Calendar.getInstance();
                     if (which == 0) {
-                        handleYearSelection(cal.get(Calendar.YEAR), "This Year");
+                        handleYearSelection(cal.get(Calendar.YEAR), getString(R.string.period_this_year));
                     } else if (which == 1) {
-                        handleYearSelection(cal.get(Calendar.YEAR) - 1, "Last Year");
+                        handleYearSelection(cal.get(Calendar.YEAR) - 1, getString(R.string.period_last_year));
                     } else {
                         showCustomRangePicker();
                     }
@@ -181,7 +184,7 @@ public class DashboardFragment extends Fragment {
     private void populateTier2(int year) {
         isInternalUpdate = true;
         tier2ToggleGroup.removeAllViews();
-        addTier2Button("Full Year", getYearRangeTag(year));
+        addTier2Button(getString(R.string.full_year), getYearRangeTag(year));
         
         Calendar cal = Calendar.getInstance();
         int currentYear = cal.get(Calendar.YEAR);
@@ -249,7 +252,7 @@ public class DashboardFragment extends Fragment {
 
     private void showCustomRangePicker() {
         DateRangePickerDialog.show(requireContext(), (startMillis, endMillis) -> {
-            tier1PeriodText.setText("Custom Range");
+            tier1PeriodText.setText(R.string.period_custom_range);
             tier2ScrollView.setVisibility(View.GONE);
             journalViewModel.setCustomDateRange(startMillis, endMillis);
         });
@@ -262,19 +265,19 @@ public class DashboardFragment extends Fragment {
         int currentMonth = cal.get(Calendar.MONTH);
         int currentQuarter = (currentMonth / 3) + 1;
 
-        snapshotOptions.add(new PeriodOption(getString(R.string.period_current), getString(R.string.period_current), "As of " + new SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(new Date())));
+        snapshotOptions.add(new PeriodOption(getString(R.string.period_current), getString(R.string.period_current), getString(R.string.as_of, new SimpleDateFormat(getString(R.string.date_format_full), Locale.getDefault()).format(new Date()))));
         for (int q = currentQuarter - 1; q >= 1; q--) {
             String label = currentYear + " Q" + q + " (" + getQuarterEndDate(q) + ")";
             String tag = "BS_Q_" + currentYear + "_" + q;
-            snapshotOptions.add(new PeriodOption(label, tag, "As of " + getQuarterEndDate(q) + ", " + currentYear));
+            snapshotOptions.add(new PeriodOption(label, tag, getString(R.string.as_of_with_year, getQuarterEndDate(q), currentYear)));
         }
         int prevYear = currentYear - 1;
         for (int q = 4; q >= 1; q--) {
             String label = prevYear + " Q" + q + " (" + getQuarterEndDate(q) + ")";
             String tag = "BS_Q_" + prevYear + "_" + q;
-            snapshotOptions.add(new PeriodOption(label, tag, "As of " + getQuarterEndDate(q) + ", " + prevYear));
+            snapshotOptions.add(new PeriodOption(label, tag, getString(R.string.as_of_with_year, getQuarterEndDate(q), prevYear)));
         }
-        snapshotOptions.add(new PeriodOption(prevYear + " " + getString(R.string.period_previous_year), getString(R.string.period_previous_year), "As of Dec 31, " + prevYear));
+        snapshotOptions.add(new PeriodOption(prevYear + " " + getString(R.string.period_previous_year), getString(R.string.period_previous_year), getString(R.string.as_of_with_year, "Dec 31", prevYear)));
         snapshotOptions.add(new PeriodOption(getString(R.string.period_custom_to_date), "CUSTOM_SNAPSHOT", ""));
 
         snapshotDisplayStrings = new String[snapshotOptions.size()];
@@ -295,83 +298,47 @@ public class DashboardFragment extends Fragment {
 
     private void showSnapshotPeriodDropdown() {
         new AlertDialog.Builder(requireContext())
-                .setTitle("Select Balance Sheet Date")
+                .setTitle(R.string.select_period)
                 .setItems(snapshotDisplayStrings, (dialog, which) -> {
-                    PeriodOption selected = snapshotOptions.get(which);
-                    if (selected.tag.equals("CUSTOM_SNAPSHOT")) {
-                        showSnapshotDatePicker();
+                    PeriodOption option = snapshotOptions.get(which);
+                    if (option.tag.equals("CUSTOM_SNAPSHOT")) {
+                        showCustomSnapshotPicker();
                     } else {
-                        journalViewModel.selectPeriod(selected.tag);
+                        journalViewModel.selectPeriod(option.tag);
                     }
                 })
                 .show();
     }
 
-    private void updatePeriodDisplay(String periodTag) {
-        boolean isSnapshotTag = periodTag.startsWith("BS_Q_") || periodTag.equals(getString(R.string.period_current)) || periodTag.equals(getString(R.string.period_previous_year));
-
-        if (isSnapshotTag) {
-            updateSnapshotUI(periodTag);
-            if (periodTag.equals(getString(R.string.period_current))) {
-                handleYearSelection(Calendar.getInstance().get(Calendar.YEAR), "This Year");
-            }
-        } else if (periodTag.contains("-")) {
-            String[] dates = periodTag.split("-");
-            long startMillis = Long.parseLong(dates[0]);
-            long endMillis = Long.parseLong(dates[1]);
-            SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
-            String rangeStr = sdf.format(new Date(startMillis)) + " - " + sdf.format(new Date(endMillis));
-
-            if (periodTag.startsWith("0-")) {
-                 snapshotPeriodText.setText("To Date");
-                 snapshotRangeDisplay.setText(String.format("As of %s", sdf.format(new Date(endMillis))));
-            } else {
-                tier1RangeDisplay.setText(rangeStr);
-                updateTier2Selection(periodTag);
-            }
-        }
-    }
-
-    private void updateSnapshotUI(String periodTag) {
-        for (PeriodOption opt : snapshotOptions) {
-            if (opt.tag.equals(periodTag)) {
-                snapshotPeriodText.setText(opt.display);
-                snapshotRangeDisplay.setText(opt.rangeLabel);
-                return;
-            }
-        }
-    }
-
-    private void updateTier2Selection(String tag) {
-        isInternalUpdate = true;
-        for (int i = 0; i < tier2ToggleGroup.getChildCount(); i++) {
-            MaterialButton btn = (MaterialButton) tier2ToggleGroup.getChildAt(i);
-            if (tag.equals(btn.getTag())) {
-                tier2ToggleGroup.check(btn.getId());
-                isInternalUpdate = false;
-                return;
-            }
-        }
-        isInternalUpdate = false;
-    }
-
-    private void showSnapshotDatePicker() {
-        MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
-                .setTitleText(R.string.period_custom_to_date)
-                .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
+    private void showCustomSnapshotPicker() {
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(R.string.select_period)
                 .build();
-
-        datePicker.addOnPositiveButtonClickListener(selection -> {
-            Calendar end = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-            end.setTimeInMillis(selection);
-            end.set(Calendar.HOUR_OF_DAY, 23);
-            end.set(Calendar.MINUTE, 59);
-            end.set(Calendar.SECOND, 59);
-            end.set(Calendar.MILLISECOND, 999);
-            String tag = "0-" + end.getTimeInMillis();
-            journalViewModel.selectPeriod(tag);
+        picker.addOnPositiveButtonClickListener(selection -> {
+            journalViewModel.setCustomDateRange(0, selection);
         });
+        picker.show(getChildFragmentManager(), "SNAPSHOT_PICKER");
+    }
 
-        datePicker.show(getChildFragmentManager(), "SNAPSHOT_DATE_PICKER");
+    private void updatePeriodDisplay(String period) {
+        if (period.contains("-")) {
+            String[] dates = period.split("-");
+            long start = Long.parseLong(dates[0]);
+            long end = Long.parseLong(dates[1]);
+            SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.date_format_full), Locale.getDefault());
+            String range = (start == 0 ? "" : sdf.format(new Date(start)) + " - ") + sdf.format(new Date(end));
+            
+            snapshotPeriodText.setText(R.string.period_custom_range);
+            snapshotRangeDisplay.setText(range);
+            tier1RangeDisplay.setText(range);
+        } else {
+            for (PeriodOption opt : snapshotOptions) {
+                if (opt.tag.equals(period)) {
+                    snapshotPeriodText.setText(opt.display);
+                    snapshotRangeDisplay.setText(opt.rangeLabel);
+                    break;
+                }
+            }
+        }
     }
 }

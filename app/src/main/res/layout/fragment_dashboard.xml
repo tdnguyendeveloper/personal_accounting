@@ -22,7 +22,7 @@
             <!-- Snapshot Filter (Balance Sheet) -->
             <include 
                 android:id="@+id/snapshot_filter"
-                layout="@layout/layout_period_selector_modern" />
+                layout="@layout/layout_period_selector" />
 
             <!-- Range Filter (Income/Expenses) -->
             <LinearLayout
@@ -34,7 +34,7 @@
 
                 <include 
                     android:id="@+id/tier1_selector"
-                    layout="@layout/layout_period_selector_modern" />
+                    layout="@layout/layout_period_selector" />
 
                 <HorizontalScrollView
                     android:id="@+id/tier2_scroll"

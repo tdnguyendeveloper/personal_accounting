@@ -10,15 +10,16 @@
         android:id="@+id/account_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cash - Wallet"
+        android:text="@string/cash_wallet"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="@color/black"
+        android:textColor="?android:attr/textColorPrimary"
         android:layout_marginBottom="8dp"/>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:orientation="horizontal"
         android:weightSum="4">
 
@@ -30,16 +31,16 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Opening"
+                android:text="@string/opening"
                 android:textSize="10sp"
                 android:textColor="@color/text_gray" />
             <TextView
                 android:id="@+id/opening_balance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="$0.00"
-                android:textSize="12sp"
-                android:textColor="@color/black" />
+                android:text="@string/default_money_amount"
+                android:textSize="10sp"
+                android:textColor="?android:attr/textColorPrimary" />
         </LinearLayout>
 
         <LinearLayout
@@ -50,16 +51,16 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Debits (+)"
+                android:text="@string/debits"
                 android:textSize="10sp"
                 android:textColor="@color/text_gray" />
             <TextView
                 android:id="@+id/debit_total"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="$0.00"
-                android:textSize="12sp"
-                android:textColor="#2E7D32" />
+                android:text="@string/default_money_amount"
+                android:textSize="10sp"
+                android:textColor="@color/color_assets" />
         </LinearLayout>
 
         <LinearLayout
@@ -70,16 +71,16 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Credits (-)"
+                android:text="@string/credits"
                 android:textSize="10sp"
                 android:textColor="@color/text_gray" />
             <TextView
                 android:id="@+id/credit_total"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="$0.00"
-                android:textSize="12sp"
-                android:textColor="#C62828" />
+                android:text="@string/default_money_amount"
+                android:textSize="10sp"
+                android:textColor="@color/color_liabilities" />
         </LinearLayout>
 
         <LinearLayout
@@ -90,17 +91,17 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Closing"
+                android:text="@string/closing"
                 android:textSize="10sp"
                 android:textColor="@color/text_gray" />
             <TextView
                 android:id="@+id/closing_balance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="$0.00"
+                android:text="@string/default_money_amount"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="@color/black" />
+                android:textColor="?android:attr/textColorPrimary" />
         </LinearLayout>
 
     </LinearLayout>

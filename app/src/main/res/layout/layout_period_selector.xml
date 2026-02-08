@@ -34,7 +34,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="4dp"
-                android:text="This Month"
+                android:text="@string/this_month"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:textColor="@color/black" />
@@ -52,7 +52,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="end"
-        android:text="Oct 1 - Oct 31, 2023"
+        android:text=""
         android:textSize="11sp"
         android:textStyle="bold"
         android:textAllCaps="true"

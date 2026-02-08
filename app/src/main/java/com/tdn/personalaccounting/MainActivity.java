@@ -45,7 +45,6 @@ public class MainActivity extends BaseActivity {
             return true;
         });
 
-        // Set default fragment
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new DashboardFragment()).commit();
         }

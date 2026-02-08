@@ -14,7 +14,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Ratio Name"
+            android:text="@string/ratio_name"
             android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
             android:textColor="?attr/textColor" />
 
@@ -22,7 +22,7 @@
             android:id="@+id/ratio_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0.00"
+            android:text="@string/default_float"
             android:textAppearance="@style/TextAppearance.AppCompat.Medium"
             android:textStyle="bold"
             android:textColor="?attr/textColor" />
@@ -33,7 +33,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Description of the ratio"
+        android:text="@string/description_of_the_ratio"
         android:textAppearance="@style/TextAppearance.AppCompat.Caption"
         android:textColor="?attr/textSecondaryColor" />
 

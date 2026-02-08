@@ -117,10 +117,11 @@ public class LedgerFragment extends Fragment {
         accountToggleGroup = view.findViewById(R.id.account_toggle_group);
         accountFilterContainer = view.findViewById(R.id.account_filter_container);
 
-        String[] types = {"General", "Assets", "Liabilities", "Incomes", "Expenses"};
-        for (String type : types) {
-            addToggleButton(reportTypeToggleGroup, type, type, false);
-        }
+        addToggleButton(reportTypeToggleGroup, getString(R.string.ledger_report_general), "General", false);
+        addToggleButton(reportTypeToggleGroup, getString(R.string.ledger_report_assets), "Assets", false);
+        addToggleButton(reportTypeToggleGroup, getString(R.string.ledger_report_liabilities), "Liabilities", false);
+        addToggleButton(reportTypeToggleGroup, getString(R.string.ledger_report_incomes), "Incomes", false);
+        addToggleButton(reportTypeToggleGroup, getString(R.string.ledger_report_expenses), "Expenses", false);
 
         reportTypeToggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked || isInternalUpdate) return;
@@ -309,7 +310,7 @@ public class LedgerFragment extends Fragment {
     }
 
     private String formatCurrency(BigDecimal amount) {
-        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount : BigDecimal.ZERO);
+        return String.format(Locale.getDefault(), getString(R.string.currency_format), amount != null ? amount : BigDecimal.ZERO);
     }
 
     private void loadDetailedData(long accountId) {

@@ -10,7 +10,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="Account Name"
+        android:text="@string/account_name"
         android:textColor="?attr/textSecondaryColor" />
 
     <TextView
@@ -18,7 +18,7 @@
         android:layout_width="80dp"
         android:layout_height="wrap_content"
         android:gravity="end"
-        android:text="$0.00"
+        android:text="@string/default_money_amount"
         android:textColor="?attr/textColor" />
 
     <TextView
@@ -26,7 +26,7 @@
         android:layout_width="80dp"
         android:layout_height="wrap_content"
         android:gravity="end"
-        android:text="$0.00"
+        android:text="@string/default_money_amount"
         android:textColor="?attr/textColor" />
 
 </LinearLayout>

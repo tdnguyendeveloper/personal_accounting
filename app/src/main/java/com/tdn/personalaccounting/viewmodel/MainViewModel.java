@@ -39,15 +39,11 @@ public class MainViewModel extends AndroidViewModel {
     private final LiveData<List<Account>> allAccounts;
     private final LiveData<List<AccountWithBalance>> assetAccountsWithBalance;
     private final LiveData<List<AccountWithBalance>> liabilityAccountsWithBalance;
-
-    // Profit and Loss Period Data (In-period activity)
     private final MutableLiveData<String> plSelectedPeriod = new MutableLiveData<>();
     private final LiveData<BigDecimal> plIncome;
     private final LiveData<BigDecimal> plExpenses;
     private final LiveData<List<CategorySummary>> plIncomeAccounts;
     private final LiveData<List<CategorySummary>> plExpenseAccounts;
-
-    // Balance Sheet Period Data (To-date snapshot)
     private final MutableLiveData<String> bsSelectedPeriod = new MutableLiveData<>();
     private final LiveData<BigDecimal> bsNetWorth;
     private final LiveData<BigDecimal> bsTotalAssets;
@@ -59,13 +55,10 @@ public class MainViewModel extends AndroidViewModel {
     private final LiveData<BigDecimal> bsTotalLongTermLiabilities;
     private final LiveData<List<AccountWithBalance>> bsAssetAccountsWithBalance;
     private final LiveData<List<AccountWithBalance>> bsLiabilityAccountsWithBalance;
-
-    // General Ledger Summaries
     private final LiveData<List<AccountSummary>> assetSummaries;
     private final LiveData<List<AccountSummary>> liabilitySummaries;
     private final LiveData<List<AccountSummary>> incomeSummaries;
     private final LiveData<List<AccountSummary>> expenseSummaries;
-
     private final MediatorLiveData<BigDecimal> totalAssetsInPeriod = new MediatorLiveData<>();
     private final MediatorLiveData<BigDecimal> totalLiabilitiesInPeriod = new MediatorLiveData<>();
     private final MediatorLiveData<BigDecimal> totalIncomeInPeriod = new MediatorLiveData<>();
@@ -124,7 +117,6 @@ public class MainViewModel extends AndroidViewModel {
             return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getCategorySummaryBetween(startDate, endDate, Account.AccountType.EXPENSE);
         });
 
-        // Balance Sheet Period Logic (Reflects to-date balance as of the end of the period)
         bsTotalCurrentAssets = Transformations.switchMap(bsSelectedPeriod, period -> createBalanceLiveDataAtDate(allAccounts, allTransactions, generalLedger, Account.AccountType.CURRENT_ASSET, getEndDate(period)));
         bsTotalFixedAssets = Transformations.switchMap(bsSelectedPeriod, period -> createBalanceLiveDataAtDate(allAccounts, allTransactions, generalLedger, Account.AccountType.FIX_ASSET, getEndDate(period)));
         bsTotalCurrentLiabilities = Transformations.switchMap(bsSelectedPeriod, period -> createBalanceLiveDataAtDate(allAccounts, allTransactions, generalLedger, Account.AccountType.CURRENT_LIABILITY, getEndDate(period)));
@@ -313,19 +305,6 @@ public class MainViewModel extends AndroidViewModel {
 
     public void selectPLPeriod(String period) { plSelectedPeriod.setValue(period); }
     public void selectBSPeriod(String period) { bsSelectedPeriod.setValue(period); }
-
-    public LiveData<BigDecimal> getNetWorth() { return netWorth; }
-    public LiveData<BigDecimal> getTotalAssets() { return totalAssets; }
-    public LiveData<BigDecimal> getTotalLiabilities() { return totalLiabilities; }
-    public LiveData<BigDecimal> getTotalCurrentAssets() { return totalCurrentAssets; }
-    public LiveData<BigDecimal> getTotalFixedAssets() { return totalFixedAssets; }
-    public LiveData<BigDecimal> getTotalCurrentLiabilities() { return totalCurrentLiabilities; }
-    public LiveData<BigDecimal> getTotalLongTermLiabilities() { return totalLongTermLiabilities; }
-    public LiveData<BigDecimal> getTotalEquity() { return totalEquity; }
-    public LiveData<BigDecimal> getTotalIncome() { return totalIncome; }
-    public LiveData<BigDecimal> getTotalExpenses() { return totalExpenses; }
-    public LiveData<List<AccountWithBalance>> getAssetAccountsWithBalance() { return assetAccountsWithBalance; }
-    public LiveData<List<AccountWithBalance>> getLiabilityAccountsWithBalance() { return liabilityAccountsWithBalance; }
     public LiveData<List<Account>> getAllAccounts() { return allAccounts; }
     
     public LiveData<BigDecimal> getPlIncome() { return plIncome; }
@@ -337,10 +316,6 @@ public class MainViewModel extends AndroidViewModel {
     public LiveData<BigDecimal> getBsTotalAssets() { return bsTotalAssets; }
     public LiveData<BigDecimal> getBsTotalLiabilities() { return bsTotalLiabilities; }
     public LiveData<BigDecimal> getBsTotalEquity() { return bsTotalEquity; }
-    public LiveData<BigDecimal> getBsTotalCurrentAssets() { return bsTotalCurrentAssets; }
-    public LiveData<BigDecimal> getBsTotalFixedAssets() { return bsTotalFixedAssets; }
-    public LiveData<BigDecimal> getBsTotalCurrentLiabilities() { return bsTotalCurrentLiabilities; }
-    public LiveData<BigDecimal> getBsTotalLongTermLiabilities() { return bsTotalLongTermLiabilities; }
     public LiveData<List<AccountWithBalance>> getBsAssetAccountsWithBalance() { return bsAssetAccountsWithBalance; }
     public LiveData<List<AccountWithBalance>> getBsLiabilityAccountsWithBalance() { return bsLiabilityAccountsWithBalance; }
 

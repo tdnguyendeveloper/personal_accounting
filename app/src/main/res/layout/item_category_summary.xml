@@ -10,12 +10,12 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="Category" />
+        android:text="@string/category" />
 
     <TextView
         android:id="@+id/category_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="$0.00" />
+        android:text="@string/default_money_amount" />
 
 </LinearLayout>

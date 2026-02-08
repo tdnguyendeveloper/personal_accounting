@@ -84,14 +84,14 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Opening"
-                        android:textSize="10sp"
+                        android:text="@string/opening"
+                        android:textSize="@dimen/textSize"
                         android:textColor="@color/text_gray" />
                     <TextView
                         android:id="@+id/summary_opening_balance"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="$0.00"
+                        android:text="@string/default_money_amount"
                         android:textStyle="bold"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -104,14 +104,14 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Debits"
-                        android:textSize="10sp"
+                        android:text="@string/debits_label"
+                        android:textSize="@dimen/textSize"
                         android:textColor="@color/text_gray" />
                     <TextView
                         android:id="@+id/summary_total_debits"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="$0.00"
+                        android:text="@string/default_money_amount"
                         android:textStyle="bold"
                         android:textSize="12sp"
                         android:textColor="#2E7D32" />
@@ -125,14 +125,14 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Credits"
-                        android:textSize="10sp"
+                        android:text="@string/credits_label"
+                        android:textSize="@dimen/textSize"
                         android:textColor="@color/text_gray" />
                     <TextView
                         android:id="@+id/summary_total_credits"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="$0.00"
+                        android:text="@string/default_money_amount"
                         android:textStyle="bold"
                         android:textSize="12sp"
                         android:textColor="#C62828" />
@@ -146,14 +146,14 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Closing"
-                        android:textSize="10sp"
+                        android:text="@string/closing"
+                        android:textSize="@dimen/textSize"
                         android:textColor="@color/text_gray" />
                     <TextView
                         android:id="@+id/summary_closing_balance"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="$0.00"
+                        android:text="@string/default_money_amount"
                         android:textStyle="bold"
                         android:textSize="12sp" />
                 </LinearLayout>

@@ -158,7 +158,7 @@
                         android:id="@+id/balance_sheet_total_assets"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="$0.00"
+                        android:text="@string/default_money_amount"
                         android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
@@ -190,7 +190,7 @@
                         android:id="@+id/balance_sheet_total_liabilities_equity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="$0.00"
+                        android:text="@string/default_money_amount"
                         android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
@@ -222,7 +222,7 @@
                         android:id="@+id/balance_sheet_equity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="$0.00"
+                        android:text="@string/default_money_amount"
                         android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
