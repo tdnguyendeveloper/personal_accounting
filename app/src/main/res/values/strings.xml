@@ -110,6 +110,9 @@
     <string name="current_liabilities">Current Liabilities</string>
     <string name="long_term_liabilities">Long Term Liabilities</string>
 
+    <string name="expenses_and_net_profit">Expenses &amp; Net Profit</string>
+    <string name="expenses_and_net_income">Expenses &amp; Net Income</string>
+
     <!-- Formatting -->
     <string name="currency_format">$%.2f</string>
     <string name="date_format_month_year">MMMM yyyy</string>

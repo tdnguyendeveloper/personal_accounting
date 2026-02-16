@@ -11,7 +11,7 @@
         android:orientation="vertical"
         android:padding="8dp">
 
-        <!-- Financial Summary Chart (replacing cards) -->
+        <!-- Balance Sheet Ratios -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -28,37 +28,22 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/net_income"
+                    android:text="@string/liquidity_ratios"
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                     android:textStyle="bold"
                     android:textColor="?attr/textColor"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_marginBottom="12dp"/>
 
-                <com.github.mikephil.charting.charts.HorizontalBarChart
-                    android:id="@+id/net_income_summary_chart"
+                <LinearLayout
+                    android:id="@+id/bs_ratios_container"
                     android:layout_width="match_parent"
-                    android:layout_height="180dp" />
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Hide legacy summary fields but keep IDs for observer logic if needed (invisible) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone">
-            <TextView android:id="@+id/total_income_text" 
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-            <TextView android:id="@+id/total_expenses_text" 
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-            <TextView android:id="@+id/net_income_text" 
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-        </LinearLayout>
-
-        <!-- Income Analysis -->
+        <!-- Profit and Loss Ratios -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -75,60 +60,18 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/income_sources"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    android:text="@string/profitability_ratios"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                     android:textStyle="bold"
-                    android:textColor="?attr/textColor" />
+                    android:textColor="?attr/textColor"
+                    android:layout_marginBottom="12dp"/>
 
-                <com.github.mikephil.charting.charts.PieChart
-                    android:id="@+id/income_pie_chart"
-                    android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:layout_marginTop="8dp" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/income_category_list"
+                <LinearLayout
+                    android:id="@+id/pl_ratios_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
-                    android:layout_marginTop="8dp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    android:orientation="vertical" />
 
-        <!-- Expense Analysis -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/expense_categories"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColor" />
-
-                <com.github.mikephil.charting.charts.PieChart
-                    android:id="@+id/expense_pie_chart"
-                    android:layout_width="match_parent"
-                    android:layout_height="200dp"
-                    android:layout_marginTop="8dp" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/expense_category_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
-                    android:layout_marginTop="8dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

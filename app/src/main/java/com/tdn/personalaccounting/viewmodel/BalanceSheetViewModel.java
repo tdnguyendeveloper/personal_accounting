@@ -1,0 +1,111 @@
+package com.tdn.personalaccounting.viewmodel;
+
+import android.app.Application;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
+
+import com.tdn.personalaccounting.model.AccountWithBalance;
+import com.tdn.personalaccounting.repository.DatabaseClient;
+import com.tdn.personalaccounting.repository.GeneralLedger;
+import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.util.DateRangeUtil;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+public class BalanceSheetViewModel extends AndroidViewModel {
+
+    private final LiveData<List<Account>> allAccounts;
+    private final LiveData<List<TransactionWithJournalEntries>> allTransactions;
+    private final GeneralLedger generalLedger;
+
+    private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
+    private final LiveData<BigDecimal> totalAssets;
+    private final LiveData<BigDecimal> totalLiabilities;
+    private final LiveData<BigDecimal> totalEquity;
+    private final LiveData<List<AccountWithBalance>> assetAccountsWithBalance;
+    private final LiveData<List<AccountWithBalance>> liabilityAccountsWithBalance;
+
+    public BalanceSheetViewModel(@NonNull Application application) {
+        super(application);
+        generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
+        allAccounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
+        allTransactions = DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getAll();
+
+        totalAssets = Transformations.switchMap(selectedPeriod, p -> createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(application, p)));
+        totalLiabilities = Transformations.switchMap(selectedPeriod, p -> createTotalLiabilitiesLiveDataAtDate(DateRangeUtil.getEndDate(application, p)));
+        assetAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), true));
+        liabilityAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), false));
+
+        MediatorLiveData<BigDecimal> equityMediator = new MediatorLiveData<>();
+        equityMediator.addSource(totalAssets, assets -> calculateEquity(equityMediator, assets, totalLiabilities.getValue()));
+        equityMediator.addSource(totalLiabilities, liabs -> calculateEquity(equityMediator, totalAssets.getValue(), liabs));
+        totalEquity = equityMediator;
+    }
+
+    private void calculateEquity(MediatorLiveData<BigDecimal> mediator, BigDecimal assets, BigDecimal liabs) {
+        if (assets != null && liabs != null) mediator.setValue(assets.subtract(liabs));
+    }
+
+    private LiveData<BigDecimal> createTotalAssetsLiveDataAtDate(Date asOfDate) {
+        MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
+        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
+            BigDecimal c = generalLedger.getBalanceForAccountTypeAtDate(Account.AccountType.CURRENT_ASSET, asOfDate);
+            BigDecimal f = generalLedger.getBalanceForAccountTypeAtDate(Account.AccountType.FIX_ASSET, asOfDate);
+            return c.add(f);
+        }).thenAccept(mediator::postValue);
+        mediator.addSource(allAccounts, a -> update.run());
+        mediator.addSource(allTransactions, t -> update.run());
+        update.run();
+        return mediator;
+    }
+
+    private LiveData<BigDecimal> createTotalLiabilitiesLiveDataAtDate(Date asOfDate) {
+        MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
+        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
+            BigDecimal c = generalLedger.getBalanceForAccountTypeAtDate(Account.AccountType.CURRENT_LIABILITY, asOfDate);
+            BigDecimal l = generalLedger.getBalanceForAccountTypeAtDate(Account.AccountType.LONG_TERM_LIABILITY, asOfDate);
+            return c.add(l);
+        }).thenAccept(mediator::postValue);
+        mediator.addSource(allAccounts, a -> update.run());
+        mediator.addSource(allTransactions, t -> update.run());
+        update.run();
+        return mediator;
+    }
+
+    private LiveData<List<AccountWithBalance>> createAccountBalanceListLiveData(Date asOfDate, boolean isAsset) {
+        MediatorLiveData<List<AccountWithBalance>> mediator = new MediatorLiveData<>();
+        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
+            List<AccountWithBalance> res = new ArrayList<>();
+            List<Account> accounts = allAccounts.getValue();
+            if (accounts != null) {
+                for (Account a : accounts) {
+                    boolean match = isAsset ? (a.getType() == Account.AccountType.CURRENT_ASSET || a.getType() == Account.AccountType.FIX_ASSET)
+                                            : (a.getType() == Account.AccountType.CURRENT_LIABILITY || a.getType() == Account.AccountType.LONG_TERM_LIABILITY);
+                    if (match) res.add(new AccountWithBalance(a, generalLedger.getBalanceForAccountAtDate(a.getId(), asOfDate)));
+                }
+            }
+            return res;
+        }).thenAccept(mediator::postValue);
+        mediator.addSource(allAccounts, a -> update.run());
+        mediator.addSource(allTransactions, t -> update.run());
+        update.run();
+        return mediator;
+    }
+
+    public void selectPeriod(String p) { selectedPeriod.setValue(p); }
+    public LiveData<String> getSelectedPeriod() { return selectedPeriod; }
+    public LiveData<BigDecimal> getTotalAssets() { return totalAssets; }
+    public LiveData<BigDecimal> getTotalLiabilities() { return totalLiabilities; }
+    public LiveData<BigDecimal> getTotalEquity() { return totalEquity; }
+    public LiveData<List<AccountWithBalance>> getAssetAccountsWithBalance() { return assetAccountsWithBalance; }
+    public LiveData<List<AccountWithBalance>> getLiabilityAccountsWithBalance() { return liabilityAccountsWithBalance; }
+}

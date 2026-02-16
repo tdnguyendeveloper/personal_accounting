@@ -1,6 +1,5 @@
 package com.tdn.personalaccounting.ui.dashboard;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,27 +15,23 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.github.mikephil.charting.charts.HorizontalBarChart;
 import com.github.mikephil.charting.charts.PieChart;
-import com.github.mikephil.charting.components.XAxis;
-import com.github.mikephil.charting.data.BarData;
-import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
-import com.github.mikephil.charting.data.PieData;
-import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
-import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
-import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.AccountWithBalance;
-import com.tdn.personalaccounting.viewmodel.MainViewModel;
+import com.tdn.personalaccounting.ui.chart.FinancialBarChartHelper;
+import com.tdn.personalaccounting.ui.chart.FinancialPieChartHelper;
+import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class BalanceSheetFragment extends Fragment {
 
-    private MainViewModel mainViewModel;
+    private BalanceSheetViewModel viewModel;
     private HorizontalBarChart financialStatusChart;
     private PieChart assetsPieChart, liabilitiesPieChart;
     private TextView totalAssetsText, totalLiabilitiesEquityText, equityText;
@@ -51,8 +46,14 @@ public class BalanceSheetFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        mainViewModel = new ViewModelProvider(requireActivity()).get(MainViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(BalanceSheetViewModel.class);
 
+        initViews(view);
+        setupCharts();
+        setupObservers();
+    }
+
+    private void initViews(View view) {
         financialStatusChart = view.findViewById(R.id.financial_status_chart);
         assetsPieChart = view.findViewById(R.id.assets_pie_chart);
         liabilitiesPieChart = view.findViewById(R.id.liabilities_pie_chart);
@@ -61,98 +62,65 @@ public class BalanceSheetFragment extends Fragment {
         equityText = view.findViewById(R.id.balance_sheet_equity);
         assetsContainer = view.findViewById(R.id.assets_container);
         liabilitiesContainer = view.findViewById(R.id.liabilities_container);
-
-        setupChart();
-        setupObservers();
     }
 
-    private void setupChart() {
-        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
+    private void setupCharts() {
+        String[] labels = {getString(R.string.assets), getString(R.string.liabilities_and_equity)};
+        String[][] stackLabels = {null, {getString(R.string.liabilities), getString(R.string.equity)}};
 
-        financialStatusChart.setDrawBarShadow(false);
-        financialStatusChart.setDrawValueAboveBar(true);
-        financialStatusChart.getDescription().setEnabled(false);
-        financialStatusChart.setPinchZoom(false);
-        financialStatusChart.setDrawGridBackground(false);
+        FinancialBarChartHelper.setup(financialStatusChart, requireContext(), labels);
+        FinancialBarChartHelper.setupInteractions(financialStatusChart, requireContext(), labels, stackLabels, this::formatCurrency);
 
-        XAxis xAxis = financialStatusChart.getXAxis();
-        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
-        xAxis.setDrawGridLines(false);
-        xAxis.setGranularity(1f);
-        xAxis.setLabelCount(2);
-        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{getString(R.string.assets), getString(R.string.liabilities_and_equity)}));
-        xAxis.setTextColor(textColor);
-
-        financialStatusChart.getAxisLeft().setEnabled(false);
-        financialStatusChart.getAxisRight().setDrawGridLines(false);
-        financialStatusChart.getAxisRight().setTextColor(textColor);
-        financialStatusChart.getLegend().setEnabled(false);
-        financialStatusChart.getLegend().setTextColor(textColor);
+        FinancialPieChartHelper.setup(assetsPieChart, requireContext(), this::formatCurrency);
+        FinancialPieChartHelper.setup(liabilitiesPieChart, requireContext(), this::formatCurrency);
     }
 
     private void setupObservers() {
-        mainViewModel.getBsNetWorth().observe(getViewLifecycleOwner(), nw -> updateFinancialStatusChart());
-        mainViewModel.getBsTotalAssets().observe(getViewLifecycleOwner(), ta -> {
-            updateFinancialStatusChart();
+        viewModel.getTotalAssets().observe(getViewLifecycleOwner(), ta -> {
+            updateBarChart();
             totalAssetsText.setText(formatCurrency(ta));
         });
-        mainViewModel.getBsTotalLiabilities().observe(getViewLifecycleOwner(), tl -> {
-            updateFinancialStatusChart();
+        viewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), tl -> {
+            updateBarChart();
             updateTotalLiabilitiesEquity();
         });
-        mainViewModel.getBsTotalEquity().observe(getViewLifecycleOwner(), te -> {
+        viewModel.getTotalEquity().observe(getViewLifecycleOwner(), te -> {
             equityText.setText(formatCurrency(te));
             updateTotalLiabilitiesEquity();
         });
 
-        mainViewModel.getBsAssetAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
+        viewModel.getAssetAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
             populateAccountList(assetsContainer, list);
             updatePieChart(assetsPieChart, list, getString(R.string.assets));
         });
-        mainViewModel.getBsLiabilityAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
+        viewModel.getLiabilityAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
             populateAccountList(liabilitiesContainer, list);
             updatePieChart(liabilitiesPieChart, list, getString(R.string.liabilities));
         });
     }
 
-    private void updateFinancialStatusChart() {
-        BigDecimal netWorth = mainViewModel.getBsNetWorth().getValue() != null ? mainViewModel.getBsNetWorth().getValue() : BigDecimal.ZERO;
-        BigDecimal assets = mainViewModel.getBsTotalAssets().getValue() != null ? mainViewModel.getBsTotalAssets().getValue() : BigDecimal.ZERO;
-        BigDecimal liabilities = mainViewModel.getBsTotalLiabilities().getValue() != null ? mainViewModel.getBsTotalLiabilities().getValue() : BigDecimal.ZERO;
+    private void updateBarChart() {
+        BigDecimal assets = viewModel.getTotalAssets().getValue() != null ? viewModel.getTotalAssets().getValue() : BigDecimal.ZERO;
+        BigDecimal liabilities = viewModel.getTotalLiabilities().getValue() != null ? viewModel.getTotalLiabilities().getValue() : BigDecimal.ZERO;
+        BigDecimal equity = viewModel.getTotalEquity().getValue() != null ? viewModel.getTotalEquity().getValue() : BigDecimal.ZERO;
+
+        float assetsPct = 0f, liabilitiesPct = 0f, equityPct = 0f;
+        if (assets.compareTo(BigDecimal.ZERO) > 0) {
+            assetsPct = 100f;
+            liabilitiesPct = liabilities.multiply(new BigDecimal(100)).divide(assets, 2, RoundingMode.HALF_UP).floatValue();
+            equityPct = equity.multiply(new BigDecimal(100)).divide(assets, 2, RoundingMode.HALF_UP).floatValue();
+        }
 
         List<BarEntry> entries = new ArrayList<>();
-        // Bar 0: Total Assets
-        entries.add(new BarEntry(0f, assets.floatValue()));
-        // Bar 1: Stacked Liabilities + Equity (Net Worth)
-        entries.add(new BarEntry(1f, new float[]{liabilities.floatValue(), netWorth.floatValue()}));
+        entries.add(new BarEntry(0f, assetsPct, assets));
+        entries.add(new BarEntry(1f, new float[]{liabilitiesPct, equityPct}, new BigDecimal[]{liabilities, equity}));
 
-        BarDataSet dataSet = new BarDataSet(entries, getString(R.string.financial_status));
-        dataSet.setColors(new int[]{
-            ContextCompat.getColor(requireContext(), R.color.color_assets),
-            ContextCompat.getColor(requireContext(), R.color.color_liabilities),
-            ContextCompat.getColor(requireContext(), R.color.color_net_worth)
-        });
-        
-        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
-        dataSet.setValueTextColor(textColor);
-        dataSet.setValueTextSize(10f);
-        dataSet.setValueFormatter(new ValueFormatter() {
-            @Override
-            public String getFormattedValue(float value) {
-                return formatCurrency(new BigDecimal(value));
-            }
-        });
-
-        BarData data = new BarData(dataSet);
-        data.setBarWidth(0.7f);
-        financialStatusChart.setData(data);
-        financialStatusChart.invalidate();
-    }
-
-    private void updateTotalLiabilitiesEquity() {
-        BigDecimal liab = mainViewModel.getBsTotalLiabilities().getValue() != null ? mainViewModel.getBsTotalLiabilities().getValue() : BigDecimal.ZERO;
-        BigDecimal equity = mainViewModel.getBsTotalEquity().getValue() != null ? mainViewModel.getBsTotalEquity().getValue() : BigDecimal.ZERO;
-        totalLiabilitiesEquityText.setText(formatCurrency(liab.add(equity)));
+        int[] colors = {
+                ContextCompat.getColor(requireContext(), R.color.color_assets),
+                ContextCompat.getColor(requireContext(), R.color.color_liabilities),
+                ContextCompat.getColor(requireContext(), R.color.color_net_profit)
+        };
+        FinancialBarChartHelper.updateData(financialStatusChart, entries, getString(R.string.financial_status), colors, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
     }
 
     private void updatePieChart(PieChart chart, List<AccountWithBalance> list, String label) {
@@ -164,47 +132,24 @@ public class BalanceSheetFragment extends Fragment {
                 }
             }
         }
-
-        int textColor = ContextCompat.getColor(requireContext(), R.color.chart_text_color);
-
-        PieDataSet dataSet = new PieDataSet(entries, label);
-        dataSet.setColors(getChartColors());
-        dataSet.setValueTextColor(textColor);
-        dataSet.setValueTextSize(12f);
-
-        PieData data = new PieData(dataSet);
-        chart.setData(data);
-        chart.setEntryLabelColor(textColor);
-        chart.getDescription().setEnabled(false);
-        chart.getLegend().setEnabled(false);
-        chart.getLegend().setTextColor(textColor);
-        chart.invalidate();
+        FinancialPieChartHelper.updateData(chart, entries, label, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
     }
 
     private void populateAccountList(LinearLayout container, List<AccountWithBalance> list) {
         container.removeAllViews();
         if (list == null) return;
-
         for (AccountWithBalance acc : list) {
             View itemView = getLayoutInflater().inflate(R.layout.item_balance_sheet_account, container, false);
-            TextView nameText = itemView.findViewById(R.id.account_name);
-            TextView balanceText = itemView.findViewById(R.id.account_balance);
-
-            nameText.setText(acc.account.getName());
-            balanceText.setText(formatCurrency(acc.balance));
-
+            ((TextView) itemView.findViewById(R.id.account_name)).setText(acc.account.getName());
+            ((TextView) itemView.findViewById(R.id.account_balance)).setText(formatCurrency(acc.balance));
             container.addView(itemView);
         }
     }
 
-    private int[] getChartColors() {
-        return new int[]{
-            ContextCompat.getColor(requireContext(), R.color.color_assets),
-            ContextCompat.getColor(requireContext(), R.color.color_liabilities),
-            ContextCompat.getColor(requireContext(), R.color.color_net_worth),
-            Color.parseColor("#FF9800"),
-            Color.parseColor("#9C27B0")
-        };
+    private void updateTotalLiabilitiesEquity() {
+        BigDecimal liab = viewModel.getTotalLiabilities().getValue() != null ? viewModel.getTotalLiabilities().getValue() : BigDecimal.ZERO;
+        BigDecimal equity = viewModel.getTotalEquity().getValue() != null ? viewModel.getTotalEquity().getValue() : BigDecimal.ZERO;
+        totalLiabilitiesEquityText.setText(formatCurrency(liab.add(equity)));
     }
 
     private String formatCurrency(BigDecimal amount) {

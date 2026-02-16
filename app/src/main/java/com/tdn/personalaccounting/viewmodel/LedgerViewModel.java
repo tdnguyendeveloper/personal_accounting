@@ -7,7 +7,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.LedgerEntry;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
@@ -15,10 +14,10 @@ import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
+import com.tdn.personalaccounting.util.DateRangeUtil;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -48,17 +47,9 @@ public class LedgerViewModel extends AndroidViewModel {
         generalLedger = new GeneralLedger(db);
     }
 
-    public LiveData<List<LedgerEntry>> getLedgerEntries() {
-        return ledgerEntries;
-    }
-
-    public LiveData<LedgerSummary> getLedgerSummary() {
-        return ledgerSummary;
-    }
-
-    public LiveData<List<TransactionWithJournalEntries>> getTransactions() {
-        return transactions;
-    }
+    public LiveData<List<LedgerEntry>> getLedgerEntries() { return ledgerEntries; }
+    public LiveData<LedgerSummary> getLedgerSummary() { return ledgerSummary; }
+    public LiveData<List<TransactionWithJournalEntries>> getTransactions() { return transactions; }
 
     public void loadTransactions(Account.AccountType accountType, String period, long accountId) {
         if (currentSource != null) {
@@ -67,8 +58,8 @@ public class LedgerViewModel extends AndroidViewModel {
         }
 
         if (period == null) return;
-        Date startDate = getStartDate(period);
-        Date endDate = getEndDate(period);
+        Date startDate = DateRangeUtil.getStartDate(getApplication(), period);
+        Date endDate = DateRangeUtil.getEndDate(getApplication(), period);
 
         if (accountId != -1) {
             currentSource = db.transactionDao().getTransactionsForAccountBetween(accountId, startDate, endDate);
@@ -145,7 +136,6 @@ public class LedgerViewModel extends AndroidViewModel {
         Map<Long, String> accountNames = getAccountNamesMap();
         BigDecimal openingBalance;
         
-        // Income and Expense accounts are temporary and always start a period at zero
         if (account.getType() == Account.AccountType.INCOME || account.getType() == Account.AccountType.EXPENSE) {
             openingBalance = BigDecimal.ZERO;
         } else {
@@ -166,11 +156,8 @@ public class LedgerViewModel extends AndroidViewModel {
                 if (je.getAccountId() == accountId) {
                     runningBalance = updateBalance(runningBalance, je, account.getType());
                     
-                    if (je.getType() == JournalEntry.EntryType.DEBIT) {
-                        totalDebits = totalDebits.add(je.getAmount());
-                    } else {
-                        totalCredits = totalCredits.add(je.getAmount());
-                    }
+                    if (je.getType() == JournalEntry.EntryType.DEBIT) totalDebits = totalDebits.add(je.getAmount());
+                    else totalCredits = totalCredits.add(je.getAmount());
 
                     LedgerEntry le = new LedgerEntry(je, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
                     le.offsetAccountName = getOffsetAccountName(t, accountId, accountNames);
@@ -191,9 +178,7 @@ public class LedgerViewModel extends AndroidViewModel {
     private Map<Long, String> getAccountNamesMap() {
         List<Account> all = db.accountDao().getAllSync();
         Map<Long, String> map = new HashMap<>();
-        if (all != null) {
-            for (Account a : all) map.put(a.getId(), a.getName());
-        }
+        if (all != null) for (Account a : all) map.put(a.getId(), a.getName());
         return map; 
     }
 
@@ -216,52 +201,5 @@ public class LedgerViewModel extends AndroidViewModel {
         } else {
             return entry.getType() == JournalEntry.EntryType.CREDIT ? current.add(entry.getAmount()) : current.subtract(entry.getAmount());
         }
-    }
-
-    private Date getStartDate(String period) {
-        Calendar cal = Calendar.getInstance();
-        if (period.contains("-")) {
-            String[] dates = period.split("-");
-            cal.setTimeInMillis(Long.parseLong(dates[0]));
-        } else {
-            if (period.equals(getApplication().getString(R.string.period_this_month))) {
-                cal.set(Calendar.DAY_OF_MONTH, 1);
-            } else if (period.equals(getApplication().getString(R.string.period_last_month))) {
-                cal.add(Calendar.MONTH, -1);
-                cal.set(Calendar.DAY_OF_MONTH, 1);
-            } else if (period.equals(getApplication().getString(R.string.period_last_3_months))) {
-                cal.add(Calendar.MONTH, -3);
-            } else if (period.equals(getApplication().getString(R.string.period_last_6_months))) {
-                cal.add(Calendar.MONTH, -6);
-            } else if (period.equals(getApplication().getString(R.string.period_this_year))) {
-                cal.set(Calendar.MONTH, Calendar.JANUARY);
-                cal.set(Calendar.DAY_OF_MONTH, 1);
-            } else if (period.equals(getApplication().getString(R.string.period_all_time))) {
-                cal.set(1970, Calendar.JANUARY, 1);
-            } else {
-                cal.set(1970, Calendar.JANUARY, 1);
-            }
-        }
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        return cal.getTime();
-    }
-
-    private Date getEndDate(String period) {
-        Calendar cal = Calendar.getInstance();
-        if (period.contains("-")) {
-            String[] dates = period.split("-");
-            cal.setTimeInMillis(Long.parseLong(dates[1]));
-        } else if (period.equals(getApplication().getString(R.string.period_last_month))) {
-            cal.add(Calendar.MONTH, -1);
-            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-        }
-        cal.set(Calendar.HOUR_OF_DAY, 23);
-        cal.set(Calendar.MINUTE, 59);
-        cal.set(Calendar.SECOND, 59);
-        cal.set(Calendar.MILLISECOND, 999);
-        return cal.getTime();
     }
 }
