@@ -34,29 +34,18 @@ public class ProfitLossViewModel extends AndroidViewModel {
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<String> selectedModeLabel = new MutableLiveData<>();
     
-    private final MediatorLiveData<ProfitLossData> profitLossData = new MediatorLiveData<>();
+    private final LiveData<ProfitLossData> profitLossData;
+    private final LiveData<ProfitLossData> lastMonthProfitLossData;
     private final LiveData<List<CategorySummary>> incomeAccounts;
     private final LiveData<List<CategorySummary>> expenseAccounts;
+    private final Application application;
 
     public ProfitLossViewModel(@NonNull Application application) {
         super(application);
+        this.application = application;
 
-        LiveData<BigDecimal> incomeSource = Transformations.switchMap(selectedPeriod, p -> {
-            Date start = DateRangeUtil.getStartDate(application, p);
-            Date end = DateRangeUtil.getEndDate(application, p);
-            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getIncomeBetween(start, end, Account.AccountType.INCOME);
-        });
-        
-        LiveData<BigDecimal> expensesSource = Transformations.switchMap(selectedPeriod, p -> {
-            Date start = DateRangeUtil.getStartDate(application, p);
-            Date end = DateRangeUtil.getEndDate(application, p);
-            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getExpensesBetween(start, end, Account.AccountType.EXPENSE);
-        });
-
-        profitLossData.addSource(incomeSource, income -> profitLossData.setValue(new ProfitLossData(income, expensesSource.getValue())));
-        profitLossData.addSource(expensesSource, expenses -> profitLossData.setValue(new ProfitLossData(incomeSource.getValue(), expenses)));
+        profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
+        lastMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH);
         
         incomeAccounts = Transformations.switchMap(selectedPeriod, p -> {
             Date start = DateRangeUtil.getStartDate(application, p);
@@ -73,14 +62,39 @@ public class ProfitLossViewModel extends AndroidViewModel {
         });
     }
 
+    public final LiveData<ProfitLossData> getProfitLossDataForPeriod(String p) {
+        MediatorLiveData<ProfitLossData> mediator = new MediatorLiveData<>();
+        Date start = DateRangeUtil.getStartDate(application, p);
+        Date end = DateRangeUtil.getEndDate(application, p);
+        
+        LiveData<BigDecimal> incomeSource = DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                .getIncomeBetween(start, end, Account.AccountType.INCOME);
+        LiveData<BigDecimal> expensesSource = DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                .getExpensesBetween(start, end, Account.AccountType.EXPENSE);
+                
+        Runnable update = () -> {
+            BigDecimal inc = incomeSource.getValue();
+            BigDecimal exp = expensesSource.getValue();
+            if (inc != null && exp != null) {
+                mediator.setValue(new ProfitLossData(inc, exp));
+            }
+        };
+
+        mediator.addSource(incomeSource, v -> update.run());
+        mediator.addSource(expensesSource, v -> update.run());
+        
+        return mediator;
+    }
+
     public void selectPeriod(String p, String modeLabel) {
         if (modeLabel != null) selectedModeLabel.setValue(modeLabel);
-        if (p != null) selectedPeriod.setValue(p);
+        if (p != null && !p.equals(selectedPeriod.getValue())) selectedPeriod.setValue(p);
     }
 
     public LiveData<String> getSelectedPeriod() { return selectedPeriod; }
     public LiveData<String> getSelectedModeLabel() { return selectedModeLabel; }
     public LiveData<ProfitLossData> getProfitLossData() { return profitLossData; }
+    public LiveData<ProfitLossData> getLastMonthProfitLossData() { return lastMonthProfitLossData; }
     public LiveData<List<CategorySummary>> getIncomeAccounts() { return incomeAccounts; }
     public LiveData<List<CategorySummary>> getExpenseAccounts() { return expenseAccounts; }
 }

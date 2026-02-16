@@ -1,6 +1,5 @@
 package com.tdn.personalaccounting.ui.dashboard;
 
-import android.content.Context;
 import android.view.View;
 import android.widget.HorizontalScrollView;
 import android.widget.TextView;
@@ -8,11 +7,13 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LifecycleOwner;
+
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
+import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
@@ -129,10 +130,10 @@ public class DashboardFilterController {
 
     private void initDefaultPeriods() {
         if (balanceSheetViewModel.getSelectedPeriod().getValue() == null) {
-            balanceSheetViewModel.selectPeriod(fragment.getString(R.string.period_current));
+            balanceSheetViewModel.selectPeriod(DateRangeUtil.PERIOD_CURRENT);
         }
         if (journalViewModel.getSelectedPeriod().getValue() == null) {
-            handleYearSelection(Calendar.getInstance().get(Calendar.YEAR), fragment.getString(R.string.period_this_year));
+            handleYearSelection(Calendar.getInstance().get(Calendar.YEAR), DateRangeUtil.PERIOD_THIS_YEAR);
         }
     }
 
@@ -151,14 +152,15 @@ public class DashboardFilterController {
                 .setTitle(R.string.select_period)
                 .setItems(options, (dialog, which) -> {
                     Calendar cal = Calendar.getInstance();
-                    if (which == 0) handleYearSelection(cal.get(Calendar.YEAR), options[0]);
-                    else if (which == 1) handleYearSelection(cal.get(Calendar.YEAR) - 1, options[1]);
+                    if (which == 0) handleYearSelection(cal.get(Calendar.YEAR), DateRangeUtil.PERIOD_THIS_YEAR);
+                    else if (which == 1) handleYearSelection(cal.get(Calendar.YEAR) - 1, DateRangeUtil.PERIOD_LAST_YEAR);
                     else showCustomRangePicker();
                 }).show();
     }
 
-    private void handleYearSelection(int year, String label) {
-        profitLossViewModel.selectPeriod(null, label);
+    private void handleYearSelection(int year, String tag) {
+        String label = fragment.getString(tag.equals(DateRangeUtil.PERIOD_THIS_YEAR) ? R.string.period_this_year : R.string.period_last_year);
+        profitLossViewModel.selectPeriod(null, tag); // Store the tag as mode label
         tier1PeriodText.setText(label);
         tier2ScrollView.setVisibility(View.VISIBLE);
         populateTier2(year);
@@ -234,7 +236,7 @@ public class DashboardFilterController {
 
     private void showCustomRangePicker() {
         DateRangePickerDialog.show(fragment.requireContext(), (start, end) -> {
-            profitLossViewModel.selectPeriod(null, fragment.getString(R.string.period_custom_range));
+            profitLossViewModel.selectPeriod(null, DateRangeUtil.PERIOD_CUSTOM_RANGE);
             journalViewModel.setCustomDateRange(start, end);
             tier2ScrollView.setVisibility(View.GONE);
         });
@@ -246,12 +248,12 @@ public class DashboardFilterController {
         int curYear = cal.get(Calendar.YEAR);
         int curQuarter = (cal.get(Calendar.MONTH) / 3) + 1;
 
-        snapshotOptions.add(new PeriodOption(fragment.getString(R.string.period_current), fragment.getString(R.string.period_current), fragment.getString(R.string.as_of, fullDateFormat.format(new Date()))));
+        snapshotOptions.add(new PeriodOption(fragment.getString(R.string.period_current), DateRangeUtil.PERIOD_CURRENT, fragment.getString(R.string.as_of, fullDateFormat.format(new Date()))));
 
         addQuarterOptions(curYear, curQuarter - 1);
         addQuarterOptions(curYear - 1, 4);
 
-        snapshotOptions.add(new PeriodOption((curYear - 1) + " " + fragment.getString(R.string.period_previous_year), fragment.getString(R.string.period_previous_year), fragment.getString(R.string.as_of_with_year, "Dec 31", curYear - 1)));
+        snapshotOptions.add(new PeriodOption((curYear - 1) + " " + fragment.getString(R.string.period_previous_year), DateRangeUtil.PERIOD_PREVIOUS_YEAR, fragment.getString(R.string.as_of_with_year, "Dec 31", curYear - 1)));
         snapshotOptions.add(new PeriodOption(fragment.getString(R.string.period_custom_to_date), "CUSTOM_SNAPSHOT", ""));
 
         snapshotDisplayStrings = new String[snapshotOptions.size()];
@@ -287,14 +289,17 @@ public class DashboardFilterController {
     }
 
     private void updateSnapshotPeriodLabel(String period) {
-        if (period.contains("-")) {
+        if (period.contains("-") && period.startsWith("0-")) {
             long end = Long.parseLong(period.split("-")[1]);
             snapshotPeriodText.setText(R.string.period_custom_range);
             snapshotRangeDisplay.setText(fragment.getString(R.string.as_of, fullDateFormat.format(new Date(end))));
         } else {
             for (PeriodOption opt : snapshotOptions) {
                 if (opt.tag.equals(period)) {
-                    snapshotPeriodText.setText(opt.display);
+                    // Update display string from resources for current locale
+                    String display = opt.display;
+                    if (DateRangeUtil.PERIOD_CURRENT.equals(opt.tag)) display = fragment.getString(R.string.period_current);
+                    snapshotPeriodText.setText(display);
                     snapshotRangeDisplay.setText(opt.rangeLabel);
                     break;
                 }
@@ -302,8 +307,13 @@ public class DashboardFilterController {
         }
     }
 
-    private void updateRangePeriodLabel(String period, String mode) {
-        tier1PeriodText.setText(mode == null || mode.isEmpty() ? fragment.getString(R.string.period_custom_range) : mode);
+    private void updateRangePeriodLabel(String period, String modeTag) {
+        int labelResId = R.string.period_custom_range;
+        if (DateRangeUtil.PERIOD_THIS_YEAR.equals(modeTag)) labelResId = R.string.period_this_year;
+        else if (DateRangeUtil.PERIOD_LAST_YEAR.equals(modeTag)) labelResId = R.string.period_last_year;
+        
+        tier1PeriodText.setText(fragment.getString(labelResId));
+        
         if (!period.contains("-")) {
             tier1RangeDisplay.setText("");
             return;

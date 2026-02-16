@@ -31,17 +31,27 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     private final LiveData<BigDecimal> totalAssets;
     private final LiveData<BigDecimal> totalLiabilities;
     private final LiveData<BigDecimal> totalEquity;
+    
+    private final LiveData<BigDecimal> prevQuarterAssets;
+    private final LiveData<BigDecimal> prevQuarterLiabilities;
+    
     private final LiveData<List<AccountWithBalance>> assetAccountsWithBalance;
     private final LiveData<List<AccountWithBalance>> liabilityAccountsWithBalance;
+    private final Application application;
 
     public BalanceSheetViewModel(@NonNull Application application) {
         super(application);
+        this.application = application;
         generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
         allAccounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
         allTransactions = DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getAll();
 
         totalAssets = Transformations.switchMap(selectedPeriod, p -> createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(application, p)));
         totalLiabilities = Transformations.switchMap(selectedPeriod, p -> createTotalLiabilitiesLiveDataAtDate(DateRangeUtil.getEndDate(application, p)));
+        
+        prevQuarterAssets = createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(application, DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
+        prevQuarterLiabilities = createTotalLiabilitiesLiveDataAtDate(DateRangeUtil.getEndDate(application, DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
+
         assetAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), true));
         liabilityAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), false));
 
@@ -53,6 +63,14 @@ public class BalanceSheetViewModel extends AndroidViewModel {
 
     private void calculateEquity(MediatorLiveData<BigDecimal> mediator, BigDecimal assets, BigDecimal liabs) {
         if (assets != null && liabs != null) mediator.setValue(assets.subtract(liabs));
+    }
+
+    public LiveData<BigDecimal> getTotalAssetsAtDate(Date date) {
+        return createTotalAssetsLiveDataAtDate(date);
+    }
+
+    public LiveData<BigDecimal> getTotalLiabilitiesAtDate(Date date) {
+        return createTotalLiabilitiesLiveDataAtDate(date);
     }
 
     private LiveData<BigDecimal> createTotalAssetsLiveDataAtDate(Date asOfDate) {
@@ -101,11 +119,13 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         return mediator;
     }
 
-    public void selectPeriod(String p) { selectedPeriod.setValue(p); }
+    public void selectPeriod(String p) { if (p != null && !p.equals(selectedPeriod.getValue())) selectedPeriod.setValue(p); }
     public LiveData<String> getSelectedPeriod() { return selectedPeriod; }
     public LiveData<BigDecimal> getTotalAssets() { return totalAssets; }
     public LiveData<BigDecimal> getTotalLiabilities() { return totalLiabilities; }
     public LiveData<BigDecimal> getTotalEquity() { return totalEquity; }
+    public LiveData<BigDecimal> getPrevQuarterAssets() { return prevQuarterAssets; }
+    public LiveData<BigDecimal> getPrevQuarterLiabilities() { return prevQuarterLiabilities; }
     public LiveData<List<AccountWithBalance>> getAssetAccountsWithBalance() { return assetAccountsWithBalance; }
     public LiveData<List<AccountWithBalance>> getLiabilityAccountsWithBalance() { return liabilityAccountsWithBalance; }
 }

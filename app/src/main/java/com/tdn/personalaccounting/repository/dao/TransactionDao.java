@@ -54,10 +54,10 @@ public interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :accountType)) AND date BETWEEN :startDate AND :endDate ORDER BY date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountTypeBetween(Account.AccountType accountType, Date startDate, Date endDate);
 
-    @Query("SELECT SUM(amount) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :incomeType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :incomeType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
     LiveData<BigDecimal> getIncomeBetween(Date startDate, Date endDate, Account.AccountType incomeType);
 
-    @Query("SELECT SUM(amount) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :expenseType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :expenseType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
     LiveData<BigDecimal> getExpensesBetween(Date startDate, Date endDate, Account.AccountType expenseType);
 
     @Query("SELECT accounts.id as accountId, accounts.name as categoryName, SUM(journal_entries.amount) as totalAmount FROM journal_entries " +
