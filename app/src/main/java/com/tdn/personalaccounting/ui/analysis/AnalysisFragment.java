@@ -13,7 +13,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.ui.dashboard.DashboardFilterController;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
+import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
+import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
 import java.math.BigDecimal;
@@ -22,11 +25,9 @@ import java.util.Locale;
 
 public class AnalysisFragment extends Fragment {
 
-    private ProfitLossViewModel profitLossViewModel;
-    private BalanceSheetViewModel balanceSheetViewModel;
-
-    private LinearLayout bsRatiosContainer;
-    private LinearLayout plRatiosContainer;
+    private BalanceSheetViewModel bsViewModel;
+    private ProfitLossViewModel plViewModel;
+    private LinearLayout bsContainer, plContainer;
 
     @Nullable
     @Override
@@ -37,98 +38,71 @@ public class AnalysisFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
-        // Activity-scoped ViewModels synchronized with Dashboard filters
-        profitLossViewModel = new ViewModelProvider(requireActivity()).get(ProfitLossViewModel.class);
-        balanceSheetViewModel = new ViewModelProvider(requireActivity()).get(BalanceSheetViewModel.class);
 
-        bsRatiosContainer = view.findViewById(R.id.bs_ratios_container);
-        plRatiosContainer = view.findViewById(R.id.pl_ratios_container);
+        ViewModelProvider provider = new ViewModelProvider(requireActivity());
+        JournalViewModel journalViewModel = provider.get(JournalViewModel.class);
+        plViewModel = provider.get(ProfitLossViewModel.class);
+        bsViewModel = provider.get(BalanceSheetViewModel.class);
+        GeneralLedgerSummaryViewModel glSummaryViewModel = provider.get(GeneralLedgerSummaryViewModel.class);
+
+        bsContainer = view.findViewById(R.id.bs_ratios_container);
+        plContainer = view.findViewById(R.id.pl_ratios_container);
+
+        DashboardFilterController filterController = new DashboardFilterController(this, journalViewModel, plViewModel, bsViewModel, glSummaryViewModel);
+        filterController.setup(view, getViewLifecycleOwner());
 
         setupObservers();
     }
 
     private void setupObservers() {
-        // Observe Balance Sheet data changes
-        balanceSheetViewModel.getTotalAssets().observe(getViewLifecycleOwner(), v -> updateBsRatios());
-        balanceSheetViewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), v -> updateBsRatios());
-        balanceSheetViewModel.getTotalEquity().observe(getViewLifecycleOwner(), v -> updateBsRatios());
+        bsViewModel.getTotalAssets().observe(getViewLifecycleOwner(), v -> updateBsRatios());
+        bsViewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), v -> updateBsRatios());
+        bsViewModel.getTotalEquity().observe(getViewLifecycleOwner(), v -> updateBsRatios());
 
-        // Observe Profit & Loss data changes
-        profitLossViewModel.getProfitLossData().observe(getViewLifecycleOwner(), v -> updatePlRatios());
+        plViewModel.getProfitLossData().observe(getViewLifecycleOwner(), v -> updatePlRatios());
     }
 
     private void updateBsRatios() {
-        bsRatiosContainer.removeAllViews();
-
-        BigDecimal assets = balanceSheetViewModel.getTotalAssets().getValue();
-        BigDecimal liabilities = balanceSheetViewModel.getTotalLiabilities().getValue();
-        BigDecimal equity = balanceSheetViewModel.getTotalEquity().getValue();
+        bsContainer.removeAllViews();
+        BigDecimal assets = bsViewModel.getTotalAssets().getValue();
+        BigDecimal liabilities = bsViewModel.getTotalLiabilities().getValue();
+        BigDecimal equity = bsViewModel.getTotalEquity().getValue();
 
         if (assets == null || liabilities == null || equity == null) return;
 
-        // 1. Current Ratio (Total Assets / Total Liabilities)
         if (liabilities.compareTo(BigDecimal.ZERO) != 0) {
             BigDecimal currentRatio = assets.divide(liabilities, 2, RoundingMode.HALF_UP);
-            addRatioItem(bsRatiosContainer, getString(R.string.current_ratio), 
-                    String.format(Locale.getDefault(), "%.2f", currentRatio.floatValue()), 
-                    getString(R.string.current_ratio_desc));
+            addRatioItem(bsContainer, getString(R.string.current_ratio), String.format(Locale.getDefault(), "%.2f", currentRatio.floatValue()), getString(R.string.current_ratio_desc));
         }
 
-        // 2. Debt to Assets (%)
         if (assets.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal debtToAssets = liabilities.multiply(new BigDecimal(100)).divide(assets, 2, RoundingMode.HALF_UP);
-            addRatioItem(bsRatiosContainer, getString(R.string.debt_to_assets), 
-                    String.format(Locale.getDefault(), "%.1f%%", debtToAssets.floatValue()), 
-                    getString(R.string.debt_to_assets_desc));
+            addRatioItem(bsContainer, getString(R.string.debt_to_assets), String.format(Locale.getDefault(), "%.1f%%", debtToAssets.floatValue()), getString(R.string.debt_to_assets_desc));
         }
 
-        // 3. Debt to Equity (Solvency)
         if (equity.compareTo(BigDecimal.ZERO) != 0) {
             BigDecimal debtToEquity = liabilities.divide(equity, 2, RoundingMode.HALF_UP);
-            addRatioItem(bsRatiosContainer, getString(R.string.debt_to_equity), 
-                    String.format(Locale.getDefault(), "%.2f", debtToEquity.floatValue()), 
-                    getString(R.string.debt_to_equity_desc));
+            addRatioItem(bsContainer, getString(R.string.debt_to_equity), String.format(Locale.getDefault(), "%.2f", debtToEquity.floatValue()), getString(R.string.debt_to_equity_desc));
         }
     }
 
     private void updatePlRatios() {
-        plRatiosContainer.removeAllViews();
+        plContainer.removeAllViews();
+        ProfitLossViewModel.ProfitLossData data = plViewModel.getProfitLossData().getValue();
+        if (data == null || data.income.compareTo(BigDecimal.ZERO) <= 0) return;
 
-        ProfitLossViewModel.ProfitLossData data = profitLossViewModel.getProfitLossData().getValue();
-        if (data == null) return;
-
-        BigDecimal income = data.income;
-        BigDecimal netProfit = data.netProfit;
-
-        if (income.compareTo(BigDecimal.ZERO) > 0) {
-            // 1. Net Profit Margin (%)
-            BigDecimal margin = netProfit.multiply(new BigDecimal(100)).divide(income, 2, RoundingMode.HALF_UP);
-            addRatioItem(plRatiosContainer, getString(R.string.net_profit_margin), 
-                    String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), 
-                    getString(R.string.net_profit_margin_desc));
-
-            // 2. Savings Ratio (%)
-            addRatioItem(plRatiosContainer, getString(R.string.savings_ratio), 
-                    String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), 
-                    getString(R.string.savings_ratio_desc));
-        }
+        BigDecimal margin = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 2, RoundingMode.HALF_UP);
+        addRatioItem(plContainer, getString(R.string.net_profit_margin), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.net_profit_margin_desc));
+        addRatioItem(plContainer, getString(R.string.savings_ratio), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.savings_ratio_desc));
     }
 
-    private void addRatioItem(LinearLayout container, String name, String value, String description) {
+    private void addRatioItem(LinearLayout container, String name, String value, String desc) {
         View view = getLayoutInflater().inflate(R.layout.item_ratio, container, false);
-        
-        TextView nameTxt = view.findViewById(R.id.ratio_name);
-        TextView valueTxt = view.findViewById(R.id.ratio_value);
-        TextView descTxt = view.findViewById(R.id.ratio_description);
-
-        nameTxt.setText(name);
-        valueTxt.setText(value);
-        descTxt.setText(description);
-
+        ((TextView) view.findViewById(R.id.ratio_name)).setText(name);
+        ((TextView) view.findViewById(R.id.ratio_value)).setText(value);
+        ((TextView) view.findViewById(R.id.ratio_description)).setText(desc);
         container.addView(view);
         
-        // Add divider or margin
         View spacer = new View(requireContext());
         spacer.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 24));
         container.addView(spacer);

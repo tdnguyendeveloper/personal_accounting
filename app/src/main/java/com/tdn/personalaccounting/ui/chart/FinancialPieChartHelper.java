@@ -48,16 +48,7 @@ public class FinancialPieChartHelper {
         pieChart.setHighlightPerTapEnabled(true);
         pieChart.setDrawEntryLabels(false);
 
-        Legend l = pieChart.getLegend();
-        l.setEnabled(true);
-        l.setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
-        l.setHorizontalAlignment(Legend.LegendHorizontalAlignment.CENTER);
-        l.setOrientation(Legend.LegendOrientation.HORIZONTAL);
-        l.setDrawInside(false);
-        l.setWordWrapEnabled(true);
-        l.setTextColor(textColor);
-        l.setTextSize(10f);
-        l.setForm(Legend.LegendForm.CIRCLE);
+        pieChart.getLegend().setEnabled(false);
 
         pieChart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
             @Override

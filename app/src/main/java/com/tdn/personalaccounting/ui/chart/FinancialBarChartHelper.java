@@ -39,7 +39,7 @@ public class FinancialBarChartHelper {
         
         chart.setFitBars(true);
         chart.setExtraLeftOffset(0f);
-        chart.setExtraRightOffset(20f);
+        chart.setExtraRightOffset(10f);
 
         setupXAxis(chart, labels, textColor);
         setupYAxis(chart, textColor);
@@ -95,7 +95,7 @@ public class FinancialBarChartHelper {
         });
 
         BarData data = new BarData(dataSet);
-        data.setBarWidth(0.5f);
+        data.setBarWidth(0.6f);
         chart.setData(data);
         chart.invalidate();
     }

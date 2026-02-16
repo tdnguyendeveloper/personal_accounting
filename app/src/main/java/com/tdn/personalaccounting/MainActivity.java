@@ -27,16 +27,24 @@ public class MainActivity extends BaseActivity {
 
         new ViewModelProvider(this).get(MainViewModel.class);
 
+        FloatingActionButton fab = findViewById(R.id.add_transaction_fab);
+        fab.setOnClickListener(view -> {
+            AddEditTransactionDialogFragment.newInstance(-1).show(getSupportFragmentManager(), "add_transaction");
+        });
+
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation_view);
         bottomNavigationView.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;
             int itemId = item.getItemId();
             if (itemId == R.id.navigation_overview) {
                 selectedFragment = new DashboardFragment();
+                fab.show();
             } else if (itemId == R.id.navigation_reports) {
                 selectedFragment = new AnalysisFragment();
+                fab.hide();
             } else if (itemId == R.id.navigation_settings) {
                 selectedFragment = new SettingsFragment();
+                fab.hide();
             }
 
             if (selectedFragment != null) {
@@ -47,12 +55,8 @@ public class MainActivity extends BaseActivity {
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new DashboardFragment()).commit();
+            fab.show();
         }
-
-        FloatingActionButton fab = findViewById(R.id.add_transaction_fab);
-        fab.setOnClickListener(view -> {
-            AddEditTransactionDialogFragment.newInstance(-1).show(getSupportFragmentManager(), "add_transaction");
-        });
 
         DataHelper.initData(this);
     }

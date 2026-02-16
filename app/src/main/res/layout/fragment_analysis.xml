@@ -11,7 +11,7 @@
         android:orientation="vertical"
         android:padding="8dp">
 
-        <!-- Balance Sheet Ratios -->
+        <!-- Balance Sheet Ratios Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -28,11 +28,18 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/liquidity_ratios"
+                    android:text="@string/tab_net_worth"
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                     android:textStyle="bold"
                     android:textColor="?attr/textColor"
                     android:layout_marginBottom="12dp"/>
+
+                <include
+                    android:id="@+id/snapshot_filter"
+                    layout="@layout/layout_period_selector"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp" />
 
                 <LinearLayout
                     android:id="@+id/bs_ratios_container"
@@ -43,7 +50,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Profit and Loss Ratios -->
+        <!-- Profit and Loss Ratios Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,11 +67,39 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/profitability_ratios"
+                    android:text="@string/tab_net_income"
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                     android:textStyle="bold"
                     android:textColor="?attr/textColor"
                     android:layout_marginBottom="12dp"/>
+
+                <LinearLayout
+                    android:id="@+id/range_filter_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <include
+                        android:id="@+id/tier1_selector"
+                        layout="@layout/layout_period_selector" />
+
+                    <HorizontalScrollView
+                        android:id="@+id/tier2_scroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:scrollbars="none"
+                        android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/tier2_toggle_group"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:singleSelection="true"
+                            app:selectionRequired="true" />
+                    </HorizontalScrollView>
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/pl_ratios_container"
