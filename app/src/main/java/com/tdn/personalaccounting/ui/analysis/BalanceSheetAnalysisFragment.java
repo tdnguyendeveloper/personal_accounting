@@ -9,40 +9,149 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.mikephil.charting.charts.HorizontalBarChart;
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.PieEntry;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.model.AccountWithBalance;
+import com.tdn.personalaccounting.ui.chart.FinancialBarChartHelper;
+import com.tdn.personalaccounting.ui.chart.FinancialPieChartHelper;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class BalanceSheetAnalysisFragment extends Fragment {
 
     private BalanceSheetViewModel viewModel;
-    private LinearLayout container;
+    private HorizontalBarChart financialStatusChart;
+    private PieChart assetsPieChart, liabilitiesPieChart;
+    private TextView totalAssetsText, totalLiabilitiesEquityText, equityText;
+    private LinearLayout assetsContainer, liabilitiesContainer, ratiosContainer;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_analysis_list, container, false);
+        return inflater.inflate(R.layout.fragment_balance_sheet, container, false);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(BalanceSheetViewModel.class);
-        container = view.findViewById(R.id.analysis_list_container);
 
-        viewModel.getTotalAssets().observe(getViewLifecycleOwner(), v -> updateRatios());
-        viewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), v -> updateRatios());
-        viewModel.getTotalEquity().observe(getViewLifecycleOwner(), v -> updateRatios());
+        initViews(view);
+        setupCharts();
+        setupObservers();
+    }
+
+    private void initViews(View view) {
+        financialStatusChart = view.findViewById(R.id.financial_status_chart);
+        assetsPieChart = view.findViewById(R.id.assets_pie_chart);
+        liabilitiesPieChart = view.findViewById(R.id.liabilities_pie_chart);
+        totalAssetsText = view.findViewById(R.id.balance_sheet_total_assets);
+        totalLiabilitiesEquityText = view.findViewById(R.id.balance_sheet_total_liabilities_equity);
+        equityText = view.findViewById(R.id.balance_sheet_equity);
+        assetsContainer = view.findViewById(R.id.assets_container);
+        liabilitiesContainer = view.findViewById(R.id.liabilities_container);
+        ratiosContainer = view.findViewById(R.id.bs_ratios_container);
+    }
+
+    private void setupCharts() {
+        String[] labels = {getString(R.string.assets), getString(R.string.liabilities_and_equity)};
+        String[][] stackLabels = {null, {getString(R.string.liabilities), getString(R.string.equity)}};
+
+        FinancialBarChartHelper.setup(financialStatusChart, requireContext(), labels);
+        FinancialBarChartHelper.setupInteractions(financialStatusChart, requireContext(), labels, stackLabels, this::formatCurrency);
+
+        FinancialPieChartHelper.setup(assetsPieChart, requireContext(), this::formatCurrency);
+        FinancialPieChartHelper.setup(liabilitiesPieChart, requireContext(), this::formatCurrency);
+    }
+
+    private void setupObservers() {
+        viewModel.getTotalAssets().observe(getViewLifecycleOwner(), ta -> {
+            updateBarChart();
+            totalAssetsText.setText(formatCurrency(ta));
+            updateRatios();
+        });
+        viewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), tl -> {
+            updateBarChart();
+            updateTotalLiabilitiesEquity();
+            updateRatios();
+        });
+        viewModel.getTotalEquity().observe(getViewLifecycleOwner(), te -> {
+            equityText.setText(formatCurrency(te));
+            updateTotalLiabilitiesEquity();
+            updateRatios();
+        });
+
+        viewModel.getAssetAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
+            populateAccountList(assetsContainer, list);
+            updatePieChart(assetsPieChart, list, getString(R.string.assets));
+        });
+        viewModel.getLiabilityAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
+            populateAccountList(liabilitiesContainer, list);
+            updatePieChart(liabilitiesPieChart, list, getString(R.string.liabilities));
+        });
+    }
+
+    private void updateBarChart() {
+        BigDecimal assets = viewModel.getTotalAssets().getValue() != null ? viewModel.getTotalAssets().getValue() : BigDecimal.ZERO;
+        BigDecimal liabilities = viewModel.getTotalLiabilities().getValue() != null ? viewModel.getTotalLiabilities().getValue() : BigDecimal.ZERO;
+        BigDecimal equity = viewModel.getTotalEquity().getValue() != null ? viewModel.getTotalEquity().getValue() : BigDecimal.ZERO;
+
+        float assetsPct = 0f, liabilitiesPct = 0f, equityPct = 0f;
+        if (assets.compareTo(BigDecimal.ZERO) > 0) {
+            assetsPct = 100f;
+            liabilitiesPct = liabilities.multiply(new BigDecimal(100)).divide(assets, 2, RoundingMode.HALF_UP).floatValue();
+            equityPct = equity.multiply(new BigDecimal(100)).divide(assets, 2, RoundingMode.HALF_UP).floatValue();
+        }
+
+        List<BarEntry> entries = new ArrayList<>();
+        entries.add(new BarEntry(0f, assetsPct, assets));
+        entries.add(new BarEntry(1f, new float[]{liabilitiesPct, equityPct}, new BigDecimal[]{liabilities, equity}));
+
+        int[] colors = {
+                ContextCompat.getColor(requireContext(), R.color.color_assets),
+                ContextCompat.getColor(requireContext(), R.color.color_liabilities),
+                ContextCompat.getColor(requireContext(), R.color.color_net_profit)
+        };
+        FinancialBarChartHelper.updateData(financialStatusChart, entries, getString(R.string.financial_status), colors, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
+    }
+
+    private void updatePieChart(PieChart chart, List<AccountWithBalance> list, String label) {
+        List<PieEntry> entries = new ArrayList<>();
+        if (list != null) {
+            for (AccountWithBalance acc : list) {
+                if (acc.balance.compareTo(BigDecimal.ZERO) != 0) {
+                    entries.add(new PieEntry(acc.balance.abs().floatValue(), acc.account.getName()));
+                }
+            }
+        }
+        FinancialPieChartHelper.updateData(chart, entries, label, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
+    }
+
+    private void populateAccountList(LinearLayout container, List<AccountWithBalance> list) {
+        container.removeAllViews();
+        if (list == null) return;
+        for (AccountWithBalance acc : list) {
+            View itemView = getLayoutInflater().inflate(R.layout.item_balance_sheet_account, container, false);
+            ((TextView) itemView.findViewById(R.id.account_name)).setText(acc.account.getName());
+            ((TextView) itemView.findViewById(R.id.account_balance)).setText(formatCurrency(acc.balance));
+            container.addView(itemView);
+        }
     }
 
     private void updateRatios() {
-        container.removeAllViews();
+        ratiosContainer.removeAllViews();
         BigDecimal assets = viewModel.getTotalAssets().getValue();
         BigDecimal liabilities = viewModel.getTotalLiabilities().getValue();
         BigDecimal equity = viewModel.getTotalEquity().getValue();
@@ -66,14 +175,24 @@ public class BalanceSheetAnalysisFragment extends Fragment {
     }
 
     private void addRatioItem(String name, String value, String desc) {
-        View view = getLayoutInflater().inflate(R.layout.item_ratio, container, false);
+        View view = getLayoutInflater().inflate(R.layout.item_ratio, ratiosContainer, false);
         ((TextView) view.findViewById(R.id.ratio_name)).setText(name);
         ((TextView) view.findViewById(R.id.ratio_value)).setText(value);
         ((TextView) view.findViewById(R.id.ratio_description)).setText(desc);
-        container.addView(view);
+        ratiosContainer.addView(view);
         
         View spacer = new View(requireContext());
         spacer.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 24));
-        container.addView(spacer);
+        ratiosContainer.addView(spacer);
+    }
+
+    private void updateTotalLiabilitiesEquity() {
+        BigDecimal liab = viewModel.getTotalLiabilities().getValue() != null ? viewModel.getTotalLiabilities().getValue() : BigDecimal.ZERO;
+        BigDecimal equity = viewModel.getTotalEquity().getValue() != null ? viewModel.getTotalEquity().getValue() : BigDecimal.ZERO;
+        totalLiabilitiesEquityText.setText(formatCurrency(liab.add(equity)));
+    }
+
+    private String formatCurrency(BigDecimal amount) {
+        return String.format(Locale.getDefault(), getString(R.string.currency_format), amount != null ? amount : BigDecimal.ZERO);
     }
 }

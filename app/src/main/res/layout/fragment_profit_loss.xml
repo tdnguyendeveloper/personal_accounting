@@ -11,7 +11,7 @@
         android:orientation="vertical"
         android:padding="8dp">
 
-        <!-- Performance Summary Chart (replacing cards) -->
+        <!-- Performance Summary Chart -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -41,6 +41,7 @@
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>
+
 
         <!-- Distribution Pie Charts -->
         <LinearLayout
@@ -138,7 +139,6 @@
                     android:textAppearance="@style/TextAppearance.AppCompat.Title"
                     android:textColor="?attr/textColor" />
 
-                <!-- Incomes Breakdown Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -170,7 +170,6 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
 
-                <!-- Expenses Breakdown Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -232,5 +231,37 @@
                 </LinearLayout>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
+        <!-- Ratios Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/profitability_ratios"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textStyle="bold"
+                    android:textColor="?attr/textColor"
+                    android:layout_marginBottom="12dp"/>
+
+                <LinearLayout
+                    android:id="@+id/pl_ratios_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

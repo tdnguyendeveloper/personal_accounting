@@ -52,14 +52,13 @@ public class DashboardFragment extends Fragment {
 
         TabLayout tabLayout = view.findViewById(R.id.dashboard_tab_layout);
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            int[] titles = {R.string.tab_net_worth, R.string.tab_net_income, R.string.tab_journal, R.string.tab_ledger};
-            tab.setText(titles[position]);
+            tab.setText(position == 0 ? R.string.tab_journal : R.string.tab_ledger);
         }).attach();
 
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
-                filterController.toggleFilterVisibility(position == 0);
+                filterController.toggleFilterVisibility(false);
             }
         });
     }

@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_dashboard_black_24dp"
         android:title="@string/menu_main" />
     <item
+        android:id="@+id/navigation_ledger"
+        android:icon="@drawable/ic_book_black_24dp"
+        android:title="@string/tab_ledger" />
+    <item
         android:id="@+id/navigation_reports"
         android:icon="@drawable/ic_assessment_black_24dp"
         android:title="@string/menu_analysis" />

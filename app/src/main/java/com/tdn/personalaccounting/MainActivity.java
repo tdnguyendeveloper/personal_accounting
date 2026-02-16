@@ -9,8 +9,9 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
+import com.tdn.personalaccounting.ui.LedgerContainerFragment;
 import com.tdn.personalaccounting.ui.analysis.AnalysisFragment;
-import com.tdn.personalaccounting.ui.dashboard.DashboardFragment;
+import com.tdn.personalaccounting.ui.dashboard.OverviewFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
 import com.tdn.personalaccounting.util.data.DataHelper;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
@@ -37,7 +38,10 @@ public class MainActivity extends BaseActivity {
             Fragment selectedFragment = null;
             int itemId = item.getItemId();
             if (itemId == R.id.navigation_overview) {
-                selectedFragment = new DashboardFragment();
+                selectedFragment = new OverviewFragment();
+                fab.show();
+            } else if (itemId == R.id.navigation_ledger) {
+                selectedFragment = new LedgerContainerFragment();
                 fab.show();
             } else if (itemId == R.id.navigation_reports) {
                 selectedFragment = new AnalysisFragment();
@@ -54,7 +58,7 @@ public class MainActivity extends BaseActivity {
         });
 
         if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new DashboardFragment()).commit();
+            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new OverviewFragment()).commit();
             fab.show();
         }
 

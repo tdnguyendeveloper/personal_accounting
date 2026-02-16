@@ -4,14 +4,15 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.ui.dashboard.DashboardFilterController;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
@@ -19,15 +20,9 @@ import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Locale;
-
 public class AnalysisFragment extends Fragment {
 
-    private BalanceSheetViewModel bsViewModel;
-    private ProfitLossViewModel plViewModel;
-    private LinearLayout bsContainer, plContainer;
+    private DashboardFilterController filterController;
 
     @Nullable
     @Override
@@ -41,70 +36,28 @@ public class AnalysisFragment extends Fragment {
 
         ViewModelProvider provider = new ViewModelProvider(requireActivity());
         JournalViewModel journalViewModel = provider.get(JournalViewModel.class);
-        plViewModel = provider.get(ProfitLossViewModel.class);
-        bsViewModel = provider.get(BalanceSheetViewModel.class);
+        ProfitLossViewModel profitLossViewModel = provider.get(ProfitLossViewModel.class);
+        BalanceSheetViewModel balanceSheetViewModel = provider.get(BalanceSheetViewModel.class);
         GeneralLedgerSummaryViewModel glSummaryViewModel = provider.get(GeneralLedgerSummaryViewModel.class);
 
-        bsContainer = view.findViewById(R.id.bs_ratios_container);
-        plContainer = view.findViewById(R.id.pl_ratios_container);
-
-        DashboardFilterController filterController = new DashboardFilterController(this, journalViewModel, plViewModel, bsViewModel, glSummaryViewModel);
+        filterController = new DashboardFilterController(this, journalViewModel, profitLossViewModel, balanceSheetViewModel, glSummaryViewModel);
         filterController.setup(view, getViewLifecycleOwner());
 
-        setupObservers();
+        setupViewPager(view);
     }
 
-    private void setupObservers() {
-        bsViewModel.getTotalAssets().observe(getViewLifecycleOwner(), v -> updateBsRatios());
-        bsViewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), v -> updateBsRatios());
-        bsViewModel.getTotalEquity().observe(getViewLifecycleOwner(), v -> updateBsRatios());
+    private void setupViewPager(View view) {
+        ViewPager2 viewPager = view.findViewById(R.id.analysis_view_pager);
+        viewPager.setAdapter(new AnalysisPagerAdapter(this));
 
-        plViewModel.getProfitLossData().observe(getViewLifecycleOwner(), v -> updatePlRatios());
-    }
+        TabLayout tabLayout = view.findViewById(R.id.analysis_tab_layout);
+        new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> tab.setText(position == 0 ? R.string.tab_net_worth : R.string.tab_net_income)).attach();
 
-    private void updateBsRatios() {
-        bsContainer.removeAllViews();
-        BigDecimal assets = bsViewModel.getTotalAssets().getValue();
-        BigDecimal liabilities = bsViewModel.getTotalLiabilities().getValue();
-        BigDecimal equity = bsViewModel.getTotalEquity().getValue();
-
-        if (assets == null || liabilities == null || equity == null) return;
-
-        if (liabilities.compareTo(BigDecimal.ZERO) != 0) {
-            BigDecimal currentRatio = assets.divide(liabilities, 2, RoundingMode.HALF_UP);
-            addRatioItem(bsContainer, getString(R.string.current_ratio), String.format(Locale.getDefault(), "%.2f", currentRatio.floatValue()), getString(R.string.current_ratio_desc));
-        }
-
-        if (assets.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal debtToAssets = liabilities.multiply(new BigDecimal(100)).divide(assets, 2, RoundingMode.HALF_UP);
-            addRatioItem(bsContainer, getString(R.string.debt_to_assets), String.format(Locale.getDefault(), "%.1f%%", debtToAssets.floatValue()), getString(R.string.debt_to_assets_desc));
-        }
-
-        if (equity.compareTo(BigDecimal.ZERO) != 0) {
-            BigDecimal debtToEquity = liabilities.divide(equity, 2, RoundingMode.HALF_UP);
-            addRatioItem(bsContainer, getString(R.string.debt_to_equity), String.format(Locale.getDefault(), "%.2f", debtToEquity.floatValue()), getString(R.string.debt_to_equity_desc));
-        }
-    }
-
-    private void updatePlRatios() {
-        plContainer.removeAllViews();
-        ProfitLossViewModel.ProfitLossData data = plViewModel.getProfitLossData().getValue();
-        if (data == null || data.income.compareTo(BigDecimal.ZERO) <= 0) return;
-
-        BigDecimal margin = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 2, RoundingMode.HALF_UP);
-        addRatioItem(plContainer, getString(R.string.net_profit_margin), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.net_profit_margin_desc));
-        addRatioItem(plContainer, getString(R.string.savings_ratio), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.savings_ratio_desc));
-    }
-
-    private void addRatioItem(LinearLayout container, String name, String value, String desc) {
-        View view = getLayoutInflater().inflate(R.layout.item_ratio, container, false);
-        ((TextView) view.findViewById(R.id.ratio_name)).setText(name);
-        ((TextView) view.findViewById(R.id.ratio_value)).setText(value);
-        ((TextView) view.findViewById(R.id.ratio_description)).setText(desc);
-        container.addView(view);
-        
-        View spacer = new View(requireContext());
-        spacer.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 24));
-        container.addView(spacer);
+        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                filterController.toggleFilterVisibility(position == 0);
+            }
+        });
     }
 }

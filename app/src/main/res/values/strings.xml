@@ -83,6 +83,7 @@
 
     <!-- Financial Analysis -->
     <string name="analysis">Analysis</string>
+    <string name="dashboard">Dashboard</string>
     <string name="net_income">Net Income</string>
     <string name="total_income">Total Income</string>
     <string name="total_expenses">Total Expenses</string>
@@ -132,7 +133,7 @@
     <string name="invalid_opening_balance">Invalid opening balance</string>
 
     <!-- Navigation -->
-    <string name="menu_main">Main</string>
+    <string name="menu_main">Dashboard</string>
     <string name="menu_analysis">Analysis</string>
     <string name="menu_settings">Settings</string>
 
