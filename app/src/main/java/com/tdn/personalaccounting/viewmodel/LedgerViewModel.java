@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.model.LedgerEntry;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
@@ -22,6 +23,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
@@ -176,9 +178,10 @@ public class LedgerViewModel extends AndroidViewModel {
     }
 
     private Map<Long, String> getAccountNamesMap() {
-        List<Account> all = db.accountDao().getAllSync();
+        String locale = Locale.getDefault().getLanguage();
+        List<AccountWithTranslation> all = db.accountDao().getAllWithTranslationSync(locale);
         Map<Long, String> map = new HashMap<>();
-        if (all != null) for (Account a : all) map.put(a.getId(), a.getName());
+        if (all != null) for (AccountWithTranslation a : all) map.put(a.account.getId(), a.translatedName);
         return map; 
     }
 

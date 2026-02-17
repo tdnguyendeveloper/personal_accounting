@@ -19,12 +19,13 @@ import androidx.fragment.app.DialogFragment;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.repository.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.AccountTranslation;
 
 import java.util.concurrent.CompletableFuture;
 
 public class AddEditAccountDialogFragment extends DialogFragment {
 
-    private EditText nameEditText;
+    private EditText nameEditText, nameEnEditText, nameViEditText;
     private Spinner typeSpinner;
     private Button saveButton;
     private Button cancelButton;
@@ -51,6 +52,8 @@ public class AddEditAccountDialogFragment extends DialogFragment {
         super.onViewCreated(view, savedInstanceState);
 
         nameEditText = view.findViewById(R.id.account_name_edit_text);
+        nameEnEditText = view.findViewById(R.id.account_name_en_edit_text);
+        nameViEditText = view.findViewById(R.id.account_name_vi_edit_text);
         typeSpinner = view.findViewById(R.id.account_type_spinner);
         saveButton = view.findViewById(R.id.save_button);
         cancelButton = view.findViewById(R.id.cancel_button);
@@ -95,12 +98,16 @@ public class AddEditAccountDialogFragment extends DialogFragment {
     }
 
     private void loadAccountData() {
-        CompletableFuture.supplyAsync(() ->
-                DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(accountId)
-        ).thenAccept(account -> {
+        CompletableFuture.runAsync(() -> {
+            Account account = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(accountId);
+            String enName = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().getTranslation(accountId, "en");
+            String viName = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().getTranslation(accountId, "vi");
+            
             if (account != null && isAdded()) {
                 requireActivity().runOnUiThread(() -> {
                     nameEditText.setText(account.getName());
+                    if (enName != null) nameEnEditText.setText(enName);
+                    if (viName != null) nameViEditText.setText(viName);
                     typeSpinner.setSelection(account.getType().ordinal());
                 });
             }
@@ -109,6 +116,8 @@ public class AddEditAccountDialogFragment extends DialogFragment {
 
     private void saveAccount() {
         String name = nameEditText.getText().toString().trim();
+        String enName = nameEnEditText.getText().toString().trim();
+        String viName = nameViEditText.getText().toString().trim();
         Account.AccountType type = (Account.AccountType) typeSpinner.getSelectedItem();
 
         if (name.isEmpty()) {
@@ -117,19 +126,24 @@ public class AddEditAccountDialogFragment extends DialogFragment {
         }
 
         CompletableFuture.runAsync(() -> {
-            if (accountId == -1) {
+            long id = accountId;
+            if (id == -1) {
                 Account newAccount = new Account();
                 newAccount.setName(name);
                 newAccount.setType(type);
-                DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().insert(newAccount);
+                id = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().insert(newAccount);
             } else {
-                Account account = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(accountId);
+                Account account = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(id);
                 if (account != null) {
                     account.setName(name);
                     account.setType(type);
                     DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().update(account);
                 }
             }
+            
+            DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().insert(new AccountTranslation(id, "en", enName.isEmpty() ? name : enName));
+            DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().insert(new AccountTranslation(id, "vi", viName.isEmpty() ? name : viName));
+
             if (isAdded()) {
                 requireActivity().runOnUiThread(() -> {
                     Toast.makeText(requireContext(), R.string.transaction_saved, Toast.LENGTH_SHORT).show();

@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
@@ -38,9 +38,9 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
         this.context = context;
     }
 
-    public void setAccounts(List<Account> accounts) {
+    public void setAccounts(List<AccountWithTranslation> accounts) {
         if (accounts != null) {
-            this.accountIdToNameMap = accounts.stream().collect(Collectors.toMap(Account::getId, Account::getName));
+            this.accountIdToNameMap = accounts.stream().collect(Collectors.toMap(awt -> awt.account.getId(), awt -> awt.translatedName));
             notifyDataSetChanged();
         }
     }

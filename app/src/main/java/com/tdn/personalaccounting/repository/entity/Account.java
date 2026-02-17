@@ -1,6 +1,8 @@
 package com.tdn.personalaccounting.repository.entity;
 
 import android.content.Context;
+import android.text.TextUtils;
+
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 import com.tdn.personalaccounting.R;
@@ -10,6 +12,7 @@ public class Account {
     @PrimaryKey(autoGenerate = true)
     private long id;
     private String name;
+    private String nameKey;
     private AccountType type;
 
     public enum AccountType {
@@ -35,10 +38,25 @@ public class Account {
 
     public Account() {}
 
-    public Account(long id, String name, AccountType type) {
+    public Account(long id, String name, String nameKey, AccountType type) {
         this.id = id;
         this.name = name;
+        this.nameKey = nameKey;
         this.type = type;
+    }
+
+    public Account(long id, String name, AccountType type) {
+        this(id, name, null, type);
+    }
+
+    public String getDisplayName(Context context) {
+        if (!TextUtils.isEmpty(nameKey)) {
+            int resId = context.getResources().getIdentifier(nameKey, "string", context.getPackageName());
+            if (resId != 0) {
+                return context.getString(resId);
+            }
+        }
+        return name;
     }
 
     public long getId() {
@@ -55,6 +73,14 @@ public class Account {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getNameKey() {
+        return nameKey;
+    }
+
+    public void setNameKey(String nameKey) {
+        this.nameKey = nameKey;
     }
 
     public AccountType getType() {

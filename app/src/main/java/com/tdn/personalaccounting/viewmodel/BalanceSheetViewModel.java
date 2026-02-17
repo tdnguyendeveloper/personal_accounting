@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.AccountWithBalance;
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.repository.entity.Account;
@@ -19,11 +20,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public class BalanceSheetViewModel extends AndroidViewModel {
 
-    private final LiveData<List<Account>> allAccounts;
+    private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
+    private final LiveData<List<AccountWithTranslation>> allAccounts;
     private final LiveData<List<TransactionWithJournalEntries>> allTransactions;
     private final GeneralLedger generalLedger;
 
@@ -43,7 +46,11 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         super(application);
         this.application = application;
         generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
-        allAccounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
+        
+        currentLocale.setValue(Locale.getDefault().getLanguage());
+        allAccounts = Transformations.switchMap(currentLocale, locale -> 
+            DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAllWithTranslation(locale));
+        
         allTransactions = DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getAll();
 
         totalAssets = Transformations.switchMap(selectedPeriod, p -> createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(application, p)));
@@ -59,6 +66,13 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         equityMediator.addSource(totalAssets, assets -> calculateEquity(equityMediator, assets, totalLiabilities.getValue()));
         equityMediator.addSource(totalLiabilities, liabs -> calculateEquity(equityMediator, totalAssets.getValue(), liabs));
         totalEquity = equityMediator;
+    }
+
+    public void refreshLocale() {
+        String lang = Locale.getDefault().getLanguage();
+        if (!lang.equals(currentLocale.getValue())) {
+            currentLocale.setValue(lang);
+        }
     }
 
     private void calculateEquity(MediatorLiveData<BigDecimal> mediator, BigDecimal assets, BigDecimal liabs) {
@@ -103,12 +117,13 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         MediatorLiveData<List<AccountWithBalance>> mediator = new MediatorLiveData<>();
         Runnable update = () -> CompletableFuture.supplyAsync(() -> {
             List<AccountWithBalance> res = new ArrayList<>();
-            List<Account> accounts = allAccounts.getValue();
+            List<AccountWithTranslation> accounts = allAccounts.getValue();
             if (accounts != null) {
-                for (Account a : accounts) {
+                for (AccountWithTranslation awt : accounts) {
+                    Account a = awt.account;
                     boolean match = isAsset ? (a.getType() == Account.AccountType.CURRENT_ASSET || a.getType() == Account.AccountType.FIX_ASSET)
                                             : (a.getType() == Account.AccountType.CURRENT_LIABILITY || a.getType() == Account.AccountType.LONG_TERM_LIABILITY);
-                    if (match) res.add(new AccountWithBalance(a, generalLedger.getBalanceForAccountAtDate(a.getId(), asOfDate)));
+                    if (match) res.add(new AccountWithBalance(a, awt.translatedName, generalLedger.getBalanceForAccountAtDate(a.getId(), asOfDate)));
                 }
             }
             return res;

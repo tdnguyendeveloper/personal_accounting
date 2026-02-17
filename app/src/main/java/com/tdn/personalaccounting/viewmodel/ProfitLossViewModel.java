@@ -16,6 +16,7 @@ import com.tdn.personalaccounting.util.DateRangeUtil;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class ProfitLossViewModel extends AndroidViewModel {
 
@@ -31,6 +32,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
         }
     }
 
+    private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<String> selectedModeLabel = new MutableLiveData<>();
     
@@ -44,22 +46,34 @@ public class ProfitLossViewModel extends AndroidViewModel {
         super(application);
         this.application = application;
 
+        currentLocale.setValue(Locale.getDefault().getLanguage());
         profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
         lastMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH);
         
-        incomeAccounts = Transformations.switchMap(selectedPeriod, p -> {
-            Date start = DateRangeUtil.getStartDate(application, p);
-            Date end = DateRangeUtil.getEndDate(application, p);
-            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getCategorySummaryBetween(start, end, Account.AccountType.INCOME);
-        });
+        incomeAccounts = Transformations.switchMap(selectedPeriod, p -> 
+            Transformations.switchMap(currentLocale, locale -> {
+                Date start = DateRangeUtil.getStartDate(application, p);
+                Date end = DateRangeUtil.getEndDate(application, p);
+                return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                    .getCategorySummaryBetween(start, end, Account.AccountType.INCOME, locale);
+            })
+        );
         
-        expenseAccounts = Transformations.switchMap(selectedPeriod, p -> {
-            Date start = DateRangeUtil.getStartDate(application, p);
-            Date end = DateRangeUtil.getEndDate(application, p);
-            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getCategorySummaryBetween(start, end, Account.AccountType.EXPENSE);
-        });
+        expenseAccounts = Transformations.switchMap(selectedPeriod, p -> 
+            Transformations.switchMap(currentLocale, locale -> {
+                Date start = DateRangeUtil.getStartDate(application, p);
+                Date end = DateRangeUtil.getEndDate(application, p);
+                return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                    .getCategorySummaryBetween(start, end, Account.AccountType.EXPENSE, locale);
+            })
+        );
+    }
+
+    public void refreshLocale() {
+        String lang = Locale.getDefault().getLanguage();
+        if (!lang.equals(currentLocale.getValue())) {
+            currentLocale.setValue(lang);
+        }
     }
 
     public final LiveData<ProfitLossData> getProfitLossDataForPeriod(String p) {

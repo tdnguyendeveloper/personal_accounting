@@ -20,6 +20,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.LedgerEntryAdapter;
 import com.tdn.personalaccounting.model.AccountSummary;
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
@@ -37,7 +38,7 @@ public class LedgerFragment extends Fragment {
     private LedgerViewModel ledgerViewModel;
     private GeneralLedgerSummaryViewModel glSummaryViewModel;
     private LedgerEntryAdapter adapter;
-    private List<Account> accounts;
+    private List<AccountWithTranslation> accounts;
     private boolean isInternalUpdate = false;
 
     private TextView summaryOpeningBalance, summaryTotalDebits, summaryTotalCredits, summaryClosingBalance;
@@ -113,13 +114,13 @@ public class LedgerFragment extends Fragment {
         accountToggleGroup.removeAllViews();
         String selectedType = (String) reportTypeToggleGroup.findViewById(reportTypeToggleGroup.getCheckedButtonId()).getTag();
         
-        List<Account> filtered = new ArrayList<>();
+        List<AccountWithTranslation> filtered = new ArrayList<>();
         if (accounts != null) {
-            for (Account a : accounts) if (matchesType(a, selectedType)) filtered.add(a);
+            for (AccountWithTranslation awt : accounts) if (matchesType(awt.account, selectedType)) filtered.add(awt);
         }
         
-        filtered.sort((a1, a2) -> a1.getName().compareToIgnoreCase(a2.getName()));
-        for (Account a : filtered) addToggleButton(accountToggleGroup, a.getName(), a.getId());
+        filtered.sort((a1, a2) -> a1.translatedName.compareToIgnoreCase(a2.translatedName));
+        for (AccountWithTranslation a : filtered) addToggleButton(accountToggleGroup, a.translatedName, a.account.getId());
 
         if (accountToggleGroup.getChildCount() > 0) {
             View first = accountToggleGroup.getChildAt(0);
@@ -208,7 +209,7 @@ public class LedgerFragment extends Fragment {
         if (list == null) return;
         for (AccountSummary summary : list) {
             View view = getLayoutInflater().inflate(R.layout.item_general_ledger_account, container, false);
-            ((TextView) view.findViewById(R.id.account_name)).setText(summary.account.getName());
+            ((TextView) view.findViewById(R.id.account_name)).setText(summary.translatedName);
             ((TextView) view.findViewById(R.id.opening_balance)).setText(formatCurrency(summary.openingBalance));
             ((TextView) view.findViewById(R.id.debit_total)).setText(formatCurrency(summary.debitTotal));
             ((TextView) view.findViewById(R.id.credit_total)).setText(formatCurrency(summary.creditTotal));
@@ -246,14 +247,14 @@ public class LedgerFragment extends Fragment {
     private void loadDetailedData(long accountId) {
         String period = journalViewModel.getSelectedPeriod().getValue();
         if (accountId != -1) {
-            Account account = getAccountById(accountId);
-            if (account != null) ledgerViewModel.loadTransactions(account.getType(), period, accountId);
+            AccountWithTranslation awt = getAccountById(accountId);
+            if (awt != null) ledgerViewModel.loadTransactions(awt.account.getType(), period, accountId);
         }
     }
 
-    private Account getAccountById(long id) {
+    private AccountWithTranslation getAccountById(long id) {
         if (accounts == null) return null;
-        for (Account a : accounts) if (a.getId() == id) return a;
+        for (AccountWithTranslation a : accounts) if (a.account.getId() == id) return a;
         return null;
     }
 

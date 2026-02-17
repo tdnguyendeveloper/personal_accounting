@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Account;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private static final int TYPE_ITEM = 1;
 
     public interface OnAccountActionListener {
-        void onAccountClick(Account account);
+        void onAccountClick(AccountWithTranslation account);
     }
 
     private final List<Object> items = new ArrayList<>();
@@ -32,17 +33,17 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         this.listener = listener;
     }
 
-    public void setAccounts(List<Account> accounts) {
+    public void setAccounts(List<AccountWithTranslation> accounts) {
         items.clear();
         if (accounts != null && !accounts.isEmpty()) {
-            Map<Account.AccountType, List<Account>> grouped = new TreeMap<>();
-            for (Account account : accounts) {
-                grouped.computeIfAbsent(account.getType(), k -> new ArrayList<>()).add(account);
+            Map<Account.AccountType, List<AccountWithTranslation>> grouped = new TreeMap<>();
+            for (AccountWithTranslation awt : accounts) {
+                grouped.computeIfAbsent(awt.account.getType(), k -> new ArrayList<>()).add(awt);
             }
 
-            for (Map.Entry<Account.AccountType, List<Account>> entry : grouped.entrySet()) {
-                items.add(entry.getKey()); // Header is now AccountType object
-                items.addAll(entry.getValue()); // Items
+            for (Map.Entry<Account.AccountType, List<AccountWithTranslation>> entry : grouped.entrySet()) {
+                items.add(entry.getKey()); 
+                items.addAll(entry.getValue()); 
             }
         }
         notifyDataSetChanged();
@@ -75,9 +76,9 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             Account.AccountType type = (Account.AccountType) items.get(position);
             ((HeaderViewHolder) holder).titleTextView.setText(type.getDisplayName(holder.itemView.getContext()));
         } else if (holder instanceof AccountViewHolder) {
-            Account account = (Account) items.get(position);
-            ((AccountViewHolder) holder).nameTextView.setText(account.getName());
-            ((AccountViewHolder) holder).itemView.setOnClickListener(v -> listener.onAccountClick(account));
+            AccountWithTranslation awt = (AccountWithTranslation) items.get(position);
+            ((AccountViewHolder) holder).nameTextView.setText(awt.translatedName);
+            ((AccountViewHolder) holder).itemView.setOnClickListener(v -> listener.onAccountClick(awt));
         }
     }
 

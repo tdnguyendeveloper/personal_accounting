@@ -5,10 +5,11 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.DatabaseClient;
-import com.tdn.personalaccounting.repository.entity.Account;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Simplified MainViewModel to handle global application data
@@ -16,14 +17,18 @@ import java.util.List;
  */
 public class MainViewModel extends AndroidViewModel {
 
-    private final LiveData<List<Account>> allAccounts;
+    private final LiveData<List<AccountWithTranslation>> allAccounts;
 
     public MainViewModel(@NonNull Application application) {
         super(application);
-        allAccounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
+        allAccounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAllWithTranslation(getCurrentLocale());
     }
 
-    public LiveData<List<Account>> getAllAccounts() {
+    private String getCurrentLocale() {
+        return Locale.getDefault().getLanguage();
+    }
+
+    public LiveData<List<AccountWithTranslation>> getAllAccounts() {
         return allAccounts;
     }
 }

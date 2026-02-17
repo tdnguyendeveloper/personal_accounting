@@ -83,12 +83,11 @@ public class GeneralLedger {
         return totalBalance;
     }
 
-    public AccountSummary getAccountSummary(long accountId, Date startDate, Date endDate) {
+    public AccountSummary getAccountSummary(long accountId, String translatedName, Date startDate, Date endDate) {
         Account account = db.accountDao().getById(accountId);
         if (account == null) return null;
 
         BigDecimal openingBalance;
-        // Income and Expense accounts are temporary and always start a period at zero
         if (account.getType() == Account.AccountType.INCOME || account.getType() == Account.AccountType.EXPENSE) {
             openingBalance = BigDecimal.ZERO;
         } else {
@@ -109,7 +108,7 @@ public class GeneralLedger {
 
         BigDecimal closingBalance = calculateClosingBalance(account, openingBalance, debitTotal, creditTotal);
         
-        return new AccountSummary(account, openingBalance, debitTotal, creditTotal, closingBalance);
+        return new AccountSummary(account, translatedName, openingBalance, debitTotal, creditTotal, closingBalance);
     }
 
     private BigDecimal calculateClosingBalance(Account account, BigDecimal opening, BigDecimal debits, BigDecimal credits) {
@@ -142,14 +141,5 @@ public class GeneralLedger {
             }
         }
         return balance;
-    }
-
-    public List<AccountSummary> getSummariesForType(Account.AccountType type, Date startDate, Date endDate) {
-        List<Account> accounts = db.accountDao().getAccountsByType(type.name());
-        List<AccountSummary> summaries = new ArrayList<>();
-        for (Account account : accounts) {
-            summaries.add(getAccountSummary(account.getId(), startDate, endDate));
-        }
-        return summaries;
     }
 }

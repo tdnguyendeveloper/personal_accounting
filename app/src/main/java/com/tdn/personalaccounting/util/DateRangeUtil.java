@@ -38,7 +38,6 @@ public class DateRangeUtil {
                 cal.set(Calendar.DAY_OF_MONTH, 1);
             }
         } else if (PERIOD_CURRENT.equals(period)) {
-            // "Current" for range-based views defaults to start of current month
             cal.set(Calendar.DAY_OF_MONTH, 1);
         } else if (PERIOD_LAST_MONTH.equals(period)) {
             cal.add(Calendar.MONTH, -1);

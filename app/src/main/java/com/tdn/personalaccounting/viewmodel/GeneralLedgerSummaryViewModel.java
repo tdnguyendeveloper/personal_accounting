@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.AccountSummary;
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.repository.entity.Account;
@@ -19,11 +20,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
 
-    private final LiveData<List<Account>> allAccounts;
+    private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
+    private final LiveData<List<AccountWithTranslation>> allAccounts;
     private final LiveData<List<TransactionWithJournalEntries>> allTransactions;
     private final GeneralLedger generalLedger;
 
@@ -42,7 +45,11 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
     public GeneralLedgerSummaryViewModel(@NonNull Application application) {
         super(application);
         generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
-        allAccounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
+        
+        currentLocale.setValue(Locale.getDefault().getLanguage());
+        allAccounts = Transformations.switchMap(currentLocale, locale -> 
+            DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAllWithTranslation(locale));
+            
         allTransactions = DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getAll();
 
         assetSummaries = Transformations.switchMap(selectedPeriod, p -> createSummaryListLiveData(new Account.AccountType[]{Account.AccountType.CURRENT_ASSET, Account.AccountType.FIX_ASSET}, p));
@@ -56,6 +63,13 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
         totalExpensesInPeriod.addSource(expenseSummaries, list -> totalExpensesInPeriod.setValue(calculateTotalFromSummaries(list)));
     }
 
+    public void refreshLocale() {
+        String lang = Locale.getDefault().getLanguage();
+        if (!lang.equals(currentLocale.getValue())) {
+            currentLocale.setValue(lang);
+        }
+    }
+
     private BigDecimal calculateTotalFromSummaries(List<AccountSummary> list) {
         BigDecimal total = BigDecimal.ZERO;
         if (list != null) for (AccountSummary s : list) total = total.add(s.closingBalance);
@@ -66,12 +80,16 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
         MediatorLiveData<List<AccountSummary>> mediator = new MediatorLiveData<>();
         Runnable update = () -> CompletableFuture.supplyAsync(() -> {
             List<AccountSummary> res = new ArrayList<>();
-            List<Account> accounts = allAccounts.getValue();
+            String locale = currentLocale.getValue();
+            if (locale == null) locale = Locale.getDefault().getLanguage();
+            
+            List<AccountWithTranslation> accounts = DatabaseClient.getInstance(getApplication()).getAppDatabase().accountDao().getAllWithTranslationSync(locale);
             Date start = DateRangeUtil.getStartDate(getApplication(), period);
             Date end = DateRangeUtil.getEndDate(getApplication(), period);
-            if (accounts != null) for (Account a : accounts) {
+            if (accounts != null) for (AccountWithTranslation awt : accounts) {
+                Account a = awt.account;
                 for (Account.AccountType t : types) if (a.getType() == t) {
-                    res.add(generalLedger.getAccountSummary(a.getId(), start, end));
+                    res.add(generalLedger.getAccountSummary(a.getId(), awt.translatedName, start, end));
                     break;
                 }
             }

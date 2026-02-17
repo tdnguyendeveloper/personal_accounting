@@ -128,7 +128,7 @@ public class BalanceSheetFragment extends Fragment {
         if (list != null) {
             for (AccountWithBalance acc : list) {
                 if (acc.balance.compareTo(BigDecimal.ZERO) != 0) {
-                    entries.add(new PieEntry(acc.balance.abs().floatValue(), acc.account.getName()));
+                    entries.add(new PieEntry(acc.balance.abs().floatValue(), acc.translatedName));
                 }
             }
         }
@@ -140,7 +140,7 @@ public class BalanceSheetFragment extends Fragment {
         if (list == null) return;
         for (AccountWithBalance acc : list) {
             View itemView = getLayoutInflater().inflate(R.layout.item_balance_sheet_account, container, false);
-            ((TextView) itemView.findViewById(R.id.account_name)).setText(acc.account.getName());
+            ((TextView) itemView.findViewById(R.id.account_name)).setText(acc.translatedName);
             ((TextView) itemView.findViewById(R.id.account_balance)).setText(formatCurrency(acc.balance));
             container.addView(itemView);
         }

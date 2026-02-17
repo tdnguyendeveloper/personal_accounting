@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.model.CategorySummary;
 import com.tdn.personalaccounting.repository.DatabaseClient;
@@ -15,20 +16,26 @@ import com.tdn.personalaccounting.util.SingleLiveEvent;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class JournalViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<Long> selectedAccountId = new MutableLiveData<>();
+    private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final SingleLiveEvent<Void> showDateRangePicker = new SingleLiveEvent<>();
-    private final LiveData<List<Account>> accounts;
+    private final LiveData<List<AccountWithTranslation>> accounts;
     private final LiveData<BigDecimal> income;
     private final LiveData<BigDecimal> expenses;
     private final LiveData<List<CategorySummary>> categorySummaries;
 
     public JournalViewModel(@NonNull Application application) {
         super(application);
-        accounts = DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAll();
+        currentLocale.setValue(Locale.getDefault().getLanguage());
+        
+        accounts = Transformations.switchMap(currentLocale, locale -> 
+            DatabaseClient.getInstance(application).getAppDatabase().accountDao().getAllWithTranslation(locale));
+        
         selectedAccountId.setValue(-1L);
 
         income = Transformations.switchMap(selectedPeriod, p -> {
@@ -43,11 +50,20 @@ public class JournalViewModel extends AndroidViewModel {
             return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getExpensesBetween(start, end, Account.AccountType.EXPENSE);
         });
 
-        categorySummaries = Transformations.switchMap(selectedPeriod, p -> {
-            Date start = DateRangeUtil.getStartDate(application, p);
-            Date end = DateRangeUtil.getEndDate(application, p);
-            return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getCategorySummaryBetween(start, end, Account.AccountType.EXPENSE);
-        });
+        categorySummaries = Transformations.switchMap(selectedPeriod, p -> 
+            Transformations.switchMap(currentLocale, l -> {
+                Date start = DateRangeUtil.getStartDate(application, p);
+                Date end = DateRangeUtil.getEndDate(application, p);
+                return DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getCategorySummaryBetween(start, end, Account.AccountType.EXPENSE, l);
+            })
+        );
+    }
+
+    public void refreshLocale() {
+        String lang = Locale.getDefault().getLanguage();
+        if (!lang.equals(currentLocale.getValue())) {
+            currentLocale.setValue(lang);
+        }
     }
 
     public void selectPeriod(String period) {
@@ -65,7 +81,7 @@ public class JournalViewModel extends AndroidViewModel {
     public void selectAccount(long accountId) { selectedAccountId.setValue(accountId); }
     public LiveData<String> getSelectedPeriod() { return selectedPeriod; }
     public LiveData<Long> getSelectedAccountId() { return selectedAccountId; }
-    public LiveData<List<Account>> getAccounts() { return accounts; }
+    public LiveData<List<AccountWithTranslation>> getAccounts() { return accounts; }
     public LiveData<BigDecimal> getIncome() { return income; }
     public LiveData<BigDecimal> getExpenses() { return expenses; }
     public LiveData<List<CategorySummary>> getCategorySummaries() { return categorySummaries; }

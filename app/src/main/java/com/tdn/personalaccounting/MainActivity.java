@@ -2,6 +2,7 @@ package com.tdn.personalaccounting;
 
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
 import androidx.core.view.WindowCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -14,7 +15,11 @@ import com.tdn.personalaccounting.ui.analysis.AnalysisFragment;
 import com.tdn.personalaccounting.ui.dashboard.OverviewFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
 import com.tdn.personalaccounting.util.data.DataHelper;
+import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
+import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
+import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
+import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
 public class MainActivity extends BaseActivity {
 
@@ -27,6 +32,8 @@ public class MainActivity extends BaseActivity {
         setContentView(R.layout.activity_main);
 
         new ViewModelProvider(this).get(MainViewModel.class);
+
+        refreshViewModelsLocale();
 
         FloatingActionButton fab = findViewById(R.id.add_transaction_fab);
         fab.setOnClickListener(view -> {
@@ -63,5 +70,19 @@ public class MainActivity extends BaseActivity {
         }
 
         DataHelper.initData(this);
+    }
+
+    private void refreshViewModelsLocale() {
+        ViewModelProvider provider = new ViewModelProvider(this);
+        provider.get(JournalViewModel.class).refreshLocale();
+        provider.get(ProfitLossViewModel.class).refreshLocale();
+        provider.get(BalanceSheetViewModel.class).refreshLocale();
+        provider.get(GeneralLedgerSummaryViewModel.class).refreshLocale();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        refreshViewModelsLocale();
     }
 }

@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.AccountAdapter;
+import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.ui.AddEditAccountDialogFragment;
@@ -66,8 +67,8 @@ public class AccountListFragment extends Fragment implements AccountAdapter.OnAc
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
         viewModel.getAllAccounts().observe(getViewLifecycleOwner(), accounts -> {
             if (accounts != null) {
-                List<Account> filteredAccounts = accounts.stream()
-                        .filter(a -> a.getType() == accountType)
+                List<AccountWithTranslation> filteredAccounts = accounts.stream()
+                        .filter(a -> a.account.getType() == accountType)
                         .collect(Collectors.toList());
                 adapter.setAccounts(filteredAccounts);
             }
@@ -93,13 +94,13 @@ public class AccountListFragment extends Fragment implements AccountAdapter.OnAc
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getBindingAdapterPosition();
                 Object item = adapter.getItemAt(position);
-                if (item instanceof Account) {
-                    Account account = (Account) item;
+                if (item instanceof AccountWithTranslation) {
+                    AccountWithTranslation awt = (AccountWithTranslation) item;
                     new AlertDialog.Builder(requireContext())
                             .setTitle(R.string.delete_account)
                             .setMessage(R.string.delete_account_message)
                             .setPositiveButton(R.string.yes, (dialog, which) -> {
-                                CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().delete(account));
+                                CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().delete(awt.account));
                             })
                             .setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
                             .show();
@@ -110,8 +111,8 @@ public class AccountListFragment extends Fragment implements AccountAdapter.OnAc
     }
 
     @Override
-    public void onAccountClick(Account account) {
-        AddEditAccountDialogFragment.newInstance(account.getId(), account.getType().name())
+    public void onAccountClick(AccountWithTranslation awt) {
+        AddEditAccountDialogFragment.newInstance(awt.account.getId(), awt.account.getType().name())
                 .show(getParentFragmentManager(), "edit_account");
     }
 }
