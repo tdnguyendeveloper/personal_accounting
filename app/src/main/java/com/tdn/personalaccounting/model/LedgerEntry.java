@@ -13,6 +13,7 @@ public class LedgerEntry {
     public Date date;
     public String description;
     public String offsetAccountName;
+    public String offsetAccountTypePrefix;
     public BigDecimal runningBalance;
     public long transactionId;
 

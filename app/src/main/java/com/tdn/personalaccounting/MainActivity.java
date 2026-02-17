@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
-import com.tdn.personalaccounting.ui.LedgerContainerFragment;
+import com.tdn.personalaccounting.ui.ledger.LedgerContainerFragment;
 import com.tdn.personalaccounting.ui.analysis.AnalysisFragment;
 import com.tdn.personalaccounting.ui.dashboard.OverviewFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;

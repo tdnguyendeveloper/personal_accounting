@@ -10,13 +10,14 @@
     <color name="black">#000000</color>
     <color name="text_gray">#9db9ab</color>
     
-    <!-- Functional Colors -->
-    <color name="color_assets">#4CAF50</color>
-    <color name="color_liabilities">#F44336</color>
-    <color name="color_net_worth">#2196F3</color>
-    <color name="color_income">#4CAF50</color>
-    <color name="color_expenses">#F44336</color>
-    <color name="color_net_profit">#2196F3</color>
+    <!-- Functional Colors (Updated for light theme) -->
+    <color name="color_assets">#FF9800</color> <!-- Orange -->
+    <color name="color_liabilities">#2196F3</color> <!-- Blue -->
+    <color name="color_income">#4CAF50</color> <!-- Green -->
+    <color name="color_expenses">#F44336</color> <!-- Red -->
+    
+    <color name="color_net_worth">#13ec80</color>
+    <color name="color_net_profit">#13ec80</color>
 
     <!-- Chart Colors -->
     <color name="chart_text_color">#000000</color>

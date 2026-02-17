@@ -6,12 +6,13 @@
     <color name="surface_highlight">#283930</color>
     
     <!-- Functional Colors (Optimized for Dark Theme) -->
-    <color name="color_assets">#81C784</color>
-    <color name="color_liabilities">#E57373</color>
-    <color name="color_net_worth">#64B5F6</color>
-    <color name="color_income">#81C784</color>
-    <color name="color_expenses">#E57373</color>
-    <color name="color_net_profit">#64B5F6</color>
+    <color name="color_assets">#FFB74D</color> <!-- Orange 300 -->
+    <color name="color_liabilities">#64B5F6</color> <!-- Blue 300 -->
+    <color name="color_income">#81C784</color> <!-- Green 300 -->
+    <color name="color_expenses">#E57373</color> <!-- Red 300 -->
+    
+    <color name="color_net_worth">#13ec80</color>
+    <color name="color_net_profit">#13ec80</color>
 
     <!-- Chart Colors -->
     <color name="chart_text_color">#FFFFFF</color>

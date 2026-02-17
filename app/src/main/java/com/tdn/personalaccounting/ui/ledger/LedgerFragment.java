@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.ui.dashboard;
+package com.tdn.personalaccounting.ui.ledger;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -23,6 +23,7 @@ import com.tdn.personalaccounting.model.AccountSummary;
 import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
+import com.tdn.personalaccounting.util.IconUtils;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
@@ -214,6 +215,14 @@ public class LedgerFragment extends Fragment {
             ((TextView) view.findViewById(R.id.debit_total)).setText(formatCurrency(summary.debitTotal));
             ((TextView) view.findViewById(R.id.credit_total)).setText(formatCurrency(summary.creditTotal));
             ((TextView) view.findViewById(R.id.closing_balance)).setText(formatCurrency(summary.closingBalance));
+
+            ImageView iconView = view.findViewById(R.id.account_icon);
+            if (iconView != null && summary.account != null) {
+                iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), 
+                        summary.account.getSvgPathData(), 
+                        summary.account.getIconResourceId(requireContext()),
+                        summary.account.getType()));
+            }
 
             view.setOnClickListener(v -> {
                 reportTypeToggleGroup.check(getToggleIdForType(summary.account.getType()));

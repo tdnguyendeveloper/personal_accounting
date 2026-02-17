@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.ui.dashboard;
+package com.tdn.personalaccounting.ui;
 
 import android.view.View;
 import android.widget.HorizontalScrollView;
@@ -12,7 +12,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.ui.DateRangePickerDialog;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
@@ -27,7 +26,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class DashboardFilterController {
+public class FinancialFilterController {
 
     private final Fragment fragment;
     private final JournalViewModel journalViewModel;
@@ -63,7 +62,7 @@ public class DashboardFilterController {
         }
     }
 
-    public DashboardFilterController(Fragment fragment,
+    public FinancialFilterController(Fragment fragment,
                                     JournalViewModel journalViewModel,
                                     ProfitLossViewModel profitLossViewModel,
                                     BalanceSheetViewModel balanceSheetViewModel,

@@ -14,7 +14,8 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.ui.dashboard.DashboardFilterController;
+import com.tdn.personalaccounting.adapter.pager.AnalysisPagerAdapter;
+import com.tdn.personalaccounting.ui.FinancialFilterController;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
@@ -22,7 +23,7 @@ import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
 public class AnalysisFragment extends Fragment {
 
-    private DashboardFilterController filterController;
+    private FinancialFilterController filterController;
 
     @Nullable
     @Override
@@ -40,7 +41,7 @@ public class AnalysisFragment extends Fragment {
         BalanceSheetViewModel balanceSheetViewModel = provider.get(BalanceSheetViewModel.class);
         GeneralLedgerSummaryViewModel glSummaryViewModel = provider.get(GeneralLedgerSummaryViewModel.class);
 
-        filterController = new DashboardFilterController(this, journalViewModel, profitLossViewModel, balanceSheetViewModel, glSummaryViewModel);
+        filterController = new FinancialFilterController(this, journalViewModel, profitLossViewModel, balanceSheetViewModel, glSummaryViewModel);
         filterController.setup(view, getViewLifecycleOwner());
 
         setupViewPager(view);

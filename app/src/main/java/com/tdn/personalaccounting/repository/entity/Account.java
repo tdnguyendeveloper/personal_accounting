@@ -14,6 +14,8 @@ public class Account {
     private String name;
     private String nameKey;
     private AccountType type;
+    private String iconName;
+    private String svgPathData;
 
     public enum AccountType {
         CURRENT_ASSET,
@@ -39,14 +41,20 @@ public class Account {
     public Account() {}
 
     public Account(long id, String name, String nameKey, AccountType type) {
+        this(id, name, nameKey, type, null, null);
+    }
+
+    public Account(long id, String name, AccountType type) {
+        this(id, name, null, type, null, null);
+    }
+
+    public Account(long id, String name, String nameKey, AccountType type, String iconName, String svgPathData) {
         this.id = id;
         this.name = name;
         this.nameKey = nameKey;
         this.type = type;
-    }
-
-    public Account(long id, String name, AccountType type) {
-        this(id, name, null, type);
+        this.iconName = iconName;
+        this.svgPathData = svgPathData;
     }
 
     public String getDisplayName(Context context) {
@@ -57,6 +65,14 @@ public class Account {
             }
         }
         return name;
+    }
+
+    public int getIconResourceId(Context context) {
+        if (TextUtils.isEmpty(iconName)) {
+            return R.drawable.ic_account_circle; // default icon
+        }
+        int resId = context.getResources().getIdentifier(iconName, "drawable", context.getPackageName());
+        return resId != 0 ? resId : R.drawable.ic_account_circle;
     }
 
     public long getId() {
@@ -89,5 +105,21 @@ public class Account {
 
     public void setType(AccountType type) {
         this.type = type;
+    }
+
+    public String getIconName() {
+        return iconName;
+    }
+
+    public void setIconName(String iconName) {
+        this.iconName = iconName;
+    }
+
+    public String getSvgPathData() {
+        return svgPathData;
+    }
+
+    public void setSvgPathData(String svgPathData) {
+        this.svgPathData = svgPathData;
     }
 }

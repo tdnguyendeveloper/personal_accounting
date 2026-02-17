@@ -1,9 +1,10 @@
-package com.tdn.personalaccounting.ui.dashboard;
+package com.tdn.personalaccounting.ui.analysis;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,8 +20,10 @@ import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.data.PieEntry;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.ui.chart.FinancialBarChartHelper;
 import com.tdn.personalaccounting.ui.chart.FinancialPieChartHelper;
+import com.tdn.personalaccounting.util.IconUtils;
 import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
 import java.math.BigDecimal;
@@ -34,7 +37,7 @@ public class ProfitLossFragment extends Fragment {
     private ProfitLossViewModel viewModel;
     private HorizontalBarChart performanceChart;
     private TextView totalIncomeText, totalExpensesText, netProfitText;
-    private LinearLayout incomeContainer, expensesContainer;
+    private LinearLayout incomeContainer, expensesContainer, ratiosContainer;
     private PieChart incomePieChart, expensesPieChart;
 
     @Nullable
@@ -60,6 +63,7 @@ public class ProfitLossFragment extends Fragment {
         netProfitText = view.findViewById(R.id.net_profit_total_text_view);
         incomeContainer = view.findViewById(R.id.income_container);
         expensesContainer = view.findViewById(R.id.expenses_container);
+        ratiosContainer = view.findViewById(R.id.pl_ratios_container);
         incomePieChart = view.findViewById(R.id.income_pie_chart);
         expensesPieChart = view.findViewById(R.id.expenses_pie_chart);
     }
@@ -81,16 +85,17 @@ public class ProfitLossFragment extends Fragment {
             if (totalIncomeText != null) totalIncomeText.setText(formatCurrency(data.income));
             if (totalExpensesText != null) totalExpensesText.setText(formatCurrency(data.expenses));
             if (netProfitText != null) netProfitText.setText(formatCurrency(data.netProfit));
+            updateRatios();
         });
 
         viewModel.getIncomeAccounts().observe(getViewLifecycleOwner(), accounts -> {
-            updatePieChart(incomePieChart, getString(R.string.tab_income), accounts);
-            populateAccountList(incomeContainer, accounts);
+            updatePieChart(incomePieChart, getString(R.string.tab_income), accounts, Account.AccountType.INCOME);
+            populateAccountList(incomeContainer, accounts, Account.AccountType.INCOME);
         });
 
         viewModel.getExpenseAccounts().observe(getViewLifecycleOwner(), accounts -> {
-            updatePieChart(expensesPieChart, getString(R.string.tab_expenses), accounts);
-            populateAccountList(expensesContainer, accounts);
+            updatePieChart(expensesPieChart, getString(R.string.tab_expenses), accounts, Account.AccountType.EXPENSE);
+            populateAccountList(expensesContainer, accounts, Account.AccountType.EXPENSE);
         });
     }
 
@@ -118,26 +123,66 @@ public class ProfitLossFragment extends Fragment {
         FinancialBarChartHelper.updateData(performanceChart, entries, getString(R.string.performance_summary), colors, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
     }
 
-    private void updatePieChart(PieChart chart, String label, List<CategorySummary> accounts) {
+    private void updatePieChart(PieChart chart, String label, List<CategorySummary> accounts, Account.AccountType type) {
         List<PieEntry> entries = new ArrayList<>();
         if (accounts != null) {
             for (CategorySummary summary : accounts) {
                 float val = summary.getTotalAmount().abs().floatValue();
-                if (val > 0) entries.add(new PieEntry(val, summary.getCategoryName()));
+                if (val > 0) {
+                    PieEntry entry = new PieEntry(val, summary.getCategoryName());
+                    int resId = 0;
+                    if (summary.getIconName() != null) {
+                        resId = requireContext().getResources().getIdentifier(summary.getIconName(), "drawable", requireContext().getPackageName());
+                    }
+                    entry.setIcon(IconUtils.getAccountIcon(requireContext(), summary.getSvgPathData(), resId, type));
+                    entries.add(entry);
+                }
             }
         }
         FinancialPieChartHelper.updateData(chart, entries, label, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
     }
 
-    private void populateAccountList(LinearLayout container, List<CategorySummary> accounts) {
+    private void populateAccountList(LinearLayout container, List<CategorySummary> accounts, Account.AccountType type) {
         container.removeAllViews();
         if (accounts == null) return;
         for (CategorySummary summary : accounts) {
             View itemView = getLayoutInflater().inflate(R.layout.item_balance_sheet_account, container, false);
             ((TextView) itemView.findViewById(R.id.account_name)).setText(summary.getCategoryName());
             ((TextView) itemView.findViewById(R.id.account_balance)).setText(formatCurrency(summary.getTotalAmount()));
+            
+            ImageView iconView = itemView.findViewById(R.id.account_icon);
+            if (iconView != null) {
+                int resId = 0;
+                if (summary.getIconName() != null) {
+                    resId = requireContext().getResources().getIdentifier(summary.getIconName(), "drawable", requireContext().getPackageName());
+                }
+                iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), summary.getSvgPathData(), resId, type));
+            }
+            
             container.addView(itemView);
         }
+    }
+
+    private void updateRatios() {
+        ratiosContainer.removeAllViews();
+        ProfitLossViewModel.ProfitLossData data = viewModel.getProfitLossData().getValue();
+        if (data == null || data.income.compareTo(BigDecimal.ZERO) <= 0) return;
+
+        BigDecimal margin = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 2, RoundingMode.HALF_UP);
+        addRatioItem(getString(R.string.net_profit_margin), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.net_profit_margin_desc));
+        addRatioItem(getString(R.string.savings_ratio), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.savings_ratio_desc));
+    }
+
+    private void addRatioItem(String name, String value, String desc) {
+        View view = getLayoutInflater().inflate(R.layout.item_ratio, ratiosContainer, false);
+        ((TextView) view.findViewById(R.id.ratio_name)).setText(name);
+        ((TextView) view.findViewById(R.id.ratio_value)).setText(value);
+        ((TextView) view.findViewById(R.id.ratio_description)).setText(desc);
+        ratiosContainer.addView(view);
+        
+        View spacer = new View(requireContext());
+        spacer.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 24));
+        ratiosContainer.addView(spacer);
     }
 
     private String formatCurrency(BigDecimal amount) {

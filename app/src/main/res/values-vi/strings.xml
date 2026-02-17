@@ -162,7 +162,7 @@
     <string name="ledger_title">Xem Sổ cái</string>
     <string name="active_account_label">Tài khoản Hoạt động</string>
     <string name="balance_label">Số dư</string>
-    <string name="ref_acc_label">TK Đối ứng</string>
+    <string name="desc_acc_label">Mô Tả/TK</string>
     <string name="debit_label">Nợ</string>
     <string name="credit_label">Có</string>
     <string name="general_ledger">Sổ cái Tổng hợp</string>

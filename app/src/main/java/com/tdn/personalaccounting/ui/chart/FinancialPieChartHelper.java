@@ -2,61 +2,58 @@ package com.tdn.personalaccounting.ui.chart;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.widget.Toast;
 
-import androidx.core.content.ContextCompat;
-
 import com.github.mikephil.charting.charts.PieChart;
-import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
-import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.github.mikephil.charting.highlight.Highlight;
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 import com.github.mikephil.charting.utils.ColorTemplate;
-import com.tdn.personalaccounting.R;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class FinancialPieChartHelper {
 
-    public interface CurrencyFormatter {
-        String format(BigDecimal amount);
+    public interface ValueFormatterProvider {
+        String formatCurrency(BigDecimal value);
     }
 
-    public static void setup(PieChart pieChart, Context context, CurrencyFormatter formatter) {
-        int textColor = ContextCompat.getColor(context, R.color.chart_text_color);
+    public static void setup(PieChart chart, Context context, ValueFormatterProvider formatter) {
+        chart.setUsePercentValues(true);
+        chart.getDescription().setEnabled(false);
 
-        pieChart.setUsePercentValues(true);
-        pieChart.getDescription().setEnabled(false);
-        pieChart.setExtraOffsets(10, 10, 10, 10);
-        pieChart.setDragDecelerationFrictionCoef(0.95f);
-        pieChart.setDrawHoleEnabled(true);
-        pieChart.setHoleColor(Color.TRANSPARENT);
-        pieChart.setTransparentCircleColor(Color.WHITE);
-        pieChart.setTransparentCircleAlpha(60);
-        pieChart.setHoleRadius(40f);
-        pieChart.setTransparentCircleRadius(43f);
-        pieChart.setDrawCenterText(false);
-        pieChart.setRotationAngle(0);
-        pieChart.setRotationEnabled(true);
-        pieChart.setHighlightPerTapEnabled(true);
-        pieChart.setDrawEntryLabels(false);
+        // Increased offsets to accommodate labels outside the slices
+        chart.setExtraOffsets(5, 5, 5, 5);
 
-        pieChart.getLegend().setEnabled(false);
+        chart.setDragDecelerationFrictionCoef(0.95f);
+        chart.setDrawHoleEnabled(true);
+        chart.setHoleColor(Color.TRANSPARENT);
+        chart.setTransparentCircleColor(Color.WHITE);
+        chart.setTransparentCircleAlpha(110);
+        chart.setHoleRadius(50f);
+        chart.setTransparentCircleRadius(53f);
 
-        pieChart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
+        chart.setDrawCenterText(true);
+        chart.setRotationAngle(0);
+        chart.setRotationEnabled(true);
+        chart.setHighlightPerTapEnabled(true);
+        chart.getLegend().setEnabled(false);
+
+        // Enable entry labels (account names)
+        chart.setDrawEntryLabels(true);
+
+        chart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
             @Override
             public void onValueSelected(Entry e, Highlight h) {
-                if (e instanceof PieEntry) {
+                if (e instanceof PieEntry && formatter != null) {
                     PieEntry pe = (PieEntry) e;
-                    String label = pe.getData() instanceof String ? (String) pe.getData() : pe.getLabel();
-                    Toast.makeText(context, label + ": " + formatter.format(new BigDecimal(pe.getValue())), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, pe.getLabel() + ": " + formatter.formatCurrency(new BigDecimal(Float.toString(pe.getValue()))), Toast.LENGTH_SHORT).show();
                 }
             }
             @Override
@@ -65,37 +62,54 @@ public class FinancialPieChartHelper {
     }
 
     public static void updateData(PieChart chart, List<PieEntry> entries, String label, int textColor) {
-        if (entries.isEmpty()) {
-            chart.clear();
+        if (entries == null || entries.isEmpty()) {
+            chart.setData(null);
+            chart.invalidate();
             return;
         }
 
         PieDataSet dataSet = new PieDataSet(entries, label);
-        dataSet.setSliceSpace(2f);
-        dataSet.setSelectionShift(5f);
-        dataSet.setColors(getChartColors());
-        dataSet.setYValuePosition(PieDataSet.ValuePosition.OUTSIDE_SLICE);
-        dataSet.setXValuePosition(PieDataSet.ValuePosition.OUTSIDE_SLICE);
-        dataSet.setValueLinePart1OffsetPercentage(80f);
-        dataSet.setValueLinePart1Length(0.2f);
-        dataSet.setValueLinePart2Length(0.4f);
+        dataSet.setSliceSpace(3f);
+        dataSet.setSelectionShift(8f);
+
+        // Move labels outside for better visibility
+        dataSet.setXValuePosition(PieDataSet.ValuePosition.INSIDE_SLICE);
+        dataSet.setYValuePosition(PieDataSet.ValuePosition.INSIDE_SLICE);
+
+        // Enable value labels (percentages)
+        dataSet.setDrawValues(true);
+
+        // Style connector lines
         dataSet.setValueLineColor(textColor);
-        dataSet.setValueTextColor(textColor);
-        dataSet.setValueTextSize(11f);
+        dataSet.setValueLineWidth(1.5f);
+        dataSet.setValueLinePart1OffsetPercentage(80f);
+        dataSet.setValueLinePart1Length(0.4f);
+        dataSet.setValueLinePart2Length(0.4f);
+        dataSet.setUsingSliceColorAsValueLineColor(false);
 
-        PieData data = new PieData(dataSet);
-        data.setValueFormatter(new PercentFormatter(chart));
-        chart.setData(data);
-        chart.setEntryLabelColor(textColor);
-        chart.invalidate();
-    }
+        // Remove icons from the pie chart
+        dataSet.setDrawIcons(false);
 
-    public static List<Integer> getChartColors() {
-        List<Integer> colors = new ArrayList<>();
-        for (int c : ColorTemplate.MATERIAL_COLORS) colors.add(c);
+        ArrayList<Integer> colors = new ArrayList<>();
         for (int c : ColorTemplate.VORDIPLOM_COLORS) colors.add(c);
         for (int c : ColorTemplate.JOYFUL_COLORS) colors.add(c);
         for (int c : ColorTemplate.COLORFUL_COLORS) colors.add(c);
-        return colors;
+        for (int c : ColorTemplate.LIBERTY_COLORS) colors.add(c);
+        for (int c : ColorTemplate.PASTEL_COLORS) colors.add(c);
+        dataSet.setColors(colors);
+
+        // Styling for entry labels (account names)
+        chart.setEntryLabelColor(textColor);
+        chart.setEntryLabelTextSize(11f);
+        chart.setEntryLabelTypeface(Typeface.DEFAULT_BOLD);
+
+        PieData data = new PieData(dataSet);
+        data.setValueTextSize(11f);
+        data.setValueTextColor(textColor);
+        data.setValueTypeface(Typeface.DEFAULT_BOLD);
+
+        chart.setData(data);
+        chart.highlightValues(null);
+        chart.invalidate();
     }
 }

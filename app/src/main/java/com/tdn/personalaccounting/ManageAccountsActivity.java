@@ -2,18 +2,15 @@ package com.tdn.personalaccounting;
 
 import android.os.Bundle;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.Fragment;
-import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.tdn.personalaccounting.adapter.pager.AccountPagerAdapter;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.ui.AddEditAccountDialogFragment;
-import com.tdn.personalaccounting.ui.settings.AccountListFragment;
 
 public class ManageAccountsActivity extends BaseActivity {
 
@@ -47,22 +44,5 @@ public class ManageAccountsActivity extends BaseActivity {
             AddEditAccountDialogFragment.newInstance(-1, currentType.name())
                     .show(getSupportFragmentManager(), "add_account");
         });
-    }
-
-    private static class AccountPagerAdapter extends FragmentStateAdapter {
-        public AccountPagerAdapter(@NonNull ManageAccountsActivity activity) {
-            super(activity);
-        }
-
-        @NonNull
-        @Override
-        public Fragment createFragment(int position) {
-            return AccountListFragment.newInstance(Account.AccountType.values()[position]);
-        }
-
-        @Override
-        public int getItemCount() {
-            return Account.AccountType.values().length;
-        }
     }
 }

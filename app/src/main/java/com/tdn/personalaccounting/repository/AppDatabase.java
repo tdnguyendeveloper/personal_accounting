@@ -17,7 +17,7 @@ import com.tdn.personalaccounting.repository.dao.AccountTranslationDao;
 import com.tdn.personalaccounting.repository.dao.JournalEntryDao;
 import com.tdn.personalaccounting.repository.dao.TransactionDao;
 
-@Database(entities = {Account.class, Transaction.class, JournalEntry.class, AccountTranslation.class}, version = 2)
+@Database(entities = {Account.class, Transaction.class, JournalEntry.class, AccountTranslation.class}, version = 6)
 @TypeConverters({BigDecimalConverter.class, DateConverter.class, AccountTypeConverter.class, EntryTypeConverter.class})
 public abstract class AppDatabase extends RoomDatabase {
     public abstract AccountDao accountDao();

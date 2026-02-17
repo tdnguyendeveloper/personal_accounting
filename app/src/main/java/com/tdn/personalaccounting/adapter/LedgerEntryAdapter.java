@@ -1,6 +1,11 @@
 package com.tdn.personalaccounting.adapter;
 
 import android.content.Context;
+import android.graphics.Typeface;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,7 +30,7 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         void onItemClick(long transactionId);
     }
 
-    private List<Object> items = new ArrayList<>();
+    private List<LedgerEntry> items = new ArrayList<>();
     private final LayoutInflater inflater;
     private OnItemClickListener listener;
 
@@ -54,24 +59,39 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        LedgerEntry entry = (LedgerEntry) items.get(position);
+        LedgerEntry entry = items.get(position);
         LedgerItemViewHolder vh = (LedgerItemViewHolder) holder;
 
-        SimpleDateFormat sdf = new SimpleDateFormat("MMM dd", Locale.getDefault());
-        vh.date.setText(sdf.format(entry.date));
+        // Date format: Day in bold, Month/Year small below
+        SimpleDateFormat daySdf = new SimpleDateFormat("dd", Locale.getDefault());
+        SimpleDateFormat monthYearSdf = new SimpleDateFormat("MMM\nyyyy", Locale.getDefault());
         
-        // Show the corresponding (offset) account name instead of the description
-        vh.description.setText(entry.offsetAccountName != null ? entry.offsetAccountName : entry.description);
-
-        if (entry.journalEntry.getType() == JournalEntry.EntryType.DEBIT) {
-            vh.debit.setText(formatCurrency(entry.journalEntry.getAmount()));
-            vh.credit.setText("");
+        String day = daySdf.format(entry.date);
+        String monthYear = monthYearSdf.format(entry.date);
+        SpannableString dateSpannable = new SpannableString(day + "\n" + monthYear);
+        dateSpannable.setSpan(new StyleSpan(Typeface.BOLD), 0, day.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        dateSpannable.setSpan(new RelativeSizeSpan(0.7f), day.length(), dateSpannable.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        vh.date.setText(dateSpannable);
+        
+        vh.description.setText(entry.description);
+        
+        // Ref: Account type prefix + translated account name
+        if (entry.offsetAccountTypePrefix != null && !entry.offsetAccountTypePrefix.isEmpty()) {
+            vh.ref.setText(String.format("%s: %s", entry.offsetAccountTypePrefix, entry.offsetAccountName));
+            vh.ref.setVisibility(View.VISIBLE);
         } else {
-            vh.debit.setText("");
-            vh.credit.setText(formatCurrency(entry.journalEntry.getAmount()));
+            vh.ref.setText(entry.offsetAccountName);
         }
 
-        vh.balance.setText(formatCurrency(entry.runningBalance));
+        if (entry.journalEntry.getType() == JournalEntry.EntryType.DEBIT) {
+            vh.debit.setText(formatValue(entry.journalEntry.getAmount()));
+            vh.credit.setText("—");
+        } else {
+            vh.debit.setText("—");
+            vh.credit.setText(formatValue(entry.journalEntry.getAmount()));
+        }
+
+        vh.balance.setText(formatValue(entry.runningBalance));
 
         vh.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -80,8 +100,9 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         });
     }
 
-    private String formatCurrency(BigDecimal amount) {
-        return String.format(Locale.getDefault(), "$%.2f", amount != null ? amount : BigDecimal.ZERO);
+    private String formatValue(BigDecimal amount) {
+        if (amount == null) return "0.00";
+        return String.format(Locale.getDefault(), "%,.2f", amount.abs());
     }
 
     @Override
@@ -90,12 +111,13 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     }
 
     static class LedgerItemViewHolder extends RecyclerView.ViewHolder {
-        TextView date, description, debit, credit, balance;
+        TextView date, description, ref, debit, credit, balance;
 
         public LedgerItemViewHolder(@NonNull View itemView) {
             super(itemView);
             date = itemView.findViewById(R.id.ledger_date);
             description = itemView.findViewById(R.id.ledger_description);
+            ref = itemView.findViewById(R.id.ledger_ref);
             debit = itemView.findViewById(R.id.ledger_debit);
             credit = itemView.findViewById(R.id.ledger_credit);
             balance = itemView.findViewById(R.id.ledger_balance);

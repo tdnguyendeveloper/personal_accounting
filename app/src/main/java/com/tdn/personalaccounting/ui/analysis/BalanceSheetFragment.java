@@ -1,9 +1,10 @@
-package com.tdn.personalaccounting.ui.dashboard;
+package com.tdn.personalaccounting.ui.analysis;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -21,6 +22,7 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.AccountWithBalance;
 import com.tdn.personalaccounting.ui.chart.FinancialBarChartHelper;
 import com.tdn.personalaccounting.ui.chart.FinancialPieChartHelper;
+import com.tdn.personalaccounting.util.IconUtils;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 
 import java.math.BigDecimal;
@@ -35,7 +37,7 @@ public class BalanceSheetFragment extends Fragment {
     private HorizontalBarChart financialStatusChart;
     private PieChart assetsPieChart, liabilitiesPieChart;
     private TextView totalAssetsText, totalLiabilitiesEquityText, equityText;
-    private LinearLayout assetsContainer, liabilitiesContainer;
+    private LinearLayout assetsContainer, liabilitiesContainer, ratiosContainer;
 
     @Nullable
     @Override
@@ -62,6 +64,7 @@ public class BalanceSheetFragment extends Fragment {
         equityText = view.findViewById(R.id.balance_sheet_equity);
         assetsContainer = view.findViewById(R.id.assets_container);
         liabilitiesContainer = view.findViewById(R.id.liabilities_container);
+        ratiosContainer = view.findViewById(R.id.bs_ratios_container);
     }
 
     private void setupCharts() {
@@ -79,14 +82,17 @@ public class BalanceSheetFragment extends Fragment {
         viewModel.getTotalAssets().observe(getViewLifecycleOwner(), ta -> {
             updateBarChart();
             totalAssetsText.setText(formatCurrency(ta));
+            updateRatios();
         });
         viewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), tl -> {
             updateBarChart();
             updateTotalLiabilitiesEquity();
+            updateRatios();
         });
         viewModel.getTotalEquity().observe(getViewLifecycleOwner(), te -> {
             equityText.setText(formatCurrency(te));
             updateTotalLiabilitiesEquity();
+            updateRatios();
         });
 
         viewModel.getAssetAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
@@ -128,7 +134,12 @@ public class BalanceSheetFragment extends Fragment {
         if (list != null) {
             for (AccountWithBalance acc : list) {
                 if (acc.balance.compareTo(BigDecimal.ZERO) != 0) {
-                    entries.add(new PieEntry(acc.balance.abs().floatValue(), acc.translatedName));
+                    PieEntry entry = new PieEntry(acc.balance.abs().floatValue(), acc.translatedName);
+                    entry.setIcon(IconUtils.getAccountIcon(requireContext(), 
+                            acc.account.getSvgPathData(), 
+                            acc.account.getIconResourceId(requireContext()),
+                            acc.account.getType()));
+                    entries.add(entry);
                 }
             }
         }
@@ -142,8 +153,53 @@ public class BalanceSheetFragment extends Fragment {
             View itemView = getLayoutInflater().inflate(R.layout.item_balance_sheet_account, container, false);
             ((TextView) itemView.findViewById(R.id.account_name)).setText(acc.translatedName);
             ((TextView) itemView.findViewById(R.id.account_balance)).setText(formatCurrency(acc.balance));
+            
+            ImageView iconView = itemView.findViewById(R.id.account_icon);
+            if (iconView != null) {
+                iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), 
+                        acc.account.getSvgPathData(), 
+                        acc.account.getIconResourceId(requireContext()),
+                        acc.account.getType()));
+            }
+            
             container.addView(itemView);
         }
+    }
+
+    private void updateRatios() {
+        ratiosContainer.removeAllViews();
+        BigDecimal assets = viewModel.getTotalAssets().getValue();
+        BigDecimal liabilities = viewModel.getTotalLiabilities().getValue();
+        BigDecimal equity = viewModel.getTotalEquity().getValue();
+
+        if (assets == null || liabilities == null || equity == null) return;
+
+        if (liabilities.compareTo(BigDecimal.ZERO) != 0) {
+            BigDecimal currentRatio = assets.divide(liabilities, 2, RoundingMode.HALF_UP);
+            addRatioItem(getString(R.string.current_ratio), String.format(Locale.getDefault(), "%.2f", currentRatio.floatValue()), getString(R.string.current_ratio_desc));
+        }
+
+        if (assets.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal debtToAssets = liabilities.multiply(new BigDecimal(100)).divide(assets, 2, RoundingMode.HALF_UP);
+            addRatioItem(getString(R.string.debt_to_assets), String.format(Locale.getDefault(), "%.1f%%", debtToAssets.floatValue()), getString(R.string.debt_to_assets_desc));
+        }
+
+        if (equity.compareTo(BigDecimal.ZERO) != 0) {
+            BigDecimal debtToEquity = liabilities.divide(equity, 2, RoundingMode.HALF_UP);
+            addRatioItem(getString(R.string.debt_to_equity), String.format(Locale.getDefault(), "%.2f", debtToEquity.floatValue()), getString(R.string.debt_to_equity_desc));
+        }
+    }
+
+    private void addRatioItem(String name, String value, String desc) {
+        View view = getLayoutInflater().inflate(R.layout.item_ratio, ratiosContainer, false);
+        ((TextView) view.findViewById(R.id.ratio_name)).setText(name);
+        ((TextView) view.findViewById(R.id.ratio_value)).setText(value);
+        ((TextView) view.findViewById(R.id.ratio_description)).setText(desc);
+        ratiosContainer.addView(view);
+        
+        View spacer = new View(requireContext());
+        spacer.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 24));
+        ratiosContainer.addView(spacer);
     }
 
     private void updateTotalLiabilitiesEquity() {

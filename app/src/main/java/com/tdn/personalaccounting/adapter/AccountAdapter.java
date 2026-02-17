@@ -3,6 +3,7 @@ package com.tdn.personalaccounting.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -11,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.util.IconUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,8 +79,15 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             ((HeaderViewHolder) holder).titleTextView.setText(type.getDisplayName(holder.itemView.getContext()));
         } else if (holder instanceof AccountViewHolder) {
             AccountWithTranslation awt = (AccountWithTranslation) items.get(position);
-            ((AccountViewHolder) holder).nameTextView.setText(awt.translatedName);
-            ((AccountViewHolder) holder).itemView.setOnClickListener(v -> listener.onAccountClick(awt));
+            AccountViewHolder avh = (AccountViewHolder) holder;
+            avh.nameTextView.setText(awt.translatedName);
+            
+            avh.iconView.setImageDrawable(IconUtils.getAccountIcon(avh.itemView.getContext(),
+                    awt.account.getSvgPathData(),
+                    awt.account.getIconResourceId(avh.itemView.getContext()),
+                    awt.account.getType()));
+            
+            avh.itemView.setOnClickListener(v -> listener.onAccountClick(awt));
         }
     }
 
@@ -98,10 +107,12 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     public static class AccountViewHolder extends RecyclerView.ViewHolder {
         TextView nameTextView;
+        ImageView iconView;
 
         public AccountViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.account_name);
+            iconView = itemView.findViewById(R.id.account_icon);
         }
     }
 }

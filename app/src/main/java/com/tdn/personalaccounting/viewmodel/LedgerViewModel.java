@@ -98,7 +98,7 @@ public class LedgerViewModel extends AndroidViewModel {
 
         if (list == null) return data;
 
-        Map<Long, String> accountNames = getAccountNamesMap();
+        Map<Long, AccountWithTranslation> accountMap = getAccountMap();
         BigDecimal totalDebits = BigDecimal.ZERO;
         BigDecimal totalCredits = BigDecimal.ZERO;
 
@@ -111,7 +111,13 @@ public class LedgerViewModel extends AndroidViewModel {
                 }
                 
                 LedgerEntry le = new LedgerEntry(je, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
-                le.offsetAccountName = accountNames.getOrDefault(je.getAccountId(), "Unknown");
+                AccountWithTranslation awt = accountMap.get(je.getAccountId());
+                if (awt != null) {
+                    le.offsetAccountName = awt.translatedName;
+                    le.offsetAccountTypePrefix = getTypePrefix(awt.account.getType());
+                } else {
+                    le.offsetAccountName = "Unknown";
+                }
                 le.runningBalance = BigDecimal.ZERO;
                 data.entries.add(le);
             }
@@ -135,7 +141,7 @@ public class LedgerViewModel extends AndroidViewModel {
         Account account = db.accountDao().getById(accountId);
         if (account == null) return data;
 
-        Map<Long, String> accountNames = getAccountNamesMap();
+        Map<Long, AccountWithTranslation> accountMap = getAccountMap();
         BigDecimal openingBalance;
         
         if (account.getType() == Account.AccountType.INCOME || account.getType() == Account.AccountType.EXPENSE) {
@@ -162,7 +168,7 @@ public class LedgerViewModel extends AndroidViewModel {
                     else totalCredits = totalCredits.add(je.getAmount());
 
                     LedgerEntry le = new LedgerEntry(je, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
-                    le.offsetAccountName = getOffsetAccountName(t, accountId, accountNames);
+                    populateOffsetInfo(le, t, accountId, accountMap);
                     le.runningBalance = runningBalance;
                     data.entries.add(le);
                 }
@@ -177,25 +183,46 @@ public class LedgerViewModel extends AndroidViewModel {
         return data;
     }
 
-    private Map<Long, String> getAccountNamesMap() {
+    private Map<Long, AccountWithTranslation> getAccountMap() {
         String locale = Locale.getDefault().getLanguage();
         List<AccountWithTranslation> all = db.accountDao().getAllWithTranslationSync(locale);
-        Map<Long, String> map = new HashMap<>();
-        if (all != null) for (AccountWithTranslation a : all) map.put(a.account.getId(), a.translatedName);
+        Map<Long, AccountWithTranslation> map = new HashMap<>();
+        if (all != null) for (AccountWithTranslation a : all) map.put(a.account.getId(), a);
         return map; 
     }
 
-    private String getOffsetAccountName(TransactionWithJournalEntries t, long accountId, Map<Long, String> nameMap) {
-        List<String> offsets = new ArrayList<>();
+    private void populateOffsetInfo(LedgerEntry le, TransactionWithJournalEntries t, long accountId, Map<Long, AccountWithTranslation> accountMap) {
+        List<AccountWithTranslation> offsets = new ArrayList<>();
         for (JournalEntry je : t.journalEntries) {
             if (je.getAccountId() != accountId) {
-                String name = nameMap.get(je.getAccountId());
-                if (name != null) offsets.add(name);
+                AccountWithTranslation awt = accountMap.get(je.getAccountId());
+                if (awt != null) offsets.add(awt);
             }
         }
-        if (offsets.isEmpty()) return "Opening Balance";
-        if (offsets.size() > 2) return "Multiple Accounts";
-        return String.join(", ", offsets);
+        if (offsets.isEmpty()) {
+            le.offsetAccountName = "Opening Balance";
+        } else if (offsets.size() > 2) {
+            le.offsetAccountName = "Multiple Accounts";
+        } else {
+            List<String> names = new ArrayList<>();
+            List<String> prefixes = new ArrayList<>();
+            for (AccountWithTranslation a : offsets) {
+                names.add(a.translatedName);
+                prefixes.add(getTypePrefix(a.account.getType()));
+            }
+            le.offsetAccountName = String.join(", ", names);
+            le.offsetAccountTypePrefix = String.join(", ", prefixes);
+        }
+    }
+
+    private String getTypePrefix(Account.AccountType type) {
+        switch (type) {
+            case INCOME: return "INC";
+            case EXPENSE: return "EXP";
+            case CURRENT_ASSET: case FIX_ASSET: return "AST";
+            case CURRENT_LIABILITY: case LONG_TERM_LIABILITY: return "LIA";
+            default: return "";
+        }
     }
 
     private BigDecimal updateBalance(BigDecimal current, JournalEntry entry, Account.AccountType type) {

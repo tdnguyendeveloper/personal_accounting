@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.ui.journal;
+package com.tdn.personalaccounting.ui.ledger;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;

@@ -20,6 +20,7 @@ public class TransactionDataHelper {
         cal.set(Calendar.DAY_OF_MONTH, 1);
         Date openingDate = cal.getTime();
 
+        addSimpleTransaction(generalLedger, "Initial Cash", ids.cashWallet, ids.ownerFund, new BigDecimal("100"), openingDate);
         addSimpleTransaction(generalLedger, "Initial Checking Balance", ids.checking, ids.ownerFund, new BigDecimal("5000"), openingDate);
         addSimpleTransaction(generalLedger, "Initial Savings Balance", ids.savings, ids.ownerFund, new BigDecimal("10000"), openingDate);
 
@@ -40,6 +41,10 @@ public class TransactionDataHelper {
             // Rent on the 3rd
             mCal.set(Calendar.DAY_OF_MONTH, 3);
             addSimpleTransaction(generalLedger, "Rent Payment", ids.rent, ids.checking, new BigDecimal("1200"), mCal.getTime());
+
+            // ATM Withdrawal on the 5th
+            mCal.set(Calendar.DAY_OF_MONTH, 5);
+            addSimpleTransaction(generalLedger, "ATM Withdrawal", ids.cashWallet, ids.checking, new BigDecimal("300"), mCal.getTime());
 
             // Insurance on the 10th
             mCal.set(Calendar.DAY_OF_MONTH, 10);
@@ -78,12 +83,16 @@ public class TransactionDataHelper {
         rCal.add(Calendar.DAY_OF_YEAR, -5);
         addSimpleTransaction(generalLedger, "Weekend Trip", ids.entertainment, ids.checking, new BigDecimal("450"), rCal.getTime());
 
+        rCal.add(Calendar.DAY_OF_YEAR, -4);
+        addSimpleTransaction(generalLedger, "Laundry", ids.utilities, ids.cashWallet, new BigDecimal("15"), rCal.getTime());
+
         rCal.add(Calendar.DAY_OF_YEAR, -2);
         addSimpleTransaction(generalLedger, "Freelance Project", ids.checking, ids.freelance, new BigDecimal("800"), rCal.getTime());
 
         rCal.add(Calendar.DAY_OF_YEAR, -1);
         addSimpleTransaction(generalLedger, "New Clothes", ids.shopping, ids.creditCard, new BigDecimal("120"), rCal.getTime());
 
+        addSimpleTransaction(generalLedger, "Coffee", ids.dining, ids.cashWallet, new BigDecimal("5.50"), new Date());
         addSimpleTransaction(generalLedger, "Dinner Out", ids.dining, ids.checking, new BigDecimal("85"), new Date());
 
         // --- 6. Transfers & Debt Payments ---

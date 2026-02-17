@@ -1,8 +1,11 @@
-package com.tdn.personalaccounting.ui.analysis;
+package com.tdn.personalaccounting.adapter.pager;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
+
+import com.tdn.personalaccounting.ui.analysis.BalanceSheetFragment;
+import com.tdn.personalaccounting.ui.analysis.ProfitLossFragment;
 
 public class AnalysisPagerAdapter extends FragmentStateAdapter {
 
@@ -13,7 +16,7 @@ public class AnalysisPagerAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        return position == 0 ? new BalanceSheetAnalysisFragment() : new ProfitLossAnalysisFragment();
+        return position == 0 ? new BalanceSheetFragment() : new ProfitLossFragment();
     }
 
     @Override

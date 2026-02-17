@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.ui;
+package com.tdn.personalaccounting.ui.ledger;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,9 +15,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.ui.dashboard.DashboardFilterController;
-import com.tdn.personalaccounting.ui.dashboard.LedgerFragment;
-import com.tdn.personalaccounting.ui.journal.TransactionListFragment;
+import com.tdn.personalaccounting.ui.FinancialFilterController;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
@@ -25,7 +23,7 @@ import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
 public class LedgerContainerFragment extends Fragment {
 
-    private DashboardFilterController filterController;
+    private FinancialFilterController filterController;
 
     @Nullable
     @Override
@@ -43,7 +41,7 @@ public class LedgerContainerFragment extends Fragment {
         BalanceSheetViewModel balanceSheetViewModel = provider.get(BalanceSheetViewModel.class);
         GeneralLedgerSummaryViewModel glSummaryViewModel = provider.get(GeneralLedgerSummaryViewModel.class);
 
-        filterController = new DashboardFilterController(this, journalViewModel, profitLossViewModel, balanceSheetViewModel, glSummaryViewModel);
+        filterController = new FinancialFilterController(this, journalViewModel, profitLossViewModel, balanceSheetViewModel, glSummaryViewModel);
         filterController.setup(view, getViewLifecycleOwner());
 
         setupViewPager(view);
@@ -55,7 +53,7 @@ public class LedgerContainerFragment extends Fragment {
             @NonNull
             @Override
             public Fragment createFragment(int position) {
-                return position == 0 ? new TransactionListFragment() : new LedgerFragment();
+                return position == 0 ? new LedgerFragment() : new TransactionListFragment() ;
             }
 
             @Override
@@ -66,7 +64,7 @@ public class LedgerContainerFragment extends Fragment {
 
         TabLayout tabLayout = view.findViewById(R.id.ledger_tab_layout);
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            tab.setText(position == 0 ? R.string.tab_journal : R.string.tab_ledger);
+            tab.setText(position == 0 ? R.string.tab_ledger : R.string.tab_journal);
         }).attach();
 
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
