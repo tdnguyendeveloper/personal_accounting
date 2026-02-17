@@ -9,28 +9,42 @@ import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.adapter.IconAdapter;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.repository.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.AccountIcon;
 import com.tdn.personalaccounting.repository.entity.AccountTranslation;
+import com.tdn.personalaccounting.util.AccountIconLibrary;
+import com.tdn.personalaccounting.util.IconUtils;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class AddEditAccountDialogFragment extends DialogFragment {
 
     private EditText nameEditText, nameEnEditText, nameViEditText;
     private Spinner typeSpinner;
+    private ImageView selectedIconView;
+    private Button selectIconButton;
+    private AccountIcon selectedIcon;
+
     private Button saveButton;
     private Button cancelButton;
     private long accountId = -1;
     private String defaultTypeStr = null;
+
+    private List<AccountIcon> iconList;
 
     public static AddEditAccountDialogFragment newInstance(long accountId, String defaultType) {
         AddEditAccountDialogFragment fragment = new AddEditAccountDialogFragment();
@@ -55,6 +69,8 @@ public class AddEditAccountDialogFragment extends DialogFragment {
         nameEnEditText = view.findViewById(R.id.account_name_en_edit_text);
         nameViEditText = view.findViewById(R.id.account_name_vi_edit_text);
         typeSpinner = view.findViewById(R.id.account_type_spinner);
+        selectedIconView = view.findViewById(R.id.selected_icon_view);
+        selectIconButton = view.findViewById(R.id.select_icon_button);
         saveButton = view.findViewById(R.id.save_button);
         cancelButton = view.findViewById(R.id.cancel_button);
 
@@ -63,27 +79,66 @@ public class AddEditAccountDialogFragment extends DialogFragment {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         typeSpinner.setAdapter(adapter);
 
-        if (getArguments() != null) {
-            accountId = getArguments().getLong("account_id", -1);
-            defaultTypeStr = getArguments().getString("default_account_type");
-        }
+        selectIconButton.setOnClickListener(v -> showIconPickerDialog());
 
-        if (accountId != -1) {
-            loadAccountData();
-        } else if (defaultTypeStr != null) {
-            try {
-                Account.AccountType defaultType = Account.AccountType.valueOf(defaultTypeStr);
-                for (int i = 0; i < Account.AccountType.values().length; i++) {
-                    if (Account.AccountType.values()[i] == defaultType) {
-                        typeSpinner.setSelection(i);
-                        break;
+        CompletableFuture.runAsync(() -> {
+            iconList = DatabaseClient.getInstance(getContext()).getAppDatabase().accountIconDao().getAll();
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    if (getArguments() != null) {
+                        accountId = getArguments().getLong("account_id", -1);
+                        defaultTypeStr = getArguments().getString("default_account_type");
                     }
-                }
-            } catch (IllegalArgumentException ignored) {}
-        }
+
+                    if (accountId != -1) {
+                        loadAccountData();
+                    } else {
+                        updateSelectedIcon(iconList.get(0));
+                        if (defaultTypeStr != null) {
+                            try {
+                                Account.AccountType defaultType = Account.AccountType.valueOf(defaultTypeStr);
+                                for (int i = 0; i < Account.AccountType.values().length; i++) {
+                                    if (Account.AccountType.values()[i] == defaultType) {
+                                        typeSpinner.setSelection(i);
+                                        break;
+                                    }
+                                }
+                            } catch (IllegalArgumentException ignored) {
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
 
         saveButton.setOnClickListener(v -> saveAccount());
         cancelButton.setOnClickListener(v -> dismiss());
+    }
+
+    private void showIconPickerDialog() {
+        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_icon_picker, null);
+        RecyclerView recyclerView = dialogView.findViewById(R.id.icons_grid);
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setView(dialogView)
+                .create();
+
+        IconAdapter iconAdapter = new IconAdapter(iconList, icon -> {
+            updateSelectedIcon(icon);
+            dialog.dismiss();
+        });
+        if (selectedIcon != null) iconAdapter.setSelectedIcon(selectedIcon.getName());
+
+        recyclerView.setAdapter(iconAdapter);
+        dialogView.findViewById(R.id.close_button).setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+    }
+
+    private void updateSelectedIcon(AccountIcon icon) {
+        selectedIcon = icon;
+        selectedIconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), icon.getSvgPath(), icon.getResId()));
     }
 
     @Override
@@ -100,15 +155,22 @@ public class AddEditAccountDialogFragment extends DialogFragment {
     private void loadAccountData() {
         CompletableFuture.runAsync(() -> {
             Account account = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(accountId);
+            AccountIcon icon = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountIconDao().getById(account.getIconId());
             String enName = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().getTranslation(accountId, "en");
             String viName = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().getTranslation(accountId, "vi");
-            
+
             if (account != null && isAdded()) {
                 requireActivity().runOnUiThread(() -> {
                     nameEditText.setText(account.getName());
                     if (enName != null) nameEnEditText.setText(enName);
                     if (viName != null) nameViEditText.setText(viName);
                     typeSpinner.setSelection(account.getType().ordinal());
+
+                    if (icon != null) {
+                        updateSelectedIcon(icon);
+                    } else {
+                        updateSelectedIcon(iconList.get(0));
+                    }
                 });
             }
         });
@@ -119,6 +181,7 @@ public class AddEditAccountDialogFragment extends DialogFragment {
         String enName = nameEnEditText.getText().toString().trim();
         String viName = nameViEditText.getText().toString().trim();
         Account.AccountType type = (Account.AccountType) typeSpinner.getSelectedItem();
+        long iconId = selectedIcon != null ? selectedIcon.getId() : 0;
 
         if (name.isEmpty()) {
             Toast.makeText(requireContext(), R.string.please_fill_all_fields, Toast.LENGTH_SHORT).show();
@@ -128,19 +191,18 @@ public class AddEditAccountDialogFragment extends DialogFragment {
         CompletableFuture.runAsync(() -> {
             long id = accountId;
             if (id == -1) {
-                Account newAccount = new Account();
-                newAccount.setName(name);
-                newAccount.setType(type);
+                Account newAccount = new Account(0, name, null, type, iconId);
                 id = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().insert(newAccount);
             } else {
                 Account account = DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().getById(id);
                 if (account != null) {
                     account.setName(name);
                     account.setType(type);
+                    account.setIconId(iconId);
                     DatabaseClient.getInstance(requireContext()).getAppDatabase().accountDao().update(account);
                 }
             }
-            
+
             DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().insert(new AccountTranslation(id, "en", enName.isEmpty() ? name : enName));
             DatabaseClient.getInstance(requireContext()).getAppDatabase().accountTranslationDao().insert(new AccountTranslation(id, "vi", viName.isEmpty() ? name : viName));
 

@@ -2,6 +2,7 @@ package com.tdn.personalaccounting.repository;
 
 import com.tdn.personalaccounting.model.AccountSummary;
 import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.entity.AccountIcon;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.Transaction;
 
@@ -83,7 +84,7 @@ public class GeneralLedger {
         return totalBalance;
     }
 
-    public AccountSummary getAccountSummary(long accountId, String translatedName, Date startDate, Date endDate) {
+    public AccountSummary getAccountSummary(long accountId, String translatedName, Date startDate, Date endDate, AccountIcon icon) {
         Account account = db.accountDao().getById(accountId);
         if (account == null) return null;
 
@@ -108,7 +109,7 @@ public class GeneralLedger {
 
         BigDecimal closingBalance = calculateClosingBalance(account, openingBalance, debitTotal, creditTotal);
         
-        return new AccountSummary(account, translatedName, openingBalance, debitTotal, creditTotal, closingBalance);
+        return new AccountSummary(account, translatedName, openingBalance, debitTotal, creditTotal, closingBalance, icon);
     }
 
     private BigDecimal calculateClosingBalance(Account account, BigDecimal opening, BigDecimal debits, BigDecimal credits) {

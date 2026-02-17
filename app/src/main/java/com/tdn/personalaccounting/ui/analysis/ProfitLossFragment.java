@@ -130,11 +130,7 @@ public class ProfitLossFragment extends Fragment {
                 float val = summary.getTotalAmount().abs().floatValue();
                 if (val > 0) {
                     PieEntry entry = new PieEntry(val, summary.getCategoryName());
-                    int resId = 0;
-                    if (summary.getIconName() != null) {
-                        resId = requireContext().getResources().getIdentifier(summary.getIconName(), "drawable", requireContext().getPackageName());
-                    }
-                    entry.setIcon(IconUtils.getAccountIcon(requireContext(), summary.getSvgPathData(), resId, type));
+                    entry.setIcon(IconUtils.getAccountIcon(requireContext(), summary.getSvgPathData(), summary.getIconResId(), type));
                     entries.add(entry);
                 }
             }
@@ -152,11 +148,7 @@ public class ProfitLossFragment extends Fragment {
             
             ImageView iconView = itemView.findViewById(R.id.account_icon);
             if (iconView != null) {
-                int resId = 0;
-                if (summary.getIconName() != null) {
-                    resId = requireContext().getResources().getIdentifier(summary.getIconName(), "drawable", requireContext().getPackageName());
-                }
-                iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), summary.getSvgPathData(), resId, type));
+                iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), summary.getSvgPathData(), summary.getIconResId(), type));
             }
             
             container.addView(itemView);

@@ -135,9 +135,12 @@ public class BalanceSheetFragment extends Fragment {
             for (AccountWithBalance acc : list) {
                 if (acc.balance.compareTo(BigDecimal.ZERO) != 0) {
                     PieEntry entry = new PieEntry(acc.balance.abs().floatValue(), acc.translatedName);
-                    entry.setIcon(IconUtils.getAccountIcon(requireContext(), 
-                            acc.account.getSvgPathData(), 
-                            acc.account.getIconResourceId(requireContext()),
+                    String svgPath = (acc.icon != null) ? acc.icon.getSvgPath() : null;
+                    int resId = (acc.icon != null) ? acc.icon.getResId() : R.drawable.ic_account_circle;
+
+                    entry.setIcon(IconUtils.getAccountIcon(requireContext(),
+                            svgPath,
+                            resId,
                             acc.account.getType()));
                     entries.add(entry);
                 }
@@ -153,15 +156,18 @@ public class BalanceSheetFragment extends Fragment {
             View itemView = getLayoutInflater().inflate(R.layout.item_balance_sheet_account, container, false);
             ((TextView) itemView.findViewById(R.id.account_name)).setText(acc.translatedName);
             ((TextView) itemView.findViewById(R.id.account_balance)).setText(formatCurrency(acc.balance));
-            
+
             ImageView iconView = itemView.findViewById(R.id.account_icon);
             if (iconView != null) {
-                iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), 
-                        acc.account.getSvgPathData(), 
-                        acc.account.getIconResourceId(requireContext()),
+                String svgPath = (acc.icon != null) ? acc.icon.getSvgPath() : null;
+                int resId = (acc.icon != null) ? acc.icon.getResId() : R.drawable.ic_account_circle;
+
+                iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(),
+                        svgPath,
+                        resId,
                         acc.account.getType()));
             }
-            
+
             container.addView(itemView);
         }
     }

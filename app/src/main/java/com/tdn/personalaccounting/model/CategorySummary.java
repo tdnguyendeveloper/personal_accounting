@@ -6,14 +6,14 @@ public class CategorySummary {
     private final long accountId;
     private final String categoryName;
     private final BigDecimal totalAmount;
-    private final String iconName;
+    private final int iconResId;
     private final String svgPathData;
 
-    public CategorySummary(long accountId, String categoryName, BigDecimal totalAmount, String iconName, String svgPathData) {
+    public CategorySummary(long accountId, String categoryName, BigDecimal totalAmount, int iconResId, String svgPathData) {
         this.accountId = accountId;
         this.categoryName = categoryName;
         this.totalAmount = totalAmount;
-        this.iconName = iconName;
+        this.iconResId = iconResId;
         this.svgPathData = svgPathData;
     }
 
@@ -29,8 +29,8 @@ public class CategorySummary {
         return totalAmount;
     }
 
-    public String getIconName() {
-        return iconName;
+    public int getIconResId() {
+        return iconResId;
     }
 
     public String getSvgPathData() {

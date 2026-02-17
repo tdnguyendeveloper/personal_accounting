@@ -89,7 +89,7 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
             if (accounts != null) for (AccountWithTranslation awt : accounts) {
                 Account a = awt.account;
                 for (Account.AccountType t : types) if (a.getType() == t) {
-                    res.add(generalLedger.getAccountSummary(a.getId(), awt.translatedName, start, end));
+                    res.add(generalLedger.getAccountSummary(a.getId(), awt.translatedName, start, end, awt.icon));
                     break;
                 }
             }

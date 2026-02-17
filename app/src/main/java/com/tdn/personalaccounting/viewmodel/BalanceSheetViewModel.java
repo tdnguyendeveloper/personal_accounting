@@ -123,7 +123,7 @@ public class BalanceSheetViewModel extends AndroidViewModel {
                     Account a = awt.account;
                     boolean match = isAsset ? (a.getType() == Account.AccountType.CURRENT_ASSET || a.getType() == Account.AccountType.FIX_ASSET)
                                             : (a.getType() == Account.AccountType.CURRENT_LIABILITY || a.getType() == Account.AccountType.LONG_TERM_LIABILITY);
-                    if (match) res.add(new AccountWithBalance(a, awt.translatedName, generalLedger.getBalanceForAccountAtDate(a.getId(), asOfDate)));
+                    if (match) res.add(new AccountWithBalance(a, awt.translatedName, generalLedger.getBalanceForAccountAtDate(a.getId(), asOfDate), awt.icon));
                 }
             }
             return res;

@@ -14,8 +14,7 @@ public class Account {
     private String name;
     private String nameKey;
     private AccountType type;
-    private String iconName;
-    private String svgPathData;
+    private long iconId;
 
     public enum AccountType {
         CURRENT_ASSET,
@@ -41,20 +40,19 @@ public class Account {
     public Account() {}
 
     public Account(long id, String name, String nameKey, AccountType type) {
-        this(id, name, nameKey, type, null, null);
+        this(id, name, nameKey, type, 0);
     }
 
     public Account(long id, String name, AccountType type) {
-        this(id, name, null, type, null, null);
+        this(id, name, null, type, 0);
     }
 
-    public Account(long id, String name, String nameKey, AccountType type, String iconName, String svgPathData) {
+    public Account(long id, String name, String nameKey, AccountType type, long iconId) {
         this.id = id;
         this.name = name;
         this.nameKey = nameKey;
         this.type = type;
-        this.iconName = iconName;
-        this.svgPathData = svgPathData;
+        this.iconId = iconId;
     }
 
     public String getDisplayName(Context context) {
@@ -65,14 +63,6 @@ public class Account {
             }
         }
         return name;
-    }
-
-    public int getIconResourceId(Context context) {
-        if (TextUtils.isEmpty(iconName)) {
-            return R.drawable.ic_account_circle; // default icon
-        }
-        int resId = context.getResources().getIdentifier(iconName, "drawable", context.getPackageName());
-        return resId != 0 ? resId : R.drawable.ic_account_circle;
     }
 
     public long getId() {
@@ -107,19 +97,11 @@ public class Account {
         this.type = type;
     }
 
-    public String getIconName() {
-        return iconName;
+    public long getIconId() {
+        return iconId;
     }
 
-    public void setIconName(String iconName) {
-        this.iconName = iconName;
-    }
-
-    public String getSvgPathData() {
-        return svgPathData;
-    }
-
-    public void setSvgPathData(String svgPathData) {
-        this.svgPathData = svgPathData;
+    public void setIconId(long iconId) {
+        this.iconId = iconId;
     }
 }

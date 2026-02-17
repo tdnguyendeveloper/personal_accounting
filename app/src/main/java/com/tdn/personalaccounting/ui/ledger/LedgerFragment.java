@@ -218,9 +218,12 @@ public class LedgerFragment extends Fragment {
 
             ImageView iconView = view.findViewById(R.id.account_icon);
             if (iconView != null && summary.account != null) {
+                String svgPath = (summary.icon != null) ? summary.icon.getSvgPath() : null;
+                int resId = (summary.icon != null) ? summary.icon.getResId() : R.drawable.ic_account_circle;
+
                 iconView.setImageDrawable(IconUtils.getAccountIcon(requireContext(), 
-                        summary.account.getSvgPathData(), 
-                        summary.account.getIconResourceId(requireContext()),
+                        svgPath, 
+                        resId,
                         summary.account.getType()));
             }
 

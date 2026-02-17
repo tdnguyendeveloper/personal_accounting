@@ -18,13 +18,19 @@ public interface AccountDao {
     LiveData<List<Account>> getAll();
 
     @Transaction
-    @Query("SELECT a.*, COALESCE(t.name, a.name) as translatedName FROM accounts a " +
-           "LEFT JOIN account_translations t ON a.id = t.accountId AND t.locale = :locale")
+    @Query("SELECT a.*, t.name as translatedName, " +
+           "i.id as icon_id, i.name as icon_name, i.resId as icon_resId, i.svgPath as icon_svgPath " +
+           "FROM accounts a " +
+           "LEFT JOIN account_translations t ON a.id = t.accountId AND t.locale = :locale " +
+           "LEFT JOIN account_icons i ON a.iconId = i.id")
     LiveData<List<AccountWithTranslation>> getAllWithTranslation(String locale);
 
     @Transaction
-    @Query("SELECT a.*, COALESCE(t.name, a.name) as translatedName FROM accounts a " +
-           "LEFT JOIN account_translations t ON a.id = t.accountId AND t.locale = :locale")
+    @Query("SELECT a.*, t.name as translatedName, " +
+           "i.id as icon_id, i.name as icon_name, i.resId as icon_resId, i.svgPath as icon_svgPath " +
+           "FROM accounts a " +
+           "LEFT JOIN account_translations t ON a.id = t.accountId AND t.locale = :locale " +
+           "LEFT JOIN account_icons i ON a.iconId = i.id")
     List<AccountWithTranslation> getAllWithTranslationSync(String locale);
 
     @Query("SELECT * FROM accounts")

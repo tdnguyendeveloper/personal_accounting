@@ -82,9 +82,12 @@ public class AccountAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             AccountViewHolder avh = (AccountViewHolder) holder;
             avh.nameTextView.setText(awt.translatedName);
             
+            String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
+            int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_account_circle;
+
             avh.iconView.setImageDrawable(IconUtils.getAccountIcon(avh.itemView.getContext(),
-                    awt.account.getSvgPathData(),
-                    awt.account.getIconResourceId(avh.itemView.getContext()),
+                    svgPath,
+                    resId,
                     awt.account.getType()));
             
             avh.itemView.setOnClickListener(v -> listener.onAccountClick(awt));

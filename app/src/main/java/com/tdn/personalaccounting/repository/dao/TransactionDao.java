@@ -60,10 +60,11 @@ public interface TransactionDao {
     @Query("SELECT COALESCE(SUM(amount), 0) FROM journal_entries WHERE accountId IN (SELECT id FROM accounts WHERE type = :expenseType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
     LiveData<BigDecimal> getExpensesBetween(Date startDate, Date endDate, Account.AccountType expenseType);
 
-    @Query("SELECT accounts.id as accountId, COALESCE(translations.name, accounts.name) as categoryName, SUM(journal_entries.amount) as totalAmount, accounts.iconName as iconName, accounts.svgPathData as svgPathData FROM journal_entries " +
+    @Query("SELECT accounts.id as accountId, COALESCE(translations.name, accounts.name) as categoryName, SUM(journal_entries.amount) as totalAmount, icons.resId as iconResId, icons.svgPath as svgPathData FROM journal_entries " +
            "JOIN accounts ON journal_entries.accountId = accounts.id " +
+           "JOIN account_icons icons ON accounts.iconId = icons.id " +
            "LEFT JOIN account_translations translations ON accounts.id = translations.accountId AND translations.locale = :locale " +
            "WHERE accounts.type = :accountType AND journal_entries.transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate) " +
-           "GROUP BY accounts.id, categoryName, accounts.iconName, accounts.svgPathData ORDER BY totalAmount DESC")
+           "GROUP BY accounts.id, categoryName, icons.resId, icons.svgPath ORDER BY totalAmount DESC")
     LiveData<List<CategorySummary>> getCategorySummaryBetween(Date startDate, Date endDate, Account.AccountType accountType, String locale);
 }
