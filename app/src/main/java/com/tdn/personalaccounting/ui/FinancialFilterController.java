@@ -120,6 +120,7 @@ public class FinancialFilterController {
             profitLossViewModel.selectPeriod(period, mode);
             glSummaryViewModel.selectPeriod(period);
             updateRangePeriodLabel(period, mode);
+            updateTiersVisibility(mode, period);
         });
 
         balanceSheetViewModel.getSelectedPeriod().observe(lifecycleOwner, period -> {
@@ -131,8 +132,16 @@ public class FinancialFilterController {
         if (balanceSheetViewModel.getSelectedPeriod().getValue() == null) {
             balanceSheetViewModel.selectPeriod(DateRangeUtil.PERIOD_CURRENT);
         }
-        if (journalViewModel.getSelectedPeriod().getValue() == null) {
+        
+        String currentPeriod = journalViewModel.getSelectedPeriod().getValue();
+        String currentMode = profitLossViewModel.getSelectedModeLabel().getValue();
+        
+        if (currentPeriod == null) {
             handleYearSelection(Calendar.getInstance().get(Calendar.YEAR), DateRangeUtil.PERIOD_THIS_YEAR);
+        } else {
+            // Already have a state, ensure UI matches
+            updateTiersVisibility(currentMode, currentPeriod);
+            updateRangePeriodLabel(currentPeriod, currentMode);
         }
     }
 
@@ -159,14 +168,30 @@ public class FinancialFilterController {
 
     private void handleYearSelection(int year, String tag) {
         String label = fragment.getString(tag.equals(DateRangeUtil.PERIOD_THIS_YEAR) ? R.string.period_this_year : R.string.period_last_year);
-        profitLossViewModel.selectPeriod(null, tag); // Store the tag as mode label
+        profitLossViewModel.selectPeriod(null, tag); 
         tier1PeriodText.setText(label);
-        tier2ScrollView.setVisibility(View.VISIBLE);
+        
+        updateTiersVisibility(tag, null);
         populateTier2(year);
 
         Calendar cal = Calendar.getInstance();
         if (year == cal.get(Calendar.YEAR)) selectTier2ByMonth(cal.get(Calendar.MONTH));
         else selectTier2FullYear();
+    }
+
+    private void updateTiersVisibility(String mode, String period) {
+        if (DateRangeUtil.PERIOD_THIS_YEAR.equals(mode) || DateRangeUtil.PERIOD_LAST_YEAR.equals(mode)) {
+            tier2ScrollView.setVisibility(View.VISIBLE);
+            // If the view was just recreated, buttons might be missing
+            if (tier2ToggleGroup.getChildCount() == 0) {
+                int year = Calendar.getInstance().get(Calendar.YEAR);
+                if (DateRangeUtil.PERIOD_LAST_YEAR.equals(mode)) year--;
+                populateTier2(year);
+                if (period != null) selectTier2ButtonByTag(period);
+            }
+        } else {
+            tier2ScrollView.setVisibility(View.GONE);
+        }
     }
 
     private void populateTier2(int year) {
@@ -200,6 +225,18 @@ public class FinancialFilterController {
         if (tier2ToggleGroup.getChildCount() > 0) {
             tier2ToggleGroup.check(tier2ToggleGroup.getChildAt(0).getId());
         }
+    }
+
+    private void selectTier2ButtonByTag(String tag) {
+        isInternalUpdate = true;
+        for (int i = 0; i < tier2ToggleGroup.getChildCount(); i++) {
+            MaterialButton btn = (MaterialButton) tier2ToggleGroup.getChildAt(i);
+            if (tag.equals(btn.getTag())) {
+                tier2ToggleGroup.check(btn.getId());
+                break;
+            }
+        }
+        isInternalUpdate = false;
     }
 
     private void addTier2Button(String label, String tag) {

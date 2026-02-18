@@ -1,6 +1,7 @@
 package com.tdn.personalaccounting.util;
 
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.repository.entity.AccountIcon;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +17,10 @@ public class AccountIconLibrary {
             this.name = name;
             this.resId = resId;
             this.svgPath = svgPath;
+        }
+
+        public AccountIcon toEntity() {
+            return new AccountIcon(name, resId, svgPath);
         }
     }
 
@@ -37,10 +42,26 @@ public class AccountIconLibrary {
         ICONS.add(new IconInfo("ic_security", R.drawable.ic_account_circle, "M12 1L3 5v6c0 5.55 3.84 10.74 8.8 12 4.96-1.26 8.8-6.45 8.8-12V5l-8.6-4z"));
         ICONS.add(new IconInfo("ic_restaurant", R.drawable.ic_account_circle, "M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7z M16 6v8h2.5v8h2V2c-2.81 0-5 2.19-5 4z"));
         ICONS.add(new IconInfo("ic_shopping_bag", R.drawable.ic_account_circle, "M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-8-2h4v2h-4V4zm8 15H4V8h16v11z"));
+        ICONS.add(new IconInfo("ic_work", R.drawable.ic_salary, "M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-8-2h4v2h-4V4zm8 15H4V8h16v11z"));
+        ICONS.add(new IconInfo("ic_school", R.drawable.ic_account_circle, "M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"));
+        ICONS.add(new IconInfo("ic_fitness_center", R.drawable.ic_account_circle, "M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14 4.14 5.57 2 7.71 3.43 9.14 2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22 14.86 20.57 16.29 22 18.43 19.86 19.86 21.29 21.29 19.86 19.86 18.43 22 16.29 20.57 14.86z"));
+        ICONS.add(new IconInfo("ic_pets", R.drawable.ic_account_circle, "M4.5 9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5S8.38 7 7 7s-2.5 1.12-2.5 2.5zm15 0c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5S20.88 7 19.5 7s-2.5 1.12-2.5 2.5zm-5 4c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5S15.88 11 14.5 11s-2.5 1.12-2.5 2.5zm-5 0c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5S10.88 11 9.5 11s-2.5 1.12-2.5 2.5zM12 22c4.42 0 8-3.58 8-8 0-4.42-3.58-8-8-8s-8 3.58-8 8c0 4.42 3.58 8 8 8z"));
+        ICONS.add(new IconInfo("ic_local_hospital", R.drawable.ic_account_circle, "M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"));
+        ICONS.add(new IconInfo("ic_local_gas_station", R.drawable.ic_account_circle, "M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33 0 1.38 1.12 2.5 2.5 2.5.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v7.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V9c0-.69-.28-1.32-.73-1.77zM10 10H5V6h5v4z"));
+        ICONS.add(new IconInfo("ic_flight", R.drawable.ic_account_circle, "M10.18 9L5 7.14V4.09c0-.49.4-.89.89-.89s.89.4.89.89V6.1l4.4 1.57V3.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v4.17l4.4-1.57V4.09c0-.49.4-.89.89-.89s.89.4.89.89v3.05L13.82 9H21v2h-7.18l6.36 2.27v3.05c0 .49-.4.89-.89.89s-.89-.4-.89-.89V13.9l-4.4-1.57v4.17c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5v-4.17l-4.4 1.57v2.27c0 .49-.4.89-.89.89s-.89-.4-.89-.89v-3.05L10.18 11H3V9h7.18z"));
+        ICONS.add(new IconInfo("ic_gift", R.drawable.ic_account_circle, "M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.65-.5-.65C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h16v6z"));
     }
 
     public static List<IconInfo> getAllIcons() {
         return ICONS;
+    }
+
+    public static List<AccountIcon> getAllIconsAsEntities() {
+        List<AccountIcon> entities = new ArrayList<>();
+        for (IconInfo info : ICONS) {
+            entities.add(info.toEntity());
+        }
+        return entities;
     }
 
     public static IconInfo getIconByName(String name) {

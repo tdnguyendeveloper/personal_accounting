@@ -63,6 +63,7 @@
     <string name="this_month">This Month</string>
     <string name="this_quarter">This Quarter</string>
     <string name="this_year">This Year</string>
+    <string name="net_income_this_month">Net Income This Month</string>
 
     <!-- Transaction Toasts -->
     <string name="transaction_saved">Transaction saved</string>

@@ -35,6 +35,7 @@ public class OverviewFragment extends Fragment {
     private TextView netIncomeValue, incomeValue, expenseValue;
     private TextView netIncomeTrend, totalIncomeTrend, totalExpensesTrend;
     private TextView performanceComparisonNote;
+    private TextView performanceTitle;
     
     private LinearLayout ratiosContainer;
     
@@ -59,7 +60,7 @@ public class OverviewFragment extends Fragment {
         setupObservers();
 
         balanceSheetViewModel.selectPeriod(DateRangeUtil.PERIOD_CURRENT);
-        profitLossViewModel.selectPeriod(DateRangeUtil.PERIOD_CURRENT, getString(R.string.period_this_month));
+        profitLossViewModel.selectPeriod(DateRangeUtil.PERIOD_THIS_MONTH, getString(R.string.period_this_month));
     }
 
     private void initViews(View view) {
@@ -71,6 +72,7 @@ public class OverviewFragment extends Fragment {
         totalLiabilitiesTrend = view.findViewById(R.id.total_liabilities_trend);
         snapshotComparisonNote = view.findViewById(R.id.snapshot_comparison_note);
         
+        performanceTitle = view.findViewById(R.id.performance_title);
         netIncomeValue = view.findViewById(R.id.net_income_value);
         netIncomeTrend = view.findViewById(R.id.net_income_trend);
         incomeValue = view.findViewById(R.id.income_value);
@@ -80,6 +82,10 @@ public class OverviewFragment extends Fragment {
         performanceComparisonNote = view.findViewById(R.id.performance_comparison_note);
         
         ratiosContainer = view.findViewById(R.id.dashboard_ratios_container);
+
+        if (performanceTitle != null) {
+            performanceTitle.setText(R.string.net_income_this_month);
+        }
     }
 
     private void setupObservers() {
@@ -94,11 +100,19 @@ public class OverviewFragment extends Fragment {
         balanceSheetViewModel.getTotalEquity().observe(getViewLifecycleOwner(), equity -> 
             netWorthValue.setText(formatCurrency(equity)));
 
+        // Observe ProfitLossData from switchMap based on selectedPeriod
         profitLossViewModel.getProfitLossData().observe(getViewLifecycleOwner(), data -> {
-            netIncomeValue.setText(formatCurrency(data.netProfit));
-            incomeValue.setText(formatCurrency(data.income));
-            expenseValue.setText(formatCurrency(data.expenses));
-            updateRatios();
+            if (data != null) {
+                netIncomeValue.setText(formatCurrency(data.netProfit));
+                incomeValue.setText(formatCurrency(data.income));
+                expenseValue.setText(formatCurrency(data.expenses));
+                
+                // Set color based on profit or loss
+                netIncomeValue.setTextColor(ContextCompat.getColor(requireContext(), 
+                    data.netProfit.compareTo(BigDecimal.ZERO) >= 0 ? R.color.color_income : R.color.color_expenses));
+                
+                updateRatios();
+            }
         });
 
         setupTrendObservers();
@@ -124,7 +138,7 @@ public class OverviewFragment extends Fragment {
         // Net Worth Trend
         observeNetWorthTrend();
 
-        // P&L Trends
+        // P&L Trends - compare current month vs last month
         LiveData<ProfitLossViewModel.ProfitLossData> curPL = profitLossViewModel.getProfitLossData();
         LiveData<ProfitLossViewModel.ProfitLossData> prevPL = profitLossViewModel.getLastMonthProfitLossData();
         

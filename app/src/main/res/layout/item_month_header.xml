@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/month_header_text_view"
+    android:id="@+id/month_text_view"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/colorSurface"
-    android:padding="16dp"
-    android:textAppearance="@style/TextAppearance.AppCompat.Title"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp"
+    android:layout_marginHorizontal="8dp"
+    android:layout_marginTop="12dp"
+    android:layout_marginBottom="4dp"
     android:textStyle="bold"
-    tools:text="January 2024" />
+    android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+    android:textColor="?attr/colorPrimary"
+    android:background="@drawable/bg_total_pill_green"
+    android:backgroundTint="?attr/ledgerHeaderBackground" />

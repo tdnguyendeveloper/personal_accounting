@@ -8,9 +8,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -25,8 +25,10 @@ import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class AddEditTransactionDialogFragment extends DialogFragment {
@@ -34,13 +36,15 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private EditText descriptionInput;
     private EditText dateInput;
     private EditText amountInput;
-    private Spinner debitAccountSpinner;
-    private Spinner creditAccountSpinner;
+    private AutoCompleteTextView debitAccountAutocomplete;
+    private AutoCompleteTextView creditAccountAutocomplete;
     private Button saveButton;
     private Button cancelButton;
 
     private AddTransactionViewModel viewModel;
     private List<Account> accounts;
+    private Map<String, Account> accountMap = new HashMap<>();
+    
     private Calendar selectedDate = Calendar.getInstance();
     private long transactionId = -1;
 
@@ -67,8 +71,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         descriptionInput = view.findViewById(R.id.description_input);
         dateInput = view.findViewById(R.id.date_input);
         amountInput = view.findViewById(R.id.amount_input);
-        debitAccountSpinner = view.findViewById(R.id.debit_account_spinner);
-        creditAccountSpinner = view.findViewById(R.id.credit_account_spinner);
+        debitAccountAutocomplete = view.findViewById(R.id.debit_account_autocomplete);
+        creditAccountAutocomplete = view.findViewById(R.id.credit_account_autocomplete);
         saveButton = view.findViewById(R.id.save_transaction_button);
         cancelButton = view.findViewById(R.id.cancel_transaction_button);
 
@@ -77,11 +81,16 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
 
         viewModel.getAccountList().observe(getViewLifecycleOwner(), accountList -> {
             this.accounts = accountList;
+            accountMap.clear();
+            for (Account acc : accounts) {
+                accountMap.put(acc.getName(), acc);
+            }
+
             List<String> accountNames = accounts.stream().map(Account::getName).collect(Collectors.toList());
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, accountNames);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            debitAccountSpinner.setAdapter(adapter);
-            creditAccountSpinner.setAdapter(adapter);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, accountNames);
+            
+            debitAccountAutocomplete.setAdapter(adapter);
+            creditAccountAutocomplete.setAdapter(adapter);
 
             if (getArguments() != null && transactionId == -1) {
                 transactionId = getArguments().getLong("transactionId", -1);
@@ -123,11 +132,14 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                 selectedDate.setTime(transactionWithJournalEntries.transaction.getDate());
                 updateDateInView();
 
-                for (int i = 0; i < accounts.size(); i++) {
-                    if (accounts.get(i).getId() == transactionWithJournalEntries.journalEntries.get(0).getAccountId()) {
-                        debitAccountSpinner.setSelection(i);
-                    } else if (accounts.get(i).getId() == transactionWithJournalEntries.journalEntries.get(1).getAccountId()) {
-                        creditAccountSpinner.setSelection(i);
+                long debitId = transactionWithJournalEntries.journalEntries.get(0).getAccountId();
+                long creditId = transactionWithJournalEntries.journalEntries.get(1).getAccountId();
+
+                for (Account acc : accounts) {
+                    if (acc.getId() == debitId) {
+                        debitAccountAutocomplete.setText(acc.getName(), false);
+                    } else if (acc.getId() == creditId) {
+                        creditAccountAutocomplete.setText(acc.getName(), false);
                     }
                 }
             }
@@ -156,14 +168,21 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private void saveTransaction() {
         String description = descriptionInput.getText().toString();
         String amountStr = amountInput.getText().toString();
+        String debitName = debitAccountAutocomplete.getText().toString();
+        String creditName = creditAccountAutocomplete.getText().toString();
 
-        if (description.isEmpty() || amountStr.isEmpty()) {
+        if (description.isEmpty() || amountStr.isEmpty() || debitName.isEmpty() || creditName.isEmpty()) {
             Toast.makeText(requireContext(), getString(R.string.please_fill_all_fields), Toast.LENGTH_SHORT).show();
             return;
         }
 
-        Account debitAccount = accounts.get(debitAccountSpinner.getSelectedItemPosition());
-        Account creditAccount = accounts.get(creditAccountSpinner.getSelectedItemPosition());
+        Account debitAccount = accountMap.get(debitName);
+        Account creditAccount = accountMap.get(creditName);
+
+        if (debitAccount == null || creditAccount == null) {
+            Toast.makeText(requireContext(), "Invalid account selected", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         viewModel.saveTransaction(transactionId, description, debitAccount, creditAccount, amountStr, selectedDate.getTime());
     }

@@ -37,6 +37,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
     private final MutableLiveData<String> selectedModeLabel = new MutableLiveData<>();
     
     private final LiveData<ProfitLossData> profitLossData;
+    private final LiveData<ProfitLossData> thisMonthProfitLossData;
     private final LiveData<ProfitLossData> lastMonthProfitLossData;
     private final LiveData<List<CategorySummary>> incomeAccounts;
     private final LiveData<List<CategorySummary>> expenseAccounts;
@@ -48,6 +49,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
         currentLocale.setValue(Locale.getDefault().getLanguage());
         profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
+        thisMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH);
         lastMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH);
         
         incomeAccounts = Transformations.switchMap(selectedPeriod, p -> 
@@ -78,8 +80,17 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
     public final LiveData<ProfitLossData> getProfitLossDataForPeriod(String p) {
         MediatorLiveData<ProfitLossData> mediator = new MediatorLiveData<>();
-        Date start = DateRangeUtil.getStartDate(application, p);
-        Date end = DateRangeUtil.getEndDate(application, p);
+        
+        // Handle millisecond range format used by FinancialFilterController
+        Date start, end;
+        if (p != null && p.contains("-")) {
+            String[] dates = p.split("-");
+            start = new Date(Long.parseLong(dates[0]));
+            end = new Date(Long.parseLong(dates[1]));
+        } else {
+            start = DateRangeUtil.getStartDate(application, p);
+            end = DateRangeUtil.getEndDate(application, p);
+        }
         
         LiveData<BigDecimal> incomeSource = DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
                 .getIncomeBetween(start, end, Account.AccountType.INCOME);
@@ -89,9 +100,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
         Runnable update = () -> {
             BigDecimal inc = incomeSource.getValue();
             BigDecimal exp = expensesSource.getValue();
-            if (inc != null && exp != null) {
-                mediator.setValue(new ProfitLossData(inc, exp));
-            }
+            mediator.setValue(new ProfitLossData(inc, exp));
         };
 
         mediator.addSource(incomeSource, v -> update.run());
@@ -108,6 +117,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
     public LiveData<String> getSelectedPeriod() { return selectedPeriod; }
     public LiveData<String> getSelectedModeLabel() { return selectedModeLabel; }
     public LiveData<ProfitLossData> getProfitLossData() { return profitLossData; }
+    public LiveData<ProfitLossData> getThisMonthProfitLossData() { return thisMonthProfitLossData; }
     public LiveData<ProfitLossData> getLastMonthProfitLossData() { return lastMonthProfitLossData; }
     public LiveData<List<CategorySummary>> getIncomeAccounts() { return incomeAccounts; }
     public LiveData<List<CategorySummary>> getExpenseAccounts() { return expenseAccounts; }

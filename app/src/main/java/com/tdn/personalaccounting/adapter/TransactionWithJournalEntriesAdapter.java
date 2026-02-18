@@ -103,8 +103,14 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
                 return; // Accounts not set yet
             }
             TransactionWithJournalEntries transaction = (TransactionWithJournalEntries) displayList.get(position);
-            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd", Locale.getDefault());
-            ((TransactionViewHolder) holder).date.setText(sdf.format(transaction.transaction.getDate()));
+            
+            SimpleDateFormat daySdf = new SimpleDateFormat("dd", Locale.getDefault());
+            SimpleDateFormat monthSdf = new SimpleDateFormat("MMM", Locale.getDefault());
+            
+            String dayStr = daySdf.format(transaction.transaction.getDate());
+            String monthStr = monthSdf.format(transaction.transaction.getDate()).toUpperCase();
+            
+            ((TransactionViewHolder) holder).date.setText(dayStr + "\n" + monthStr);
             ((TransactionViewHolder) holder).description.setText(transaction.transaction.getDescription());
 
             ((TransactionViewHolder) holder).entriesContainer.removeAllViews();
@@ -119,12 +125,12 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
 
                 if (entry.getType() == JournalEntry.EntryType.DEBIT) {
                     debitAmount.setText(String.format(Locale.getDefault(), "$%.2f", entry.getAmount()));
-                    debitAmount.setTextColor(ContextCompat.getColor(context, R.color.debit_color));
+                    debitAmount.setTextColor(ContextCompat.getColor(context, R.color.debit_text_color));
                     creditAmount.setText("");
                 } else {
                     debitAmount.setText("");
                     creditAmount.setText(String.format(Locale.getDefault(), "$%.2f", entry.getAmount()));
-                    creditAmount.setTextColor(ContextCompat.getColor(context, R.color.credit_color));
+                    creditAmount.setTextColor(ContextCompat.getColor(context, R.color.credit_text_color));
                 }
                 ((TransactionViewHolder) holder).entriesContainer.addView(entryView);
             }

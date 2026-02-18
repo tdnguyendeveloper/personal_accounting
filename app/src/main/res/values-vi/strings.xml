@@ -63,6 +63,7 @@
     <string name="this_month">Tháng này</string>
     <string name="this_quarter">Quý này</string>
     <string name="this_year">Năm nay</string>
+    <string name="net_income_this_month">Thu nhập ròng tháng này</string>
 
     <!-- Transaction Toasts -->
     <string name="transaction_saved">Đã lưu giao dịch</string>

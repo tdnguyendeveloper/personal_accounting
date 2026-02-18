@@ -182,7 +182,7 @@
                     android:id="@+id/performance_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/period_this_month"
+                    android:text="@string/net_income_this_month"
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                     android:textStyle="bold" />
 
