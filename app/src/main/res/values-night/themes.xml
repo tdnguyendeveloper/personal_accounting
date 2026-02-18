@@ -23,6 +23,8 @@
         <item name="textSecondaryColor">@color/text_gray</item>
         <item name="iconColor">@color/white</item>
         <item name="ledgerHeaderBackground">#151E18</item>
+        <item name="dividerColor">#2D3933</item>
+        <item name="surfaceVariant">#1C2721</item>
     </style>
 
     <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />

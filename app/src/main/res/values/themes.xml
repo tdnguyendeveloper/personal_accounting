@@ -23,6 +23,8 @@
         <item name="textSecondaryColor">@color/text_gray</item>
         <item name="iconColor">@color/black</item>
         <item name="ledgerHeaderBackground">#F3F4F6</item> <!-- gray-100 -->
+        <item name="dividerColor">#F0F0F0</item>
+        <item name="surfaceVariant">#F7FAFC</item>
     </style>
 
     <style name="SmallDatePickerTheme" parent="Theme.MaterialComponents.Light.Dialog">
@@ -45,4 +47,5 @@
     <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <style name="Theme.PersonalAccounting.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
 </resources>

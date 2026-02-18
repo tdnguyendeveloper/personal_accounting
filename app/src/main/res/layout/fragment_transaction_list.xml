@@ -37,11 +37,6 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <include
-        android:id="@+id/ledger_header_row"
-        layout="@layout/layout_ledger_header"
-        android:visibility="gone" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/ledger_recycler_view"
         android:layout_width="match_parent"

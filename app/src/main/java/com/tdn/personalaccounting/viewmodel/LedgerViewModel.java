@@ -103,24 +103,40 @@ public class LedgerViewModel extends AndroidViewModel {
         BigDecimal totalCredits = BigDecimal.ZERO;
 
         for (TransactionWithJournalEntries t : list) {
+            BigDecimal tDebits = BigDecimal.ZERO;
+            BigDecimal tCredits = BigDecimal.ZERO;
+            StringBuilder debitAccs = new StringBuilder();
+            StringBuilder creditAccs = new StringBuilder();
+
             for (JournalEntry je : t.journalEntries) {
-                if (je.getType() == JournalEntry.EntryType.DEBIT) {
-                    totalDebits = totalDebits.add(je.getAmount());
-                } else {
-                    totalCredits = totalCredits.add(je.getAmount());
-                }
-                
-                LedgerEntry le = new LedgerEntry(je, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
                 AccountWithTranslation awt = accountMap.get(je.getAccountId());
-                if (awt != null) {
-                    le.offsetAccountName = awt.translatedName;
-                    le.offsetAccountTypePrefix = getTypePrefix(awt.account.getType());
+                String name = awt != null ? awt.translatedName : "Unknown";
+                String prefix = awt != null ? getTypePrefix(awt.account.getType()) : "";
+                String displayName = prefix.isEmpty() ? name : prefix + ": " + name;
+
+                if (je.getType() == JournalEntry.EntryType.DEBIT) {
+                    tDebits = tDebits.add(je.getAmount());
+                    if (debitAccs.length() > 0) debitAccs.append(", ");
+                    debitAccs.append(displayName);
                 } else {
-                    le.offsetAccountName = "Unknown";
+                    tCredits = tCredits.add(je.getAmount());
+                    if (creditAccs.length() > 0) creditAccs.append(", ");
+                    creditAccs.append(displayName);
                 }
-                le.runningBalance = BigDecimal.ZERO;
-                data.entries.add(le);
             }
+
+            totalDebits = totalDebits.add(tDebits);
+            totalCredits = totalCredits.add(tCredits);
+
+            LedgerEntry le = new LedgerEntry(t.journalEntries.get(0), t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
+            le.debitAccountName = debitAccs.toString();
+            le.creditAccountName = creditAccs.toString();
+            le.debitAmount = tDebits;
+            le.creditAmount = tCredits;
+            le.runningBalance = BigDecimal.ZERO;
+            le.primaryParty = LedgerEntry.PrimaryParty.NONE;
+            le.accountType = null; // GL view
+            data.entries.add(le);
         }
 
         data.summary.totalDebits = totalDebits;
@@ -142,13 +158,8 @@ public class LedgerViewModel extends AndroidViewModel {
         if (account == null) return data;
 
         Map<Long, AccountWithTranslation> accountMap = getAccountMap();
-        BigDecimal openingBalance;
-        
-        if (account.getType() == Account.AccountType.INCOME || account.getType() == Account.AccountType.EXPENSE) {
-            openingBalance = BigDecimal.ZERO;
-        } else {
-            openingBalance = generalLedger.getBalanceForAccountAtDate(accountId, startDate);
-        }
+        BigDecimal openingBalance = (account.getType() == Account.AccountType.INCOME || account.getType() == Account.AccountType.EXPENSE)
+                ? BigDecimal.ZERO : generalLedger.getBalanceForAccountAtDate(accountId, startDate);
         
         data.summary.openingBalance = openingBalance;
         
@@ -160,18 +171,46 @@ public class LedgerViewModel extends AndroidViewModel {
         BigDecimal totalCredits = BigDecimal.ZERO;
 
         for (TransactionWithJournalEntries t : sorted) {
+            BigDecimal tDebits = BigDecimal.ZERO;
+            BigDecimal tCredits = BigDecimal.ZERO;
+            StringBuilder debitAccs = new StringBuilder();
+            StringBuilder creditAccs = new StringBuilder();
+            JournalEntry primaryJe = null;
+
             for (JournalEntry je : t.journalEntries) {
                 if (je.getAccountId() == accountId) {
+                    primaryJe = je;
                     runningBalance = updateBalance(runningBalance, je, account.getType());
-                    
                     if (je.getType() == JournalEntry.EntryType.DEBIT) totalDebits = totalDebits.add(je.getAmount());
                     else totalCredits = totalCredits.add(je.getAmount());
-
-                    LedgerEntry le = new LedgerEntry(je, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
-                    populateOffsetInfo(le, t, accountId, accountMap);
-                    le.runningBalance = runningBalance;
-                    data.entries.add(le);
                 }
+
+                AccountWithTranslation awt = accountMap.get(je.getAccountId());
+                String name = awt != null ? awt.translatedName : "Unknown";
+                String prefix = awt != null ? getTypePrefix(awt.account.getType()) : "";
+                String displayName = prefix.isEmpty() ? name : prefix + ": " + name;
+
+                if (je.getType() == JournalEntry.EntryType.DEBIT) {
+                    tDebits = tDebits.add(je.getAmount());
+                    if (debitAccs.length() > 0) debitAccs.append(", ");
+                    debitAccs.append(displayName);
+                } else {
+                    tCredits = tCredits.add(je.getAmount());
+                    if (creditAccs.length() > 0) creditAccs.append(", ");
+                    creditAccs.append(displayName);
+                }
+            }
+
+            if (primaryJe != null) {
+                LedgerEntry le = new LedgerEntry(primaryJe, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
+                le.debitAccountName = debitAccs.toString();
+                le.creditAccountName = creditAccs.toString();
+                le.debitAmount = tDebits;
+                le.creditAmount = tCredits;
+                le.runningBalance = runningBalance;
+                le.primaryParty = primaryJe.getType() == JournalEntry.EntryType.DEBIT ? LedgerEntry.PrimaryParty.DEBIT : LedgerEntry.PrimaryParty.CREDIT;
+                le.accountType = account.getType();
+                data.entries.add(le);
             }
         }
         
@@ -191,36 +230,12 @@ public class LedgerViewModel extends AndroidViewModel {
         return map; 
     }
 
-    private void populateOffsetInfo(LedgerEntry le, TransactionWithJournalEntries t, long accountId, Map<Long, AccountWithTranslation> accountMap) {
-        List<AccountWithTranslation> offsets = new ArrayList<>();
-        for (JournalEntry je : t.journalEntries) {
-            if (je.getAccountId() != accountId) {
-                AccountWithTranslation awt = accountMap.get(je.getAccountId());
-                if (awt != null) offsets.add(awt);
-            }
-        }
-        if (offsets.isEmpty()) {
-            le.offsetAccountName = "Opening Balance";
-        } else if (offsets.size() > 2) {
-            le.offsetAccountName = "Multiple Accounts";
-        } else {
-            List<String> names = new ArrayList<>();
-            List<String> prefixes = new ArrayList<>();
-            for (AccountWithTranslation a : offsets) {
-                names.add(a.translatedName);
-                prefixes.add(getTypePrefix(a.account.getType()));
-            }
-            le.offsetAccountName = String.join(", ", names);
-            le.offsetAccountTypePrefix = String.join(", ", prefixes);
-        }
-    }
-
     private String getTypePrefix(Account.AccountType type) {
         switch (type) {
-            case INCOME: return "INC";
-            case EXPENSE: return "EXP";
-            case CURRENT_ASSET: case FIX_ASSET: return "AST";
-            case CURRENT_LIABILITY: case LONG_TERM_LIABILITY: return "LIA";
+            case INCOME: return "Inc";
+            case EXPENSE: return "Exp";
+            case CURRENT_ASSET: case FIX_ASSET: return "Ast";
+            case CURRENT_LIABILITY: case LONG_TERM_LIABILITY: return "Lia";
             default: return "";
         }
     }

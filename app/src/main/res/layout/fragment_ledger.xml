@@ -10,8 +10,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp">
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp"
+        app:strokeWidth="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -66,9 +67,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="8dp"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="1dp">
+            android:layout_marginBottom="6dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
 
             <GridLayout
                 android:layout_width="match_parent"
@@ -85,15 +87,17 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/opening"
-                        android:textSize="@dimen/textSize"
-                        android:textColor="@color/text_gray" />
+                        android:textSize="10sp"
+                        android:textColor="@color/text_gray"
+                        android:textAllCaps="true" />
                     <TextView
                         android:id="@+id/summary_opening_balance"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/default_money_amount"
                         android:textStyle="bold"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:textColor="?attr/textColor" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -105,8 +109,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/debits_label"
-                        android:textSize="@dimen/textSize"
-                        android:textColor="@color/text_gray" />
+                        android:textSize="10sp"
+                        android:textColor="@color/text_gray"
+                        android:textAllCaps="true" />
                     <TextView
                         android:id="@+id/summary_total_debits"
                         android:layout_width="match_parent"
@@ -114,7 +119,7 @@
                         android:text="@string/default_money_amount"
                         android:textStyle="bold"
                         android:textSize="12sp"
-                        android:textColor="#2E7D32" />
+                        android:textColor="@color/debit_text_color" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -126,8 +131,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/credits_label"
-                        android:textSize="@dimen/textSize"
-                        android:textColor="@color/text_gray" />
+                        android:textSize="10sp"
+                        android:textColor="@color/text_gray"
+                        android:textAllCaps="true" />
                     <TextView
                         android:id="@+id/summary_total_credits"
                         android:layout_width="match_parent"
@@ -135,7 +141,7 @@
                         android:text="@string/default_money_amount"
                         android:textStyle="bold"
                         android:textSize="12sp"
-                        android:textColor="#C62828" />
+                        android:textColor="@color/credit_text_color" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -147,27 +153,28 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/closing"
-                        android:textSize="@dimen/textSize"
-                        android:textColor="@color/text_gray" />
+                        android:textSize="10sp"
+                        android:textColor="@color/text_gray"
+                        android:textAllCaps="true" />
                     <TextView
                         android:id="@+id/summary_closing_balance"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/default_money_amount"
                         android:textStyle="bold"
-                        android:textSize="12sp" />
+                        android:textSize="12sp"
+                        android:textColor="?attr/textColor" />
                 </LinearLayout>
             </GridLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <include layout="@layout/layout_ledger_header" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/ledger_recycler_view"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="0dp"
             android:clipToPadding="false" />
     </LinearLayout>
 

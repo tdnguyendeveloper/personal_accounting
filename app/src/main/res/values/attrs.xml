@@ -5,4 +5,6 @@
     <attr name="textSecondaryColor" format="color" />
     <attr name="iconColor" format="color" />
     <attr name="ledgerHeaderBackground" format="color" />
+    <attr name="dividerColor" format="color" />
+    <attr name="surfaceVariant" format="color" />
 </resources>

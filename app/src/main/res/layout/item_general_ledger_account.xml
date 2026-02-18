@@ -28,7 +28,7 @@
             android:text="@string/cash_wallet"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:textColor="?attr/textColor" />
     </LinearLayout>
 
     <LinearLayout
@@ -55,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/default_money_amount"
                 android:textSize="10sp"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="?attr/textColor" />
         </LinearLayout>
 
         <LinearLayout
@@ -75,7 +75,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/default_money_amount"
                 android:textSize="10sp"
-                android:textColor="@color/color_assets" />
+                android:textColor="@color/debit_text_color" />
         </LinearLayout>
 
         <LinearLayout
@@ -95,7 +95,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/default_money_amount"
                 android:textSize="10sp"
-                android:textColor="@color/color_liabilities" />
+                android:textColor="@color/credit_text_color" />
         </LinearLayout>
 
         <LinearLayout
@@ -116,7 +116,7 @@
                 android:text="@string/default_money_amount"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="?android:attr/textColorPrimary" />
+                android:textColor="?attr/textColor" />
         </LinearLayout>
 
     </LinearLayout>
