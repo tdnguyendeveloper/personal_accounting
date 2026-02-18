@@ -5,11 +5,13 @@
     android:layout_height="wrap_content"
     android:paddingHorizontal="16dp"
     android:paddingVertical="8dp"
-    android:layout_marginHorizontal="8dp"
-    android:layout_marginTop="12dp"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginTop="16dp"
     android:layout_marginBottom="4dp"
     android:textStyle="bold"
-    android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+    android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
     android:textColor="?attr/colorPrimary"
     android:background="@drawable/bg_total_pill_green"
-    android:backgroundTint="?attr/ledgerHeaderBackground" />
+    android:backgroundTint="?attr/surfaceVariant"
+    android:letterSpacing="0.05"
+    android:textAllCaps="true" />

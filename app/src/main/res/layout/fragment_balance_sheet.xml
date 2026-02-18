@@ -12,12 +12,13 @@
         android:padding="8dp">
 
         <!-- Financial Status Overview Chart -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/cardBackgroundColor"
+            android:layout_margin="4dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="4dp">
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -32,7 +33,7 @@
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                     android:textStyle="bold"
                     android:textColor="?attr/textColor"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_marginBottom="12dp"/>
 
                 <com.github.mikephil.charting.charts.HorizontalBarChart
                     android:id="@+id/financial_status_chart"
@@ -40,30 +41,29 @@
                     android:layout_height="180dp" />
 
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Pie Charts -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal"
-            android:baselineAligned="false">
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor"
+                android:layout_margin="4dp"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="4dp">
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -76,26 +76,26 @@
                     <com.github.mikephil.charting.charts.PieChart
                         android:id="@+id/assets_pie_chart"
                         android:layout_width="match_parent"
-                        android:layout_height="300dp"
+                        android:layout_height="240dp"
                         android:layout_marginTop="8dp" />
 
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor"
+                android:layout_margin="4dp"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="4dp">
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -108,22 +108,23 @@
                     <com.github.mikephil.charting.charts.PieChart
                         android:id="@+id/liabilities_pie_chart"
                         android:layout_width="match_parent"
-                        android:layout_height="300dp"
+                        android:layout_height="240dp"
                         android:layout_marginTop="8dp" />
 
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
         <!-- Detailed Balance Sheet breakdown -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="?attr/cardBackgroundColor"
+            android:layout_margin="4dp"
+            android:layout_marginTop="8dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="4dp">
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -135,108 +136,127 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/balance_sheet_details"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Title"
-                    android:textColor="?attr/textColor" />
+                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textStyle="bold"
+                    android:textColor="?attr/textColor"
+                    android:layout_marginBottom="16dp" />
 
-                <!-- Assets Breakdown Header -->
+                <!-- Assets Section -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="horizontal">
-
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp">
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/assets"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
-                        android:textColor="?attr/textColor" />
-
+                        android:textColor="@color/color_assets" />
                     <TextView
                         android:id="@+id/balance_sheet_total_assets"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/default_money_amount"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
-                        android:textColor="?attr/textColor" />
+                        android:textColor="@color/color_assets" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/assets_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    android:orientation="vertical"
+                    android:layout_marginBottom="16dp" />
 
-                <!-- Liabilities and Equity Breakdown Header -->
+                <!-- Liabilities and Equity Section Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="horizontal">
-
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp">
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/liabilities_and_equity"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
-
                     <TextView
                         android:id="@+id/balance_sheet_total_liabilities_equity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/default_money_amount"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/dividerColor"
+                    android:layout_marginVertical="4dp" />
+
+                <!-- Liabilities Section -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/liabilities"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_liabilities" />
+                    <TextView
+                        android:id="@+id/balance_sheet_total_liabilities"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_liabilities" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/liabilities_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    android:orientation="vertical"
+                    android:layout_marginBottom="16dp" />
                     
-                <!-- Equity Row -->
+                <!-- Equity Section -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp">
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/equity"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
-
                     <TextView
                         android:id="@+id/balance_sheet_equity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/default_money_amount"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
                 </LinearLayout>
 
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Ratios Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_margin="4dp"
+            android:layout_marginTop="8dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="4dp">
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"

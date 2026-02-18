@@ -75,7 +75,6 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         vh.date.setText(dateSpannable);
         
         vh.description.setText(entry.description);
-        vh.ref.setText("REF: " + (entry.transactionId != 0 ? "TX-" + entry.transactionId : "N/A"));
         vh.balance.setText(formatValue(entry.runningBalance));
 
         // Binding Debit/Credit details with conditional dimming
@@ -161,7 +160,7 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     }
 
     static class LedgerItemViewHolder extends RecyclerView.ViewHolder {
-        TextView date, description, ref, balance;
+        TextView date, description, balance;
         TextView debitAccount, debitValue, creditAccount, creditValue;
         TextView debitHeader, creditHeader;
         View debitGroup, creditGroup;
@@ -170,7 +169,6 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             super(itemView);
             date = itemView.findViewById(R.id.ledger_date);
             description = itemView.findViewById(R.id.ledger_description);
-            ref = itemView.findViewById(R.id.ledger_ref);
             balance = itemView.findViewById(R.id.ledger_balance);
             
             debitAccount = itemView.findViewById(R.id.debit_account);

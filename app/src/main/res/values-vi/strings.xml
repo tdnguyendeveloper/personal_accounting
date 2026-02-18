@@ -85,7 +85,7 @@
 
     <!-- Financial Analysis -->
     <string name="analysis">Phân tích</string>
-    <string name="dashboard">Bảng điều khiển</string>
+    <string name="overview">Tổng quan</string>
     <string name="net_income">Thu nhập ròng</string>
     <string name="total_income">Tổng thu nhập</string>
     <string name="total_expenses">Tổng chi phí</string>
@@ -135,7 +135,7 @@
     <string name="invalid_opening_balance">Số dư đầu kỳ không hợp lệ</string>
 
     <!-- Navigation -->
-    <string name="menu_main">Dashboard</string>
+    <string name="menu_main">Tổng quan</string>
     <string name="menu_analysis">Phân tích</string>
     <string name="menu_settings">Cài đặt</string>
 

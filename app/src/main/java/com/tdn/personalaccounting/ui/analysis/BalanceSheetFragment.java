@@ -36,7 +36,7 @@ public class BalanceSheetFragment extends Fragment {
     private BalanceSheetViewModel viewModel;
     private HorizontalBarChart financialStatusChart;
     private PieChart assetsPieChart, liabilitiesPieChart;
-    private TextView totalAssetsText, totalLiabilitiesEquityText, equityText;
+    private TextView totalAssetsText, totalLiabilitiesText, totalLiabilitiesEquityText, equityText;
     private LinearLayout assetsContainer, liabilitiesContainer, ratiosContainer;
 
     @Nullable
@@ -60,6 +60,7 @@ public class BalanceSheetFragment extends Fragment {
         assetsPieChart = view.findViewById(R.id.assets_pie_chart);
         liabilitiesPieChart = view.findViewById(R.id.liabilities_pie_chart);
         totalAssetsText = view.findViewById(R.id.balance_sheet_total_assets);
+        totalLiabilitiesText = view.findViewById(R.id.balance_sheet_total_liabilities);
         totalLiabilitiesEquityText = view.findViewById(R.id.balance_sheet_total_liabilities_equity);
         equityText = view.findViewById(R.id.balance_sheet_equity);
         assetsContainer = view.findViewById(R.id.assets_container);
@@ -86,6 +87,9 @@ public class BalanceSheetFragment extends Fragment {
         });
         viewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), tl -> {
             updateBarChart();
+            if (totalLiabilitiesText != null) {
+                totalLiabilitiesText.setText(formatCurrency(tl));
+            }
             updateTotalLiabilitiesEquity();
             updateRatios();
         });
@@ -211,7 +215,9 @@ public class BalanceSheetFragment extends Fragment {
     private void updateTotalLiabilitiesEquity() {
         BigDecimal liab = viewModel.getTotalLiabilities().getValue() != null ? viewModel.getTotalLiabilities().getValue() : BigDecimal.ZERO;
         BigDecimal equity = viewModel.getTotalEquity().getValue() != null ? viewModel.getTotalEquity().getValue() : BigDecimal.ZERO;
-        totalLiabilitiesEquityText.setText(formatCurrency(liab.add(equity)));
+        if (totalLiabilitiesEquityText != null) {
+            totalLiabilitiesEquityText.setText(formatCurrency(liab.add(equity)));
+        }
     }
 
     private String formatCurrency(BigDecimal amount) {
