@@ -206,7 +206,7 @@
                         android:text="$0.00"
                         android:textSize="32sp"
                         android:textStyle="bold"
-                        android:textColor="@color/color_net_profit" />
+                        android:textColor="@color/color_net_income" />
 
                     <TextView
                         android:id="@+id/net_income_trend"

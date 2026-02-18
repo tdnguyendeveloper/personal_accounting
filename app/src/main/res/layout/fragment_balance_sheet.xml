@@ -141,7 +141,7 @@
                     android:textColor="?attr/textColor"
                     android:layout_marginBottom="16dp" />
 
-                <!-- Assets Section -->
+                <!-- Assets Totals -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -162,8 +162,61 @@
                         android:textColor="@color/color_assets" />
                 </LinearLayout>
 
+                <!-- Current Assets -->
                 <LinearLayout
-                    android:id="@+id/assets_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingTop="8dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/current_assets"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                    <TextView
+                        android:id="@+id/balance_sheet_current_assets_subtotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/current_assets_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="8dp" />
+
+                <!-- Fixed Assets -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingTop="8dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/fixed_assets"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                    <TextView
+                        android:id="@+id/balance_sheet_fixed_assets_subtotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/fixed_assets_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -196,7 +249,7 @@
                     android:background="?attr/dividerColor"
                     android:layout_marginVertical="4dp" />
 
-                <!-- Liabilities Section -->
+                <!-- Liabilities Totals -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -217,8 +270,61 @@
                         android:textColor="@color/color_liabilities" />
                 </LinearLayout>
 
+                <!-- Current Liabilities -->
                 <LinearLayout
-                    android:id="@+id/liabilities_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingTop="8dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/current_liabilities"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                    <TextView
+                        android:id="@+id/balance_sheet_current_liabilities_subtotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/current_liabilities_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="8dp" />
+
+                <!-- Long Term Liabilities -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingTop="8dp">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/long_term_liabilities"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                    <TextView
+                        android:id="@+id/balance_sheet_long_term_liabilities_subtotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="?attr/textSecondaryColor" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/long_term_liabilities_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -236,13 +342,13 @@
                         android:layout_weight="1"
                         android:text="@string/equity"
                         android:textStyle="bold"
-                        android:textColor="?attr/textColor" />
+                        android:textColor="?attr/colorPrimary" />
                     <TextView
                         android:id="@+id/balance_sheet_equity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textStyle="bold"
-                        android:textColor="?attr/textColor" />
+                        android:textColor="?attr/colorPrimary" />
                 </LinearLayout>
 
             </LinearLayout>

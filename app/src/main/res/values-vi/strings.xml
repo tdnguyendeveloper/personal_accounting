@@ -93,7 +93,6 @@
     <string name="expense_categories">Danh mục chi phí</string>
     <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động</string>
     <string name="incomes">Thu nhập</string>
-    <string name="net_profit">Lợi nhuận ròng</string>
     <string name="performance_summary">Tổng quan hoạt động</string>
     <string name="financial_status">Tình trạng tài chính</string>
 
@@ -113,7 +112,6 @@
     <string name="current_liabilities">Nợ ngắn hạn</string>
     <string name="long_term_liabilities">Nợ dài hạn</string>
 
-    <string name="expenses_and_net_profit">Chi phí &amp; Lợi nhuận ròng</string>
     <string name="expenses_and_net_income">Chi phí &amp; Thu nhập ròng</string>
 
     <!-- Formatting -->
@@ -151,8 +149,8 @@
     <string name="profitability_ratios">Chỉ số khả năng sinh lời</string>
     <string name="savings_ratio">Tỷ lệ tiết kiệm</string>
     <string name="savings_ratio_desc">Tỷ lệ phần trăm thu nhập được tiết kiệm.</string>
-    <string name="net_profit_margin">Tỷ suất lợi nhuận ròng</string>
-    <string name="net_profit_margin_desc">Khả năng sinh lời sau khi trừ tất cả chi phí.</string>
+    <string name="net_income_margin">Tỷ suất thu nhập ròng</string>
+    <string name="net_income_margin_desc">Khả năng sinh lời sau khi trừ tất cả chi phí.</string>
 
     <!-- Ledger Labels -->
     <string name="opening_label">Đầu kỳ</string>

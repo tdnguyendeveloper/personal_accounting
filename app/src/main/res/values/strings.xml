@@ -93,7 +93,6 @@
     <string name="expense_categories">Expense Categories</string>
     <string name="profit_loss_statement">Profit and Loss Statement</string>
     <string name="incomes">Incomes</string>
-    <string name="net_profit">Net Profit</string>
     <string name="performance_summary">Performance Summary</string>
     <string name="financial_status">Financial Status</string>
     
@@ -113,7 +112,6 @@
     <string name="current_liabilities">Current Liabilities</string>
     <string name="long_term_liabilities">Long Term Liabilities</string>
 
-    <string name="expenses_and_net_profit">Expenses &amp; Net Profit</string>
     <string name="expenses_and_net_income">Expenses &amp; Net Income</string>
 
     <!-- Formatting -->
@@ -151,8 +149,8 @@
     <string name="profitability_ratios">Profitability Ratios</string>
     <string name="savings_ratio">Savings Ratio</string>
     <string name="savings_ratio_desc">Percentage of income saved.</string>
-    <string name="net_profit_margin">Net Profit Margin</string>
-    <string name="net_profit_margin_desc">Profitability after all expenses.</string>
+    <string name="net_income_margin">Net Income Margin</string>
+    <string name="net_income_margin_desc">Profitability after all expenses.</string>
 
     <!-- Ledger Labels -->
     <string name="opening_label">Opening</string>

@@ -209,15 +209,16 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
                     <TextView
+                        android:id="@+id/net_income_label_text_view"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/net_profit"
+                        android:text="@string/net_income"
                         android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
                     <TextView
-                        android:id="@+id/net_profit_total_text_view"
+                        android:id="@+id/net_income_total_text_view"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AppCompat.Medium"

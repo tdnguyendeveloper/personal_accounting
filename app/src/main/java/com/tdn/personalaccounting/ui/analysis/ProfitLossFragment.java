@@ -36,7 +36,7 @@ public class ProfitLossFragment extends Fragment {
 
     private ProfitLossViewModel viewModel;
     private HorizontalBarChart performanceChart;
-    private TextView totalIncomeText, totalExpensesText, netProfitText;
+    private TextView totalIncomeText, totalExpensesText, netIncomeText, netIncomeLabelText;
     private LinearLayout incomeContainer, expensesContainer, ratiosContainer;
     private PieChart incomePieChart, expensesPieChart;
 
@@ -60,7 +60,8 @@ public class ProfitLossFragment extends Fragment {
         performanceChart = view.findViewById(R.id.performance_chart);
         totalIncomeText = view.findViewById(R.id.total_income_detail_text_view);
         totalExpensesText = view.findViewById(R.id.total_expenses_detail_text_view);
-        netProfitText = view.findViewById(R.id.net_profit_total_text_view);
+        netIncomeLabelText = view.findViewById(R.id.net_income_label_text_view);
+        netIncomeText = view.findViewById(R.id.net_income_total_text_view);
         incomeContainer = view.findViewById(R.id.income_container);
         expensesContainer = view.findViewById(R.id.expenses_container);
         ratiosContainer = view.findViewById(R.id.pl_ratios_container);
@@ -70,7 +71,7 @@ public class ProfitLossFragment extends Fragment {
 
     private void setupCharts() {
         String[] labels = {getString(R.string.income_label), getString(R.string.expenses_and_net_income)};
-        String[][] stackLabels = {null, {getString(R.string.expenses_label), getString(R.string.net_profit)}};
+        String[][] stackLabels = {null, {getString(R.string.expenses_label), getString(R.string.net_income)}};
         
         FinancialBarChartHelper.setup(performanceChart, requireContext(), labels);
         FinancialBarChartHelper.setupInteractions(performanceChart, requireContext(), labels, stackLabels, this::formatCurrency);
@@ -84,7 +85,15 @@ public class ProfitLossFragment extends Fragment {
             updateBarChart(data);
             if (totalIncomeText != null) totalIncomeText.setText(formatCurrency(data.income));
             if (totalExpensesText != null) totalExpensesText.setText(formatCurrency(data.expenses));
-            if (netProfitText != null) netProfitText.setText(formatCurrency(data.netProfit));
+            if (netIncomeText != null) {
+                netIncomeText.setText(formatCurrency(data.netProfit));
+                int statusColor = ContextCompat.getColor(requireContext(), 
+                    data.netProfit.compareTo(BigDecimal.ZERO) >= 0 ? R.color.color_net_income : R.color.color_expenses);
+                netIncomeText.setTextColor(statusColor);
+                if (netIncomeLabelText != null) {
+                    netIncomeLabelText.setTextColor(statusColor);
+                }
+            }
             updateRatios();
         });
 
@@ -100,17 +109,17 @@ public class ProfitLossFragment extends Fragment {
     }
 
     private void updateBarChart(ProfitLossViewModel.ProfitLossData data) {
-        float incomePct = 0f, expensesPct = 0f, netProfitPct = 0f;
+        float incomePct = 0f, expensesPct = 0f, netIncomePct = 0f;
         if (data.income.compareTo(BigDecimal.ZERO) > 0) {
             incomePct = 100f;
             expensesPct = data.expenses.multiply(new BigDecimal(100)).divide(data.income, 2, RoundingMode.HALF_UP).floatValue();
-            netProfitPct = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 2, RoundingMode.HALF_UP).floatValue();
+            netIncomePct = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 2, RoundingMode.HALF_UP).floatValue();
         }
 
         List<BarEntry> entries = new ArrayList<>();
         entries.add(new BarEntry(0f, incomePct, data.income));
         if (data.netProfit.compareTo(BigDecimal.ZERO) >= 0) {
-            entries.add(new BarEntry(1f, new float[]{expensesPct, netProfitPct}, new BigDecimal[]{data.expenses, data.netProfit}));
+            entries.add(new BarEntry(1f, new float[]{expensesPct, netIncomePct}, new BigDecimal[]{data.expenses, data.netProfit}));
         } else {
             entries.add(new BarEntry(1f, expensesPct, data.expenses));
         }
@@ -118,7 +127,7 @@ public class ProfitLossFragment extends Fragment {
         int[] colors = {
                 ContextCompat.getColor(requireContext(), R.color.color_income),
                 ContextCompat.getColor(requireContext(), R.color.color_expenses),
-                ContextCompat.getColor(requireContext(), R.color.color_net_profit)
+                ContextCompat.getColor(requireContext(), R.color.color_net_income)
         };
         FinancialBarChartHelper.updateData(performanceChart, entries, getString(R.string.performance_summary), colors, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
     }
@@ -161,7 +170,7 @@ public class ProfitLossFragment extends Fragment {
         if (data == null || data.income.compareTo(BigDecimal.ZERO) <= 0) return;
 
         BigDecimal margin = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 2, RoundingMode.HALF_UP);
-        addRatioItem(getString(R.string.net_profit_margin), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.net_profit_margin_desc));
+        addRatioItem(getString(R.string.net_income_margin), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.net_income_margin_desc));
         addRatioItem(getString(R.string.savings_ratio), String.format(Locale.getDefault(), "%.1f%%", margin.floatValue()), getString(R.string.savings_ratio_desc));
     }
 

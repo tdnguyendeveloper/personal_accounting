@@ -12,7 +12,7 @@
     <color name="color_expenses">#E57373</color> <!-- Red 300 -->
     
     <color name="color_net_worth">#13ec80</color>
-    <color name="color_net_profit">#13ec80</color>
+    <color name="color_net_income">#13ec80</color>
 
     <!-- Chart Colors -->
     <color name="chart_text_color">#FFFFFF</color>

@@ -37,7 +37,8 @@ public class BalanceSheetFragment extends Fragment {
     private HorizontalBarChart financialStatusChart;
     private PieChart assetsPieChart, liabilitiesPieChart;
     private TextView totalAssetsText, totalLiabilitiesText, totalLiabilitiesEquityText, equityText;
-    private LinearLayout assetsContainer, liabilitiesContainer, ratiosContainer;
+    private TextView currentAssetsSubtotal, fixedAssetsSubtotal, currentLiabilitiesSubtotal, longTermLiabilitiesSubtotal;
+    private LinearLayout currentAssetsContainer, fixedAssetsContainer, currentLiabilitiesContainer, longTermLiabilitiesContainer, ratiosContainer;
 
     @Nullable
     @Override
@@ -59,12 +60,22 @@ public class BalanceSheetFragment extends Fragment {
         financialStatusChart = view.findViewById(R.id.financial_status_chart);
         assetsPieChart = view.findViewById(R.id.assets_pie_chart);
         liabilitiesPieChart = view.findViewById(R.id.liabilities_pie_chart);
+        
         totalAssetsText = view.findViewById(R.id.balance_sheet_total_assets);
         totalLiabilitiesText = view.findViewById(R.id.balance_sheet_total_liabilities);
         totalLiabilitiesEquityText = view.findViewById(R.id.balance_sheet_total_liabilities_equity);
         equityText = view.findViewById(R.id.balance_sheet_equity);
-        assetsContainer = view.findViewById(R.id.assets_container);
-        liabilitiesContainer = view.findViewById(R.id.liabilities_container);
+
+        currentAssetsSubtotal = view.findViewById(R.id.balance_sheet_current_assets_subtotal);
+        fixedAssetsSubtotal = view.findViewById(R.id.balance_sheet_fixed_assets_subtotal);
+        currentLiabilitiesSubtotal = view.findViewById(R.id.balance_sheet_current_liabilities_subtotal);
+        longTermLiabilitiesSubtotal = view.findViewById(R.id.balance_sheet_long_term_liabilities_subtotal);
+
+        currentAssetsContainer = view.findViewById(R.id.current_assets_container);
+        fixedAssetsContainer = view.findViewById(R.id.fixed_assets_container);
+        currentLiabilitiesContainer = view.findViewById(R.id.current_liabilities_container);
+        longTermLiabilitiesContainer = view.findViewById(R.id.long_term_liabilities_container);
+        
         ratiosContainer = view.findViewById(R.id.bs_ratios_container);
     }
 
@@ -99,14 +110,23 @@ public class BalanceSheetFragment extends Fragment {
             updateRatios();
         });
 
-        viewModel.getAssetAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
-            populateAccountList(assetsContainer, list);
-            updatePieChart(assetsPieChart, list, getString(R.string.assets));
-        });
-        viewModel.getLiabilityAccountsWithBalance().observe(getViewLifecycleOwner(), list -> {
-            populateAccountList(liabilitiesContainer, list);
-            updatePieChart(liabilitiesPieChart, list, getString(R.string.liabilities));
-        });
+        // Subtotals
+        viewModel.getCurrentAssetsSubtotal().observe(getViewLifecycleOwner(), val -> currentAssetsSubtotal.setText(formatCurrency(val)));
+        viewModel.getFixedAssetsSubtotal().observe(getViewLifecycleOwner(), val -> fixedAssetsSubtotal.setText(formatCurrency(val)));
+        viewModel.getCurrentLiabilitiesSubtotal().observe(getViewLifecycleOwner(), val -> currentLiabilitiesSubtotal.setText(formatCurrency(val)));
+        viewModel.getLongTermLiabilitiesSubtotal().observe(getViewLifecycleOwner(), val -> longTermLiabilitiesSubtotal.setText(formatCurrency(val)));
+
+        // Account Lists
+        viewModel.getCurrentAssetAccounts().observe(getViewLifecycleOwner(), list -> populateAccountList(currentAssetsContainer, list));
+        viewModel.getFixedAssetAccounts().observe(getViewLifecycleOwner(), list -> populateAccountList(fixedAssetsContainer, list));
+        viewModel.getCurrentLiabilityAccounts().observe(getViewLifecycleOwner(), list -> populateAccountList(currentLiabilitiesContainer, list));
+        viewModel.getLongTermLiabilityAccounts().observe(getViewLifecycleOwner(), list -> populateAccountList(longTermLiabilitiesContainer, list));
+
+        // Combined for Pie Charts
+        viewModel.getAssetAccountsWithBalance().observe(getViewLifecycleOwner(), list -> 
+            updatePieChart(assetsPieChart, list, getString(R.string.assets)));
+        viewModel.getLiabilityAccountsWithBalance().observe(getViewLifecycleOwner(), list -> 
+            updatePieChart(liabilitiesPieChart, list, getString(R.string.liabilities)));
     }
 
     private void updateBarChart() {
@@ -128,7 +148,7 @@ public class BalanceSheetFragment extends Fragment {
         int[] colors = {
                 ContextCompat.getColor(requireContext(), R.color.color_assets),
                 ContextCompat.getColor(requireContext(), R.color.color_liabilities),
-                ContextCompat.getColor(requireContext(), R.color.color_net_profit)
+                ContextCompat.getColor(requireContext(), R.color.color_net_income)
         };
         FinancialBarChartHelper.updateData(financialStatusChart, entries, getString(R.string.financial_status), colors, ContextCompat.getColor(requireContext(), R.color.chart_text_color));
     }

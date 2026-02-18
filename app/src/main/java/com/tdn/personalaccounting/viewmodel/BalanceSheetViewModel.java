@@ -35,16 +35,24 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     private final LiveData<BigDecimal> totalLiabilities;
     private final LiveData<BigDecimal> totalEquity;
     
-    private final LiveData<BigDecimal> prevQuarterAssets;
-    private final LiveData<BigDecimal> prevQuarterLiabilities;
-    
+    private final LiveData<BigDecimal> currentAssetsSubtotal;
+    private final LiveData<BigDecimal> fixedAssetsSubtotal;
+    private final LiveData<BigDecimal> currentLiabilitiesSubtotal;
+    private final LiveData<BigDecimal> longTermLiabilitiesSubtotal;
+
+    private final LiveData<List<AccountWithBalance>> currentAssetAccounts;
+    private final LiveData<List<AccountWithBalance>> fixedAssetAccounts;
+    private final LiveData<List<AccountWithBalance>> currentLiabilityAccounts;
+    private final LiveData<List<AccountWithBalance>> longTermLiabilityAccounts;
+
     private final LiveData<List<AccountWithBalance>> assetAccountsWithBalance;
     private final LiveData<List<AccountWithBalance>> liabilityAccountsWithBalance;
-    private final Application application;
+    
+    private final LiveData<BigDecimal> prevQuarterAssets;
+    private final LiveData<BigDecimal> prevQuarterLiabilities;
 
     public BalanceSheetViewModel(@NonNull Application application) {
         super(application);
-        this.application = application;
         generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
         
         currentLocale.setValue(Locale.getDefault().getLanguage());
@@ -56,11 +64,21 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         totalAssets = Transformations.switchMap(selectedPeriod, p -> createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(application, p)));
         totalLiabilities = Transformations.switchMap(selectedPeriod, p -> createTotalLiabilitiesLiveDataAtDate(DateRangeUtil.getEndDate(application, p)));
         
+        currentAssetsSubtotal = Transformations.switchMap(selectedPeriod, p -> createSubtotalLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.CURRENT_ASSET));
+        fixedAssetsSubtotal = Transformations.switchMap(selectedPeriod, p -> createSubtotalLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.FIX_ASSET));
+        currentLiabilitiesSubtotal = Transformations.switchMap(selectedPeriod, p -> createSubtotalLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.CURRENT_LIABILITY));
+        longTermLiabilitiesSubtotal = Transformations.switchMap(selectedPeriod, p -> createSubtotalLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.LONG_TERM_LIABILITY));
+
+        currentAssetAccounts = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.CURRENT_ASSET));
+        fixedAssetAccounts = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.FIX_ASSET));
+        currentLiabilityAccounts = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.CURRENT_LIABILITY));
+        longTermLiabilityAccounts = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), Account.AccountType.LONG_TERM_LIABILITY));
+
+        assetAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createCombinedAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), true));
+        liabilityAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createCombinedAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), false));
+
         prevQuarterAssets = createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(application, DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
         prevQuarterLiabilities = createTotalLiabilitiesLiveDataAtDate(DateRangeUtil.getEndDate(application, DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
-
-        assetAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), true));
-        liabilityAccountsWithBalance = Transformations.switchMap(selectedPeriod, p -> createAccountBalanceListLiveData(DateRangeUtil.getEndDate(application, p), false));
 
         MediatorLiveData<BigDecimal> equityMediator = new MediatorLiveData<>();
         equityMediator.addSource(totalAssets, assets -> calculateEquity(equityMediator, assets, totalLiabilities.getValue()));
@@ -77,14 +95,6 @@ public class BalanceSheetViewModel extends AndroidViewModel {
 
     private void calculateEquity(MediatorLiveData<BigDecimal> mediator, BigDecimal assets, BigDecimal liabs) {
         if (assets != null && liabs != null) mediator.setValue(assets.subtract(liabs));
-    }
-
-    public LiveData<BigDecimal> getTotalAssetsAtDate(Date date) {
-        return createTotalAssetsLiveDataAtDate(date);
-    }
-
-    public LiveData<BigDecimal> getTotalLiabilitiesAtDate(Date date) {
-        return createTotalLiabilitiesLiveDataAtDate(date);
     }
 
     private LiveData<BigDecimal> createTotalAssetsLiveDataAtDate(Date asOfDate) {
@@ -113,7 +123,38 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         return mediator;
     }
 
-    private LiveData<List<AccountWithBalance>> createAccountBalanceListLiveData(Date asOfDate, boolean isAsset) {
+    private LiveData<BigDecimal> createSubtotalLiveData(Date asOfDate, Account.AccountType type) {
+        MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
+        Runnable update = () -> CompletableFuture.supplyAsync(() -> 
+            generalLedger.getBalanceForAccountTypeAtDate(type, asOfDate)
+        ).thenAccept(mediator::postValue);
+        mediator.addSource(allAccounts, a -> update.run());
+        mediator.addSource(allTransactions, t -> update.run());
+        update.run();
+        return mediator;
+    }
+
+    private LiveData<List<AccountWithBalance>> createAccountBalanceListLiveData(Date asOfDate, Account.AccountType type) {
+        MediatorLiveData<List<AccountWithBalance>> mediator = new MediatorLiveData<>();
+        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
+            List<AccountWithBalance> res = new ArrayList<>();
+            List<AccountWithTranslation> accounts = allAccounts.getValue();
+            if (accounts != null) {
+                for (AccountWithTranslation awt : accounts) {
+                    if (awt.account.getType() == type) {
+                        res.add(new AccountWithBalance(awt.account, awt.translatedName, generalLedger.getBalanceForAccountAtDate(awt.account.getId(), asOfDate), awt.icon));
+                    }
+                }
+            }
+            return res;
+        }).thenAccept(mediator::postValue);
+        mediator.addSource(allAccounts, a -> update.run());
+        mediator.addSource(allTransactions, t -> update.run());
+        update.run();
+        return mediator;
+    }
+
+    private LiveData<List<AccountWithBalance>> createCombinedAccountBalanceListLiveData(Date asOfDate, boolean isAsset) {
         MediatorLiveData<List<AccountWithBalance>> mediator = new MediatorLiveData<>();
         Runnable update = () -> CompletableFuture.supplyAsync(() -> {
             List<AccountWithBalance> res = new ArrayList<>();
@@ -141,6 +182,17 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     public LiveData<BigDecimal> getTotalEquity() { return totalEquity; }
     public LiveData<BigDecimal> getPrevQuarterAssets() { return prevQuarterAssets; }
     public LiveData<BigDecimal> getPrevQuarterLiabilities() { return prevQuarterLiabilities; }
+    
+    public LiveData<BigDecimal> getCurrentAssetsSubtotal() { return currentAssetsSubtotal; }
+    public LiveData<BigDecimal> getFixedAssetsSubtotal() { return fixedAssetsSubtotal; }
+    public LiveData<BigDecimal> getCurrentLiabilitiesSubtotal() { return currentLiabilitiesSubtotal; }
+    public LiveData<BigDecimal> getLongTermLiabilitiesSubtotal() { return longTermLiabilitiesSubtotal; }
+
+    public LiveData<List<AccountWithBalance>> getCurrentAssetAccounts() { return currentAssetAccounts; }
+    public LiveData<List<AccountWithBalance>> getFixedAssetAccounts() { return fixedAssetAccounts; }
+    public LiveData<List<AccountWithBalance>> getCurrentLiabilityAccounts() { return currentLiabilityAccounts; }
+    public LiveData<List<AccountWithBalance>> getLongTermLiabilityAccounts() { return longTermLiabilityAccounts; }
+
     public LiveData<List<AccountWithBalance>> getAssetAccountsWithBalance() { return assetAccountsWithBalance; }
     public LiveData<List<AccountWithBalance>> getLiabilityAccountsWithBalance() { return liabilityAccountsWithBalance; }
 }
