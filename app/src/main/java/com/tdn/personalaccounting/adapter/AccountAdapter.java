@@ -17,9 +17,11 @@ import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.util.IconUtils;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 
 public class AccountAdapter extends ListAdapter<AccountAdapter.AccountListItem, RecyclerView.ViewHolder> {
@@ -32,6 +34,8 @@ public class AccountAdapter extends ListAdapter<AccountAdapter.AccountListItem, 
     }
 
     private final OnAccountActionListener listener;
+    private final Set<Account.AccountType> collapsedGroups = new HashSet<>();
+    private List<AccountWithTranslation> originalAccounts = new ArrayList<>();
 
     public AccountAdapter(OnAccountActionListener listener) {
         super(DIFF_CALLBACK);
@@ -39,21 +43,38 @@ public class AccountAdapter extends ListAdapter<AccountAdapter.AccountListItem, 
     }
 
     public void setAccounts(List<AccountWithTranslation> accounts) {
+        this.originalAccounts = accounts;
+        updateList();
+    }
+
+    private void updateList() {
         List<AccountListItem> listItems = new ArrayList<>();
-        if (accounts != null && !accounts.isEmpty()) {
+        if (originalAccounts != null && !originalAccounts.isEmpty()) {
             Map<Account.AccountType, List<AccountWithTranslation>> grouped = new TreeMap<>();
-            for (AccountWithTranslation awt : accounts) {
+            for (AccountWithTranslation awt : originalAccounts) {
                 grouped.computeIfAbsent(awt.account.getType(), k -> new ArrayList<>()).add(awt);
             }
 
             for (Map.Entry<Account.AccountType, List<AccountWithTranslation>> entry : grouped.entrySet()) {
-                listItems.add(new HeaderItem(entry.getKey()));
-                for (AccountWithTranslation awt : entry.getValue()) {
-                    listItems.add(new AccountItem(awt));
+                Account.AccountType type = entry.getKey();
+                listItems.add(new HeaderItem(type, collapsedGroups.contains(type)));
+                if (!collapsedGroups.contains(type)) {
+                    for (AccountWithTranslation awt : entry.getValue()) {
+                        listItems.add(new AccountItem(awt));
+                    }
                 }
             }
         }
         submitList(listItems);
+    }
+
+    private void toggleGroup(Account.AccountType type) {
+        if (collapsedGroups.contains(type)) {
+            collapsedGroups.remove(type);
+        } else {
+            collapsedGroups.add(type);
+        }
+        updateList();
     }
 
     public Object getItemAt(int position) {
@@ -86,8 +107,11 @@ public class AccountAdapter extends ListAdapter<AccountAdapter.AccountListItem, 
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         AccountListItem item = getItem(position);
         if (holder instanceof HeaderViewHolder && item instanceof HeaderItem) {
-            Account.AccountType type = ((HeaderItem) item).accountType;
-            ((HeaderViewHolder) holder).titleTextView.setText(type.getDisplayName(holder.itemView.getContext()));
+            HeaderItem header = (HeaderItem) item;
+            HeaderViewHolder hvh = (HeaderViewHolder) holder;
+            hvh.titleTextView.setText(header.accountType.getDisplayName(holder.itemView.getContext()));
+            hvh.expandIcon.setRotation(header.isCollapsed ? -90 : 0);
+            hvh.itemView.setOnClickListener(v -> toggleGroup(header.accountType));
         } else if (holder instanceof AccountViewHolder && item instanceof AccountItem) {
             AccountWithTranslation awt = ((AccountItem) item).account;
             AccountViewHolder avh = (AccountViewHolder) holder;
@@ -107,10 +131,12 @@ public class AccountAdapter extends ListAdapter<AccountAdapter.AccountListItem, 
 
     public static class HeaderViewHolder extends RecyclerView.ViewHolder {
         final TextView titleTextView;
+        final ImageView expandIcon;
 
         public HeaderViewHolder(@NonNull View itemView) {
             super(itemView);
             titleTextView = itemView.findViewById(R.id.header_title);
+            expandIcon = itemView.findViewById(R.id.expand_icon);
         }
     }
 
@@ -132,9 +158,13 @@ public class AccountAdapter extends ListAdapter<AccountAdapter.AccountListItem, 
 
     private static class HeaderItem extends AccountListItem {
         final Account.AccountType accountType;
-        HeaderItem(Account.AccountType accountType) { this.accountType = accountType; }
+        final boolean isCollapsed;
+        HeaderItem(Account.AccountType accountType, boolean isCollapsed) { 
+            this.accountType = accountType; 
+            this.isCollapsed = isCollapsed;
+        }
         @Override int getType() { return TYPE_HEADER; }
-        @Override Object getId() { return accountType; }
+        @Override Object getId() { return "header_" + accountType.name(); }
     }
 
     private static class AccountItem extends AccountListItem {
@@ -147,11 +177,14 @@ public class AccountAdapter extends ListAdapter<AccountAdapter.AccountListItem, 
     private static final DiffUtil.ItemCallback<AccountListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<AccountListItem>() {
         @Override
         public boolean areItemsTheSame(@NonNull AccountListItem oldItem, @NonNull AccountListItem newItem) {
-            return oldItem.getType() == newItem.getType() && Objects.equals(oldItem.getId(), newItem.getId());
+            return Objects.equals(oldItem.getId(), newItem.getId());
         }
 
         @Override
         public boolean areContentsTheSame(@NonNull AccountListItem oldItem, @NonNull AccountListItem newItem) {
+            if (oldItem instanceof HeaderItem && newItem instanceof HeaderItem) {
+                return ((HeaderItem) oldItem).isCollapsed == ((HeaderItem) newItem).isCollapsed;
+            }
             if (oldItem instanceof AccountItem && newItem instanceof AccountItem) {
                 AccountWithTranslation oldAcc = ((AccountItem) oldItem).account;
                 AccountWithTranslation newAcc = ((AccountItem) newItem).account;

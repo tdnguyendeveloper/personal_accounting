@@ -33,15 +33,46 @@ public class ManageAccountsActivity extends BaseActivity {
         viewPager.setAdapter(new AccountPagerAdapter(this));
 
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            tab.setText(Account.AccountType.values()[position].getDisplayName(this));
+            AccountPagerAdapter.AccountGroup group = AccountPagerAdapter.AccountGroup.values()[position];
+            switch (group) {
+                case ASSETS:
+                    tab.setText(R.string.assets);
+                    break;
+                case LIABILITIES:
+                    tab.setText(R.string.liabilities);
+                    break;
+                case INCOMES:
+                    tab.setText(R.string.incomes);
+                    break;
+                case EXPENSES:
+                    tab.setText(R.string.expenses_label);
+                    break;
+            }
         }).attach();
 
         FloatingActionButton fab = findViewById(R.id.add_account_fab);
         fab.setOnClickListener(v -> {
             int currentItem = viewPager.getCurrentItem();
-            Account.AccountType currentType = Account.AccountType.values()[currentItem];
+            AccountPagerAdapter.AccountGroup currentGroup = AccountPagerAdapter.AccountGroup.values()[currentItem];
             
-            AddEditAccountDialogFragment.newInstance(-1, currentType.name())
+            Account.AccountType defaultType;
+            switch (currentGroup) {
+                case ASSETS:
+                    defaultType = Account.AccountType.CURRENT_ASSET;
+                    break;
+                case LIABILITIES:
+                    defaultType = Account.AccountType.CURRENT_LIABILITY;
+                    break;
+                case INCOMES:
+                    defaultType = Account.AccountType.INCOME;
+                    break;
+                case EXPENSES:
+                default:
+                    defaultType = Account.AccountType.EXPENSE;
+                    break;
+            }
+            
+            AddEditAccountDialogFragment.newInstance(-1, defaultType.name())
                     .show(getSupportFragmentManager(), "add_account");
         });
     }

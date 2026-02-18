@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.AccountAdapter;
+import com.tdn.personalaccounting.adapter.pager.AccountPagerAdapter;
 import com.tdn.personalaccounting.model.AccountWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.repository.DatabaseClient;
@@ -28,15 +29,15 @@ import java.util.stream.Collectors;
 
 public class AccountListFragment extends Fragment implements AccountAdapter.OnAccountActionListener {
 
-    private static final String ARG_ACCOUNT_TYPE = "account_type";
-    private Account.AccountType accountType;
+    private static final String ARG_ACCOUNT_GROUP = "account_group";
+    private AccountPagerAdapter.AccountGroup accountGroup;
     private AccountAdapter adapter;
     private MainViewModel viewModel;
 
-    public static AccountListFragment newInstance(Account.AccountType type) {
+    public static AccountListFragment newInstance(String groupName) {
         AccountListFragment fragment = new AccountListFragment();
         Bundle args = new Bundle();
-        args.putSerializable(ARG_ACCOUNT_TYPE, type);
+        args.putString(ARG_ACCOUNT_GROUP, groupName);
         fragment.setArguments(args);
         return fragment;
     }
@@ -45,7 +46,10 @@ public class AccountListFragment extends Fragment implements AccountAdapter.OnAc
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            accountType = (Account.AccountType) getArguments().getSerializable(ARG_ACCOUNT_TYPE);
+            String groupName = getArguments().getString(ARG_ACCOUNT_GROUP);
+            if (groupName != null) {
+                accountGroup = AccountPagerAdapter.AccountGroup.valueOf(groupName);
+            }
         }
     }
 
@@ -68,13 +72,29 @@ public class AccountListFragment extends Fragment implements AccountAdapter.OnAc
         viewModel.getAllAccounts().observe(getViewLifecycleOwner(), accounts -> {
             if (accounts != null) {
                 List<AccountWithTranslation> filteredAccounts = accounts.stream()
-                        .filter(a -> a.account.getType() == accountType)
+                        .filter(this::isAccountInGroup)
                         .collect(Collectors.toList());
                 adapter.setAccounts(filteredAccounts);
             }
         });
 
         setupSwipeToDelete(recyclerView);
+    }
+
+    private boolean isAccountInGroup(AccountWithTranslation awt) {
+        Account.AccountType type = awt.account.getType();
+        switch (accountGroup) {
+            case ASSETS:
+                return type == Account.AccountType.CURRENT_ASSET || type == Account.AccountType.FIX_ASSET;
+            case LIABILITIES:
+                return type == Account.AccountType.CURRENT_LIABILITY || type == Account.AccountType.LONG_TERM_LIABILITY;
+            case INCOMES:
+                return type == Account.AccountType.INCOME;
+            case EXPENSES:
+                return type == Account.AccountType.EXPENSE;
+            default:
+                return false;
+        }
     }
 
     private void setupSwipeToDelete(RecyclerView recyclerView) {
