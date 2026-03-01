@@ -14,7 +14,7 @@
     <string name="all_accounts">Tất cả tài khoản</string>
     <string name="select_date_range">Chọn khoảng ngày</string>
     <string name="ok">Đồng ý</string>
-    <string name="cancel">Hủy</string>
+    <string name="cancel">Cancel</string>
     <string name="income_label">Thu nhập</string>
     <string name="expenses_label">Chi phí</string>
     <string name="tab_net_worth">Tài sản ròng</string>
@@ -82,6 +82,22 @@
     <string name="language">Ngôn ngữ</string>
     <string name="vietnamese">Tiếng Việt</string>
     <string name="english">Tiếng Anh</string>
+    <string name="backup_and_restore">Bảo vệ dữ liệu</string>
+    <string name="backup_data">Sao lưu...</string>
+    <string name="restore_data">Khôi phục...</string>
+    <string name="backup_to">Sao lưu đến…</string>
+    <string name="restore_from">Khôi phục từ…</string>
+    <string name="local_storage">Bộ nhớ cục bộ (Thiết bị)</string>
+    <string name="google_drive">Google Drive</string>
+    <string name="confirm_restore_title">Xác nhận khôi phục</string>
+    <string name="confirm_restore_message">Bạn có chắc chắn muốn khôi phục không? Hành động này sẽ ghi đè lên toàn bộ dữ liệu hiện tại của bạn.</string>
+    <string name="restore_success_restart">Khôi phục thành công. Ứng dụng sẽ đóng để áp dụng các thay đổi.</string>
+    <string name="backup_filename">PersonalAccounting_Backup_%s.db</string>
+    <string name="connected_as">Đã kết nối: %s</string>
+    <string name="cloud_not_configured">Chưa cấu hình lưu trữ đám mây</string>
+    <string name="configure_storage">Cấu hình lưu trữ</string>
+    <string name="configure_google_drive">Cấu hình Google Drive</string>
+    <string name="disconnect_google_drive">Ngắt kết nối Google Drive</string>
 
     <!-- Financial Analysis -->
     <string name="analysis">Phân tích</string>

@@ -64,17 +64,21 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         LedgerItemViewHolder vh = (LedgerItemViewHolder) holder;
 
         // Date format: Month (Small) and Day (Bold)
-        SimpleDateFormat monthSdf = new SimpleDateFormat("MMM", Locale.getDefault());
-        SimpleDateFormat daySdf = new SimpleDateFormat("dd", Locale.getDefault());
+        if (entry.date != null) {
+            SimpleDateFormat monthSdf = new SimpleDateFormat("MMM", Locale.getDefault());
+            SimpleDateFormat daySdf = new SimpleDateFormat("dd", Locale.getDefault());
+            
+            String month = monthSdf.format(entry.date).toUpperCase();
+            String day = daySdf.format(entry.date);
+            SpannableString dateSpannable = new SpannableString(month + "\n" + day);
+            dateSpannable.setSpan(new RelativeSizeSpan(0.8f), 0, month.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            dateSpannable.setSpan(new StyleSpan(Typeface.BOLD), month.length() + 1, dateSpannable.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            vh.date.setText(dateSpannable);
+        } else {
+            vh.date.setText("");
+        }
         
-        String month = monthSdf.format(entry.date).toUpperCase();
-        String day = daySdf.format(entry.date);
-        SpannableString dateSpannable = new SpannableString(month + "\n" + day);
-        dateSpannable.setSpan(new RelativeSizeSpan(0.8f), 0, month.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        dateSpannable.setSpan(new StyleSpan(Typeface.BOLD), month.length() + 1, dateSpannable.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        vh.date.setText(dateSpannable);
-        
-        vh.description.setText(entry.description);
+        vh.description.setText(entry.description != null ? entry.description : "");
         vh.balance.setText(formatValue(entry.runningBalance));
 
         // Binding Debit/Credit details with conditional dimming
@@ -137,15 +141,11 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         float dimAlpha = 0.4f;
         float fullAlpha = 1.0f;
 
-        if (entry.primaryParty == LedgerEntry.PrimaryParty.DEBIT) {
-            vh.debitGroup.setAlpha(fullAlpha);
-            vh.creditGroup.setAlpha(dimAlpha);
-        } else if (entry.primaryParty == LedgerEntry.PrimaryParty.CREDIT) {
-            vh.debitGroup.setAlpha(dimAlpha);
-            vh.creditGroup.setAlpha(fullAlpha);
-        } else {
-            vh.debitGroup.setAlpha(fullAlpha);
-            vh.creditGroup.setAlpha(fullAlpha);
+        if (vh.debitGroup != null) {
+            vh.debitGroup.setAlpha(entry.primaryParty == LedgerEntry.PrimaryParty.CREDIT ? dimAlpha : fullAlpha);
+        }
+        if (vh.creditGroup != null) {
+            vh.creditGroup.setAlpha(entry.primaryParty == LedgerEntry.PrimaryParty.DEBIT ? dimAlpha : fullAlpha);
         }
     }
 
@@ -179,8 +179,9 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             debitHeader = itemView.findViewById(R.id.debit_header);
             creditHeader = itemView.findViewById(R.id.credit_header);
 
-            debitGroup = (View) debitAccount.getParent();
-            creditGroup = (View) creditAccount.getParent();
+            // Access parents carefully as they might be different in future layout changes
+            debitGroup = (debitAccount != null) ? (View) debitAccount.getParent() : null;
+            creditGroup = (creditAccount != null) ? (View) creditAccount.getParent() : null;
         }
     }
 }

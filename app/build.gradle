@@ -26,6 +26,21 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/INDEX.LIST"
+            excludes += "/META-INF/DEPENDENCIES"
+            excludes += "/META-INF/LICENSE"
+            excludes += "/META-INF/LICENSE.txt"
+            excludes += "/META-INF/license.txt"
+            excludes += "/META-INF/NOTICE"
+            excludes += "/META-INF/NOTICE.txt"
+            excludes += "/META-INF/notice.txt"
+            excludes += "/META-INF/ASL2.0"
+            excludes += "/META-INF/*.kotlin_module"
+        }
+    }
 }
 
 dependencies {
@@ -40,6 +55,20 @@ dependencies {
     implementation libs.lifecycle.livedata
     implementation libs.cardview
     implementation libs.mpandroidchart
+    implementation libs.androidx.documentfile
+    
+    // Google Drive API
+    implementation libs.google.api.client.android
+    implementation libs.google.api.services.drive
+    
+    // Required for GoogleAccountCredential to function on Android
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
+    
+    // Modern Identity Libraries
+    implementation libs.androidx.credentials
+    implementation libs.androidx.credentials.play.services.auth
+    implementation libs.googleid
+    
     testImplementation libs.junit
     testImplementation libs.mockito.core
     androidTestImplementation libs.ext.junit

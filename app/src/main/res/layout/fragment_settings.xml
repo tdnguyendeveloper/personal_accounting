@@ -40,14 +40,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="4dp">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/dark_mode"
-                        android:textColor="?attr/textSecondaryColor" />
+                        android:textSize="16sp"
+                        android:textColor="?attr/textColor" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/dark_mode_switch"
@@ -86,22 +88,101 @@
                     android:id="@+id/language_radio_group"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingHorizontal="4dp">
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/radio_english"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/english"
-                        android:textColor="?attr/textSecondaryColor" />
+                        android:textSize="16sp"
+                        android:textColor="?attr/textColor" />
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/radio_vietnamese"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/vietnamese"
-                        android:textColor="?attr/textSecondaryColor" />
+                        android:textSize="16sp"
+                        android:textColor="?attr/textColor" />
                 </RadioGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Data Management Section -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="4dp"
+            android:layout_marginTop="8dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/backup_and_restore"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textStyle="bold"
+                    android:textColor="?attr/textColor"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:id="@+id/cloud_status_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cloud_not_configured"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Caption"
+                    android:textColor="?attr/textSecondaryColor"
+                    android:layout_marginBottom="12dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/backup_button"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/backup_data"
+                    android:gravity="start|center_vertical"
+                    android:textAllCaps="false"
+                    android:textColor="?attr/textColor"
+                    app:icon="@drawable/ic_cloud_upload"
+                    app:iconTint="?attr/colorPrimary"
+                    app:iconPadding="16dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/restore_button"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/restore_data"
+                    android:gravity="start|center_vertical"
+                    android:textAllCaps="false"
+                    android:textColor="?attr/textColor"
+                    app:icon="@drawable/ic_cloud_download"
+                    app:iconTint="?attr/colorPrimary"
+                    app:iconPadding="16dp" />
+
+                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/configure_storage_button"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/configure_storage"
+                    android:gravity="start|center_vertical"
+                    android:textAllCaps="false"
+                    android:textColor="?attr/textColor"
+                    app:icon="@drawable/ic_settings_black_24dp"
+                    app:iconTint="?attr/colorPrimary"
+                    app:iconPadding="16dp" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -125,6 +206,7 @@
                 android:padding="16dp"
                 android:textAllCaps="false"
                 android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:textStyle="bold"
                 android:textColor="?attr/textColor"
                 app:icon="@drawable/ic_settings_black_24dp"
                 app:iconTint="?attr/colorPrimary"

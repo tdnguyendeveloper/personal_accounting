@@ -1,0 +1,122 @@
+package com.tdn.personalaccounting.util;
+
+import android.content.Context;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.util.Log;
+
+import com.tdn.personalaccounting.repository.DatabaseClient;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+public class CloudBackupHelper {
+
+    private static final String TAG = "CloudBackupHelper";
+    private static final String DATABASE_NAME = "PersonalAccounting";
+
+    public interface BackupCallback {
+        void onComplete(boolean success, String message);
+    }
+
+    public static void backupDatabaseToUri(Context context, Uri uri, BackupCallback callback) {
+        File dbFile = context.getDatabasePath(DATABASE_NAME);
+        if (!dbFile.exists()) {
+            callback.onComplete(false, "Database file not found");
+            return;
+        }
+        try {
+            checkpoint(context);
+            
+            try (FileInputStream fis = new FileInputStream(dbFile);
+                 ParcelFileDescriptor pfd = context.getContentResolver().openFileDescriptor(uri, "w");
+                 FileOutputStream fos = new FileOutputStream(pfd.getFileDescriptor())) {
+                
+                copyStream(fis, fos);
+                callback.onComplete(true, "Backup completed successfully");
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Backup to URI failed", e);
+            callback.onComplete(false, "Backup failed: " + e.getMessage());
+        }
+    }
+
+    public static void restoreDatabaseFromUri(Context context, Uri uri, BackupCallback callback) {
+        File dbFile = context.getDatabasePath(DATABASE_NAME);
+
+        try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+            if (is == null) {
+                callback.onComplete(false, "Could not open restore file");
+                return;
+            }
+
+            DatabaseClient.getInstance(context).getAppDatabase().close();
+
+            deleteAncillaryFiles(context);
+            
+            try (FileOutputStream fos = new FileOutputStream(dbFile)) {
+                copyStream(is, fos);
+            }
+            
+            callback.onComplete(true, "Restore completed successfully. App will now close to apply changes.");
+        } catch (IOException e) {
+            Log.e(TAG, "Restore from URI failed", e);
+            callback.onComplete(false, "Restore failed: " + e.getMessage());
+        }
+    }
+
+    public static void restoreDatabase(Context context, File sourceFile, BackupCallback callback) {
+        if (sourceFile == null || !sourceFile.exists()) {
+            callback.onComplete(false, "Restore file not found");
+            return;
+        }
+
+        File dbFile = context.getDatabasePath(DATABASE_NAME);
+
+        try {
+            // Close the database to release file locks
+            DatabaseClient.getInstance(context).getAppDatabase().close();
+            
+            // Delete existing -shm and -wal files if they exist to prevent corruption
+            deleteAncillaryFiles(context);
+            
+            try (FileInputStream fis = new FileInputStream(sourceFile);
+                 FileOutputStream fos = new FileOutputStream(dbFile)) {
+                copyStream(fis, fos);
+            }
+            
+            callback.onComplete(true, "Restore completed successfully. App will now close to apply changes.");
+        } catch (IOException e) {
+            Log.e(TAG, "Restore failed", e);
+            callback.onComplete(false, "Restore failed: " + e.getMessage());
+        }
+    }
+
+    public static void checkpoint(Context context) {
+        try {
+            DatabaseClient.getInstance(context).getAppDatabase().getOpenHelper()
+                    .getWritableDatabase().query("PRAGMA wal_checkpoint(FULL)").close();
+        } catch (Exception e) {
+            Log.e(TAG, "WAL Checkpoint failed", e);
+        }
+    }
+
+    private static void deleteAncillaryFiles(Context context) {
+        File shm = new File(context.getDatabasePath(DATABASE_NAME).getPath() + "-shm");
+        File wal = new File(context.getDatabasePath(DATABASE_NAME).getPath() + "-wal");
+        if (shm.exists()) shm.delete();
+        if (wal.exists()) wal.delete();
+    }
+
+    private static void copyStream(InputStream is, OutputStream os) throws IOException {
+        byte[] buffer = new byte[1024];
+        int length;
+        while ((length = is.read(buffer)) > 0) {
+            os.write(buffer, 0, length);
+        }
+    }
+}

@@ -25,6 +25,29 @@
         <item name="ledgerHeaderBackground">#F3F4F6</item> <!-- gray-100 -->
         <item name="dividerColor">#F0F0F0</item>
         <item name="surfaceVariant">#F7FAFC</item>
+
+        <!-- Material Alert Dialog Theme -->
+        <item name="materialAlertDialogTheme">@style/AppMaterialAlertDialogTheme</item>
+    </style>
+
+    <style name="AppMaterialAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnSurface">@color/black</item>
+        <!-- This ensures the dialog itself is rounded -->
+        <item name="shapeAppearance">@style/ShapeAppearance.App.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/AppDialogButtonStyle</item>
+        <item name="buttonBarNegativeButtonStyle">@style/AppDialogButtonStyle</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Dialog" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="AppDialogButtonStyle" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="SmallDatePickerTheme" parent="Theme.MaterialComponents.Light.Dialog">

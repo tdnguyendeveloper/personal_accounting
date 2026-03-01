@@ -82,6 +82,23 @@
     <string name="language">Language</string>
     <string name="english">English</string>
     <string name="vietnamese">Vietnamese</string>
+    <string name="backup_and_restore">Data Protection</string>
+    <string name="backup_data">Backup...</string>
+    <string name="restore_data">Restore...</string>
+    <string name="backup_to">Backup to…</string>
+    <string name="restore_from">Restore from…</string>
+    <string name="system_picker">Files / Cloud Storage (Drive, etc.)</string>
+    <string name="local_storage">Local Storage (Device)</string>
+    <string name="google_drive">Google Drive</string>
+    <string name="confirm_restore_title">Confirm Restore</string>
+    <string name="confirm_restore_message">Are you sure you want to restore? This will overwrite all your current data.</string>
+    <string name="restore_success_restart">Restore successful. The app will now close to apply changes.</string>
+    <string name="backup_filename">PersonalAccounting_Backup_%s.db</string>
+    <string name="connected_as">Connected as: %s</string>
+    <string name="cloud_not_configured">Cloud storage not configured</string>
+    <string name="configure_storage">Configure Storage</string>
+    <string name="configure_google_drive">Configure Google Drive</string>
+    <string name="disconnect_google_drive">Disconnect Google Drive</string>
 
     <!-- Financial Analysis -->
     <string name="analysis">Analysis</string>
