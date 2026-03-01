@@ -1,16 +1,19 @@
-package com.tdn.personalaccounting.util;
+package com.tdn.personalaccounting.util.backuprestore;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.util.Log;
 
 import androidx.activity.result.ActivityResultLauncher;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.util.backuprestore.cloud.CloudBackupHelper;
+import com.tdn.personalaccounting.util.backuprestore.cloud.CloudConfigManager;
+import com.tdn.personalaccounting.util.Constants;
+import com.tdn.personalaccounting.util.backuprestore.cloud.GoogleDriveBackupRestoreStrategy;
+import com.tdn.personalaccounting.util.backuprestore.local.LocalBackupRestoreStrategy;
 
 public class BackupRestoreManager {
     private static final String TAG = "BackupRestoreManager";
@@ -36,7 +39,7 @@ public class BackupRestoreManager {
         String preferred = prefs.getString(Constants.PREFERRED_STORAGE_STRATEGY, null);
         
         if (preferred != null) {
-            StorageStrategy strategy = getStrategy(preferred, backupLauncher, restoreLauncher);
+            BackupRestoreStrategy strategy = getStrategy(preferred, backupLauncher, restoreLauncher);
             if (strategy != null) {
                 if (isBackup) strategy.backup();
                 else strategy.restore();
@@ -52,9 +55,12 @@ public class BackupRestoreManager {
         String accountEmail = CloudConfigManager.getAccountEmail(context);
         SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
         
+        String cloudLabel = context.getString(R.string.google_drive) + " " + 
+                (accountEmail != null ? "(" + accountEmail + ")" : "(" + context.getString(R.string.cloud_not_configured) + ")");
+        
         String[] options = {
                 context.getString(R.string.local_storage),
-                context.getString(R.string.google_drive) + (accountEmail != null ? " (" + accountEmail + ")" : " (" + context.getString(R.string.cloud_not_configured) + ")")
+                cloudLabel
         };
 
         new MaterialAlertDialogBuilder(context)
@@ -70,21 +76,23 @@ public class BackupRestoreManager {
                     // Save as preferred once selected
                     prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, strategyKey).apply();
                     
-                    StorageStrategy strategy = getStrategy(strategyKey, backupLauncher, restoreLauncher);
-                    if (isBackup) strategy.backup();
-                    else strategy.restore();
+                    BackupRestoreStrategy strategy = getStrategy(strategyKey, backupLauncher, restoreLauncher);
+                    if (strategy != null) {
+                        if (isBackup) strategy.backup();
+                        else strategy.restore();
+                    }
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
-    private StorageStrategy getStrategy(String key, ActivityResultLauncher<Intent> backupLauncher, ActivityResultLauncher<Intent> restoreLauncher) {
+    private BackupRestoreStrategy getStrategy(String key, ActivityResultLauncher<Intent> backupLauncher, ActivityResultLauncher<Intent> restoreLauncher) {
         if (Constants.STRATEGY_LOCAL.equals(key)) {
-            return new LocalStorageStrategy(this, backupLauncher, restoreLauncher, listener);
+            return new LocalBackupRestoreStrategy(this, backupLauncher, restoreLauncher, listener);
         } else if (Constants.STRATEGY_CLOUD.equals(key)) {
             String email = CloudConfigManager.getAccountEmail(context);
             if (email != null) {
-                return new GoogleDriveStorageStrategy(context, email, listener);
+                return new GoogleDriveBackupRestoreStrategy(context, email, listener);
             }
         }
         return null;

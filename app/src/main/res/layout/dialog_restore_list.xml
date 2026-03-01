@@ -21,6 +21,7 @@
             android:padding="20dp">
 
             <TextView
+                android:id="@+id/restore_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/restore_from"

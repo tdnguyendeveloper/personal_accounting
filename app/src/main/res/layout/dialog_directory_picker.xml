@@ -23,7 +23,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Choose Location"
+                android:text="@string/title_choose_location"
                 android:textAppearance="@style/TextAppearance.AppCompat.Medium"
                 android:textStyle="bold"
                 android:textColor="?attr/textColor"
@@ -41,7 +41,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Internal"
+                    android:text="@string/label_internal"
                     android:textSize="12sp"
                     app:cornerRadius="8dp"
                     android:layout_marginEnd="4dp" />
@@ -52,7 +52,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="External"
+                    android:text="@string/label_external"
                     android:textSize="12sp"
                     app:cornerRadius="8dp"
                     android:layout_marginStart="4dp" />
@@ -106,7 +106,7 @@
                             style="@style/Widget.MaterialComponents.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="New"
+                            android:text="@string/label_new"
                             android:minWidth="0dp"
                             android:paddingHorizontal="8dp"
                             app:icon="@drawable/ic_edit" />
@@ -137,7 +137,7 @@
                     android:id="@+id/btn_picker_select"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Select"
+                    android:text="@string/action_select"
                     app:cornerRadius="8dp" />
             </LinearLayout>
 

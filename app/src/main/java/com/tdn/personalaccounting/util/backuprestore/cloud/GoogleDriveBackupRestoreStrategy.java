@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.util;
+package com.tdn.personalaccounting.util.backuprestore.cloud;
 
 import android.app.Activity;
 import android.content.Context;
@@ -9,7 +9,6 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,6 +19,8 @@ import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.util.backuprestore.BackupRestoreManager;
+import com.tdn.personalaccounting.util.backuprestore.BackupRestoreStrategy;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -29,13 +30,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
-public class GoogleDriveStorageStrategy implements StorageStrategy {
+public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
     private static final String TAG = "GoogleDriveStorage";
     private final Context context;
     private final String accountEmail;
     private final BackupRestoreManager.OnBackupRestoreListener listener;
 
-    public GoogleDriveStorageStrategy(Context context, String accountEmail, BackupRestoreManager.OnBackupRestoreListener listener) {
+    public GoogleDriveBackupRestoreStrategy(Context context, String accountEmail, BackupRestoreManager.OnBackupRestoreListener listener) {
         this.context = context;
         this.accountEmail = accountEmail;
         this.listener = listener;
@@ -43,7 +44,7 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
 
     @Override
     public void backup() {
-        if (listener != null) listener.onProgress("Uploading to Google Drive...");
+        if (listener != null) listener.onProgress(context.getString(R.string.msg_uploading_drive));
         
         CompletableFuture.runAsync(() -> {
             try {
@@ -59,7 +60,7 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
                 
                 if (context instanceof Activity) {
                     ((Activity) context).runOnUiThread(() -> {
-                        if (listener != null) listener.onComplete(true, "Backup successful!");
+                        if (listener != null) listener.onComplete(true, context.getString(R.string.msg_backup_success));
                     });
                 }
             } catch (IOException e) {
@@ -70,7 +71,7 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
 
     @Override
     public void restore() {
-        if (listener != null) listener.onProgress("Searching for backups...");
+        if (listener != null) listener.onProgress(context.getString(R.string.msg_searching_backups));
 
         CompletableFuture.runAsync(() -> {
             try {
@@ -99,7 +100,7 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
                 if (context instanceof Activity) {
                     ((Activity) context).runOnUiThread(() -> {
                         if (allFiles.isEmpty()) {
-                            if (listener != null) listener.onComplete(false, "No backups found in Google Drive.");
+                            if (listener != null) listener.onComplete(false, context.getString(R.string.msg_no_backups_found));
                         } else {
                             showCloudBackupList(allFiles);
                         }
@@ -119,14 +120,14 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
                     if (listener != null) listener.onRecoverableAuthException(((UserRecoverableAuthIOException) e).getIntent());
                 } else if (e instanceof GoogleJsonResponseException) {
                     GoogleJsonResponseException gjre = (GoogleJsonResponseException) e;
-                    String message = "Drive Error: " + (gjre.getDetails() != null ? gjre.getDetails().getMessage() : gjre.getMessage());
+                    String message = context.getString(R.string.msg_drive_error, (gjre.getDetails() != null ? gjre.getDetails().getMessage() : gjre.getMessage()));
                     if (gjre.getStatusCode() == 403) {
                         showDeveloperFixDialog();
                     } else {
                         if (listener != null) listener.onComplete(false, message);
                     }
                 } else {
-                    if (listener != null) listener.onComplete(false, "Access failed: " + e.getMessage());
+                    if (listener != null) listener.onComplete(false, context.getString(R.string.msg_access_failed, e.getMessage()));
                 }
             });
         }
@@ -134,12 +135,9 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
 
     private void showDeveloperFixDialog() {
         new MaterialAlertDialogBuilder(context)
-                .setTitle("Google Drive Access Error")
-                .setMessage("Access was denied (403). This usually means:\n\n" +
-                        "1. The Google Drive API is not enabled for this project.\n" +
-                        "2. The SHA-1 fingerprint of your app doesn't match the one in Google Cloud Console.\n" +
-                        "3. You haven't added yourself as a test user in the OAuth consent screen.")
-                .setPositiveButton("OK", null)
+                .setTitle(R.string.msg_drive_access_error_title)
+                .setMessage(R.string.msg_drive_403_error)
+                .setPositiveButton(R.string.ok, null)
                 .show();
     }
 
@@ -147,13 +145,18 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
         View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_restore_list, null);
         RecyclerView recyclerView = dialogView.findViewById(R.id.restore_recycler);
         MaterialButton btnCancel = dialogView.findViewById(R.id.btn_restore_cancel);
+        TextView titleText = dialogView.findViewById(R.id.restore_title);
+        if (titleText != null) titleText.setText(R.string.msg_select_backup);
         
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
 
         final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setView(dialogView)
-                .setBackground(ContextCompat.getDrawable(context, android.R.color.transparent))
                 .create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
@@ -172,7 +175,7 @@ public class GoogleDriveStorageStrategy implements StorageStrategy {
     }
 
     private void downloadAndRestoreFromCloud(File cloudFile) {
-        if (listener != null) listener.onProgress("Downloading...");
+        if (listener != null) listener.onProgress(context.getString(R.string.msg_downloading));
         CompletableFuture.runAsync(() -> {
             try {
                 Drive driveService = GoogleDriveHelper.getDriveService(context, accountEmail);

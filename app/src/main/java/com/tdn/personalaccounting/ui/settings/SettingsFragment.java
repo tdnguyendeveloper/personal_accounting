@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -32,8 +31,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.tdn.personalaccounting.ManageAccountsActivity;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.util.BackupRestoreManager;
-import com.tdn.personalaccounting.util.CloudConfigManager;
+import com.tdn.personalaccounting.util.backuprestore.BackupRestoreManager;
+import com.tdn.personalaccounting.util.backuprestore.cloud.CloudConfigManager;
 import com.tdn.personalaccounting.util.Constants;
 
 import java.io.File;
@@ -88,7 +87,7 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     if (result.getResultCode() == Activity.RESULT_OK) {
-                        Toast.makeText(requireContext(), "Authorization granted. Please try again.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), R.string.msg_auth_granted, Toast.LENGTH_SHORT).show();
                     }
                 });
 
@@ -103,7 +102,7 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
                             SharedPreferences prefs = requireContext().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
                             prefs.edit().putString(Constants.LOCAL_STORAGE_URI, uri.toString()).apply();
                             updateStorageStatus();
-                            Toast.makeText(requireContext(), "Local storage location updated!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(requireContext(), R.string.msg_local_location_updated, Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
@@ -174,20 +173,20 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
         
         StringBuilder status = new StringBuilder();
         if (Constants.STRATEGY_CLOUD.equals(preferred)) {
-            status.append("Backup: Google Drive");
+            status.append(getString(R.string.label_backup_drive));
             String accountEmail = CloudConfigManager.getAccountEmail(requireContext());
             if (accountEmail != null) {
                 status.append("\n(").append(accountEmail).append(")");
             } else {
-                status.append("\n(Sign-in required)");
+                status.append("\n").append(getString(R.string.label_signin_required));
             }
         } else {
-            status.append("Backup: Local Storage");
+            status.append(getString(R.string.label_backup_local));
             String localUri = prefs.getString(Constants.LOCAL_STORAGE_URI, null);
             if (localUri != null) {
-                status.append(" (Custom Folder)");
+                status.append(" ").append(getString(R.string.label_custom_folder));
             } else {
-                status.append(" (Default Folder)");
+                status.append(" ").append(getString(R.string.label_default_folder));
             }
         }
         
@@ -211,46 +210,46 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
         final List<Integer> icons = new ArrayList<>();
 
         if (Constants.STRATEGY_LOCAL.equals(preferred)) {
-            labels.add("Switch to Google Drive");
+            labels.add(getString(R.string.action_switch_drive));
             actions.add(1);
             icons.add(R.drawable.ic_cloud_upload);
             
-            labels.add(localUri != null ? "Change Local Folder" : "Set Custom Local Folder");
+            labels.add(getString(localUri != null ? R.string.action_change_local_folder : R.string.action_set_custom_folder));
             actions.add(2);
             icons.add(R.drawable.ic_settings_black_24dp);
             
             if (localUri != null) {
-                labels.add("Reset to Default Folder");
+                labels.add(getString(R.string.action_reset_default_folder));
                 actions.add(5);
                 icons.add(R.drawable.ic_book_black_24dp);
             }
             
             if (accountEmail != null) {
-                labels.add("Change Google Drive Account");
+                labels.add(getString(R.string.action_change_drive_account));
                 actions.add(3);
                 icons.add(R.drawable.ic_account_circle);
-                labels.add("Disconnect Google Drive");
+                labels.add(getString(R.string.action_disconnect_drive));
                 actions.add(4);
                 icons.add(R.drawable.ic_delete);
             } else if (lastEmail != null) {
-                labels.add("Reconnect Google Drive");
+                labels.add(getString(R.string.action_reconnect_drive));
                 actions.add(3);
                 icons.add(R.drawable.ic_cloud_upload);
             }
         } else {
-            labels.add("Switch to Local Storage");
+            labels.add(getString(R.string.action_switch_local));
             actions.add(0);
             icons.add(R.drawable.ic_account_balance);
             
             if (accountEmail == null) {
-                labels.add("Configure Google Drive");
+                labels.add(getString(R.string.configure_google_drive));
                 actions.add(3);
                 icons.add(R.drawable.ic_cloud_upload);
             } else {
-                labels.add("Change Google Drive Account");
+                labels.add(getString(R.string.action_change_drive_account));
                 actions.add(3);
                 icons.add(R.drawable.ic_account_circle);
-                labels.add("Disconnect Google Drive");
+                labels.add(getString(R.string.action_disconnect_drive));
                 actions.add(4);
                 icons.add(R.drawable.ic_delete);
             }
@@ -288,7 +287,7 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
             case 0: // Switch to Local
                 prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_LOCAL).apply();
                 updateStorageStatus();
-                Toast.makeText(requireContext(), "Switched to Local Storage", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.msg_switched_local, Toast.LENGTH_SHORT).show();
                 break;
             case 1: // Switch to Cloud
                 if (accountEmail == null) {
@@ -296,7 +295,7 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
                 } else {
                     prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_CLOUD).apply();
                     updateStorageStatus();
-                    Toast.makeText(requireContext(), "Switched to Google Drive", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), R.string.msg_switched_drive, Toast.LENGTH_SHORT).show();
                 }
                 break;
             case 2: // Configure Local Folder
@@ -311,7 +310,7 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
             case 5: // Reset folder
                 prefs.edit().remove(Constants.LOCAL_STORAGE_URI).apply();
                 updateStorageStatus();
-                Toast.makeText(requireContext(), "Reset to default app folder", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.msg_reset_default_folder, Toast.LENGTH_SHORT).show();
                 break;
         }
     }
@@ -325,7 +324,7 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
         SharedPreferences prefs = requireContext().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_CLOUD).apply();
         updateStorageStatus();
-        Toast.makeText(requireContext(), "Google Drive connected: " + email, Toast.LENGTH_SHORT).show();
+        Toast.makeText(requireContext(), getString(R.string.msg_drive_connected, email), Toast.LENGTH_SHORT).show();
     }
 
     private void showDirectoryPicker() {
@@ -405,16 +404,16 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
         newFolderBtn.setOnClickListener(v -> {
             EditText input = new EditText(requireContext());
             new MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("New Folder")
+                    .setTitle(R.string.title_new_folder)
                     .setView(input)
-                    .setPositiveButton("Create", (d, w) -> {
+                    .setPositiveButton(R.string.action_create, (d, w) -> {
                         String name = input.getText().toString().trim();
                         if (!name.isEmpty()) {
                             File newDir = new File(currentDir[0], name);
                             if (newDir.mkdir()) {
                                 refreshList.run();
                             } else {
-                                Toast.makeText(requireContext(), "Failed to create folder", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(requireContext(), R.string.msg_failed_create_folder, Toast.LENGTH_SHORT).show();
                             }
                         }
                     })
@@ -427,7 +426,7 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
             SharedPreferences prefs = requireContext().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
             prefs.edit().putString(Constants.LOCAL_STORAGE_URI, Uri.fromFile(currentDir[0]).toString()).apply();
             updateStorageStatus();
-            Toast.makeText(requireContext(), "Backup folder set!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.msg_backup_folder_set, Toast.LENGTH_SHORT).show();
             dialog.dismiss();
         });
 
@@ -489,16 +488,16 @@ public class SettingsFragment extends Fragment implements BackupRestoreManager.O
 
     private void showDisconnectPrompt() {
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Disconnect Google Drive")
-                .setMessage("Are you sure you want to delete current account connection? You will be asked to select an account and authorize again to perform cloud backups.")
-                .setPositiveButton("Disconnect", (dialog, which) -> {
+                .setTitle(R.string.title_disconnect_drive)
+                .setMessage(R.string.msg_disconnect_drive_confirm)
+                .setPositiveButton(R.string.action_disconnect, (dialog, which) -> {
                     CloudConfigManager.disconnect(requireContext());
                     SharedPreferences prefs = requireContext().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
                     if (Constants.STRATEGY_CLOUD.equals(prefs.getString(Constants.PREFERRED_STORAGE_STRATEGY, null))) {
                         prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_LOCAL).apply();
                     }
                     updateStorageStatus();
-                    Toast.makeText(requireContext(), "Google Drive disconnected.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), R.string.msg_drive_disconnected, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

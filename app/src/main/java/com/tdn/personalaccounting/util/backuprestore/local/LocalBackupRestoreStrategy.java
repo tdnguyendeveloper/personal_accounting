@@ -1,4 +1,4 @@
-package com.tdn.personalaccounting.util;
+package com.tdn.personalaccounting.util.backuprestore.local;
 
 import android.content.Context;
 import android.content.Intent;
@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.core.content.ContextCompat;
 import androidx.documentfile.provider.DocumentFile;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,6 +18,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.util.backuprestore.BackupRestoreManager;
+import com.tdn.personalaccounting.util.Constants;
+import com.tdn.personalaccounting.util.backuprestore.BackupRestoreStrategy;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -27,16 +29,16 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class LocalStorageStrategy implements StorageStrategy {
+public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
     private final ActivityResultLauncher<Intent> backupLauncher;
     private final ActivityResultLauncher<Intent> restoreLauncher;
     private final BackupRestoreManager manager;
     private final Context context;
 
-    public LocalStorageStrategy(BackupRestoreManager manager, 
-                                ActivityResultLauncher<Intent> backupLauncher, 
-                                ActivityResultLauncher<Intent> restoreLauncher,
-                                BackupRestoreManager.OnBackupRestoreListener listener) {
+    public LocalBackupRestoreStrategy(BackupRestoreManager manager,
+                                      ActivityResultLauncher<Intent> backupLauncher,
+                                      ActivityResultLauncher<Intent> restoreLauncher,
+                                      BackupRestoreManager.OnBackupRestoreListener listener) {
         this.manager = manager;
         this.context = manager.getContext();
         this.backupLauncher = backupLauncher;
@@ -166,13 +168,18 @@ public class LocalStorageStrategy implements StorageStrategy {
         View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_restore_list, null);
         RecyclerView recyclerView = dialogView.findViewById(R.id.restore_recycler);
         MaterialButton btnCancel = dialogView.findViewById(R.id.btn_restore_cancel);
+        TextView titleText = dialogView.findViewById(R.id.restore_title);
+        if (titleText != null) titleText.setText(R.string.restore_from);
         
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
 
         final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setView(dialogView)
-                .setBackground(ContextCompat.getDrawable(context, android.R.color.transparent))
                 .create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 

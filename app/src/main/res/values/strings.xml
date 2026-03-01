@@ -100,6 +100,60 @@
     <string name="configure_google_drive">Configure Google Drive</string>
     <string name="disconnect_google_drive">Disconnect Google Drive</string>
 
+    <!-- Storage Messages -->
+    <string name="msg_uploading_drive">Uploading to Google Drive...</string>
+    <string name="msg_backup_success">Backup successful!</string>
+    <string name="msg_searching_backups">Searching for backups...</string>
+    <string name="msg_no_backups_found">No backups found in Google Drive.</string>
+    <string name="msg_drive_error">Drive Error: %s</string>
+    <string name="msg_access_failed">Access failed: %s</string>
+    <string name="msg_drive_access_error_title">Google Drive Access Error</string>
+    <string name="msg_drive_403_error">Access was denied (403). This usually means:\n\n1. The Google Drive API is not enabled for this project.\n2. The SHA-1 fingerprint of your app doesn\'t match the one in Google Cloud Console.\n3. You haven\'t added yourself as a test user in the OAuth consent screen.</string>
+    <string name="msg_select_backup">Select backup to restore</string>
+    <string name="msg_downloading">Downloading...</string>
+    <string name="msg_db_not_found">Database file not found</string>
+    <string name="msg_backup_completed">Backup completed successfully</string>
+    <string name="msg_backup_failed">Backup failed: %s</string>
+    <string name="msg_restore_file_not_open">Could not open restore file</string>
+    <string name="msg_restore_success">Restore completed successfully. App will now close to apply changes.</string>
+    <string name="msg_restore_failed">Restore failed: %s</string>
+    <string name="msg_restore_file_not_found">Restore file not found</string>
+    
+    <string name="label_backup_drive">Backup: Google Drive</string>
+    <string name="label_backup_local">Backup: Local Storage</string>
+    <string name="label_signin_required">(Sign-in required)</string>
+    <string name="label_custom_folder">(Custom Folder)</string>
+    <string name="label_default_folder">(Default Folder)</string>
+    <string name="action_switch_drive">Switch to Google Drive</string>
+    <string name="action_set_custom_folder">Set Custom Local Folder</string>
+    <string name="action_change_local_folder">Change Local Folder</string>
+    <string name="action_reset_default_folder">Reset to Default Folder</string>
+    <string name="action_change_drive_account">Change Google Drive Account</string>
+    <string name="action_disconnect_drive">Disconnect Google Drive</string>
+    <string name="action_reconnect_drive">Reconnect Google Drive</string>
+    <string name="action_switch_local">Switch to Local Storage</string>
+    <string name="msg_auth_granted">Authorization granted. Please try again.</string>
+    <string name="msg_local_location_updated">Local storage location updated!</string>
+    <string name="msg_switched_local">Switched to Local Storage</string>
+    <string name="msg_switched_drive">Switched to Google Drive</string>
+    <string name="msg_reset_default_folder">Reset to default app folder</string>
+    <string name="msg_drive_connected">Google Drive connected: %s</string>
+    <string name="title_select_backup_folder">Select Backup Folder</string>
+    <string name="msg_select_folder_desc">Choose a folder on your device where backups will be stored.</string>
+    <string name="action_select">Select</string>
+    <string name="title_disconnect_drive">Disconnect Google Drive</string>
+    <string name="msg_disconnect_drive_confirm">Are you sure you want to delete current account connection? You will be asked to select an account and authorize again to perform cloud backups.</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="msg_drive_disconnected">Google Drive disconnected.</string>
+    <string name="title_choose_location">Choose Location</string>
+    <string name="label_internal">Internal</string>
+    <string name="label_external">External</string>
+    <string name="label_new">New</string>
+    <string name="title_new_folder">New Folder</string>
+    <string name="action_create">Create</string>
+    <string name="msg_failed_create_folder">Failed to create folder</string>
+    <string name="msg_backup_folder_set">Backup folder set!</string>
+
     <!-- Financial Analysis -->
     <string name="analysis">Analysis</string>
     <string name="overview">Overview</string>

@@ -14,7 +14,7 @@
     <string name="all_accounts">Tất cả tài khoản</string>
     <string name="select_date_range">Chọn khoảng ngày</string>
     <string name="ok">Đồng ý</string>
-    <string name="cancel">Cancel</string>
+    <string name="cancel">Hủy</string>
     <string name="income_label">Thu nhập</string>
     <string name="expenses_label">Chi phí</string>
     <string name="tab_net_worth">Tài sản ròng</string>
@@ -87,6 +87,7 @@
     <string name="restore_data">Khôi phục...</string>
     <string name="backup_to">Sao lưu đến…</string>
     <string name="restore_from">Khôi phục từ…</string>
+    <string name="system_picker">Tệp / Lưu trữ Đám mây (Drive, v.v.)</string>
     <string name="local_storage">Bộ nhớ cục bộ (Thiết bị)</string>
     <string name="google_drive">Google Drive</string>
     <string name="confirm_restore_title">Xác nhận khôi phục</string>
@@ -98,6 +99,60 @@
     <string name="configure_storage">Cấu hình lưu trữ</string>
     <string name="configure_google_drive">Cấu hình Google Drive</string>
     <string name="disconnect_google_drive">Ngắt kết nối Google Drive</string>
+
+    <!-- Storage Messages -->
+    <string name="msg_uploading_drive">Đang tải lên Google Drive...</string>
+    <string name="msg_backup_success">Sao lưu thành công!</string>
+    <string name="msg_searching_backups">Đang tìm kiếm bản sao lưu...</string>
+    <string name="msg_no_backups_found">Không tìm thấy bản sao lưu nào trên Google Drive.</string>
+    <string name="msg_drive_error">Lỗi Drive: %s</string>
+    <string name="msg_access_failed">Truy cập thất bại: %s</string>
+    <string name="msg_drive_access_error_title">Lỗi truy cập Google Drive</string>
+    <string name="msg_drive_403_error">Truy cập bị từ chối (403). Điều này thường có nghĩa là:\n\n1. Google Drive API chưa được bật cho dự án này.\n2. Mã vân tay SHA-1 của ứng dụng không khớp với mã trên Google Cloud Console.\n3. Bạn chưa thêm mình làm người dùng thử nghiệm trong màn hình đồng ý OAuth.</string>
+    <string name="msg_select_backup">Chọn bản sao lưu để khôi phục</string>
+    <string name="msg_downloading">Đang tải xuống...</string>
+    <string name="msg_db_not_found">Không tìm thấy tệp cơ sở dữ liệu</string>
+    <string name="msg_backup_completed">Sao lưu hoàn tất thành công</string>
+    <string name="msg_backup_failed">Sao lưu thất bại: %s</string>
+    <string name="msg_restore_file_not_open">Không thể mở tệp khôi phục</string>
+    <string name="msg_restore_success">Khôi phục hoàn tất thành công. Ứng dụng sẽ đóng để áp dụng thay đổi.</string>
+    <string name="msg_restore_failed">Khôi phục thất bại: %s</string>
+    <string name="msg_restore_file_not_found">Không tìm thấy tệp khôi phục</string>
+    
+    <string name="label_backup_drive">Sao lưu: Google Drive</string>
+    <string name="label_backup_local">Sao lưu: Bộ nhớ cục bộ</string>
+    <string name="label_signin_required">(Yêu cầu đăng nhập)</string>
+    <string name="label_custom_folder">(Thư mục tùy chỉnh)</string>
+    <string name="label_default_folder">(Thư mục mặc định)</string>
+    <string name="action_switch_drive">Chuyển sang Google Drive</string>
+    <string name="action_set_custom_folder">Đặt thư mục cục bộ tùy chỉnh</string>
+    <string name="action_change_local_folder">Thay đổi thư mục cục bộ</string>
+    <string name="action_reset_default_folder">Đặt lại về thư mục mặc định</string>
+    <string name="action_change_drive_account">Thay đổi tài khoản Google Drive</string>
+    <string name="action_disconnect_drive">Ngắt kết nối Google Drive</string>
+    <string name="action_reconnect_drive">Kết nối lại Google Drive</string>
+    <string name="action_switch_local">Chuyển sang bộ nhớ cục bộ</string>
+    <string name="msg_auth_granted">Đã cấp quyền truy cập. Vui lòng thử lại.</string>
+    <string name="msg_local_location_updated">Đã cập nhật vị trí lưu trữ cục bộ!</string>
+    <string name="msg_switched_local">Đã chuyển sang bộ nhớ cục bộ</string>
+    <string name="msg_switched_drive">Đã chuyển sang Google Drive</string>
+    <string name="msg_reset_default_folder">Đã đặt lại về thư mục ứng dụng mặc định</string>
+    <string name="msg_drive_connected">Đã kết nối Google Drive: %s</string>
+    <string name="title_select_backup_folder">Chọn thư mục sao lưu</string>
+    <string name="msg_select_folder_desc">Chọn một thư mục trên thiết bị của bạn nơi các bản sao lưu sẽ được lưu trữ.</string>
+    <string name="action_select">Chọn</string>
+    <string name="title_disconnect_drive">Ngắt kết nối Google Drive</string>
+    <string name="msg_disconnect_drive_confirm">Bạn có chắc chắn muốn xóa kết nối tài khoản hiện tại không? Bạn sẽ được yêu cầu chọn tài khoản và cấp quyền lại để thực hiện sao lưu đám mây.</string>
+    <string name="action_disconnect">Ngắt kết nối</string>
+    <string name="msg_drive_disconnected">Đã ngắt kết nối Google Drive.</string>
+    <string name="title_choose_location">Chọn vị trí</string>
+    <string name="label_internal">Bộ nhớ trong</string>
+    <string name="label_external">Bộ nhớ ngoài</string>
+    <string name="label_new">Mới</string>
+    <string name="title_new_folder">Thư mục mới</string>
+    <string name="action_create">Tạo</string>
+    <string name="msg_failed_create_folder">Không thể tạo thư mục</string>
+    <string name="msg_backup_folder_set">Đã thiết lập thư mục sao lưu!</string>
 
     <!-- Financial Analysis -->
     <string name="analysis">Phân tích</string>

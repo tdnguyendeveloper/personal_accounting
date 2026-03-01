@@ -1,10 +1,11 @@
-package com.tdn.personalaccounting.util;
+package com.tdn.personalaccounting.util.backuprestore.cloud;
 
 import android.content.Context;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
+import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 
 import java.io.File;
@@ -26,7 +27,7 @@ public class CloudBackupHelper {
     public static void backupDatabaseToUri(Context context, Uri uri, BackupCallback callback) {
         File dbFile = context.getDatabasePath(DATABASE_NAME);
         if (!dbFile.exists()) {
-            callback.onComplete(false, "Database file not found");
+            callback.onComplete(false, context.getString(R.string.msg_db_not_found));
             return;
         }
         try {
@@ -37,11 +38,11 @@ public class CloudBackupHelper {
                  FileOutputStream fos = new FileOutputStream(pfd.getFileDescriptor())) {
                 
                 copyStream(fis, fos);
-                callback.onComplete(true, "Backup completed successfully");
+                callback.onComplete(true, context.getString(R.string.msg_backup_completed));
             }
         } catch (IOException e) {
             Log.e(TAG, "Backup to URI failed", e);
-            callback.onComplete(false, "Backup failed: " + e.getMessage());
+            callback.onComplete(false, context.getString(R.string.msg_backup_failed, e.getMessage()));
         }
     }
 
@@ -50,7 +51,7 @@ public class CloudBackupHelper {
 
         try (InputStream is = context.getContentResolver().openInputStream(uri)) {
             if (is == null) {
-                callback.onComplete(false, "Could not open restore file");
+                callback.onComplete(false, context.getString(R.string.msg_restore_file_not_open));
                 return;
             }
 
@@ -62,16 +63,16 @@ public class CloudBackupHelper {
                 copyStream(is, fos);
             }
             
-            callback.onComplete(true, "Restore completed successfully. App will now close to apply changes.");
+            callback.onComplete(true, context.getString(R.string.msg_restore_success));
         } catch (IOException e) {
             Log.e(TAG, "Restore from URI failed", e);
-            callback.onComplete(false, "Restore failed: " + e.getMessage());
+            callback.onComplete(false, context.getString(R.string.msg_restore_failed, e.getMessage()));
         }
     }
 
     public static void restoreDatabase(Context context, File sourceFile, BackupCallback callback) {
         if (sourceFile == null || !sourceFile.exists()) {
-            callback.onComplete(false, "Restore file not found");
+            callback.onComplete(false, context.getString(R.string.msg_restore_file_not_found));
             return;
         }
 
@@ -89,10 +90,10 @@ public class CloudBackupHelper {
                 copyStream(fis, fos);
             }
             
-            callback.onComplete(true, "Restore completed successfully. App will now close to apply changes.");
+            callback.onComplete(true, context.getString(R.string.msg_restore_success));
         } catch (IOException e) {
             Log.e(TAG, "Restore failed", e);
-            callback.onComplete(false, "Restore failed: " + e.getMessage());
+            callback.onComplete(false, context.getString(R.string.msg_restore_failed, e.getMessage()));
         }
     }
 
