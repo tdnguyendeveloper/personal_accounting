@@ -1,29 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#13ec80</color>
-    <color name="background_dark">#102219</color>
-    <color name="surface_dark">#1c2721</color>
-    <color name="surface_highlight">#283930</color>
-    <color name="background_light">#f6f8f7</color>
-    
+    <!-- Basic Colors for Compatibility -->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="text_gray">#9db9ab</color>
-    
-    <!-- Functional Colors (Updated for light theme) -->
-    <color name="color_assets">#FF9800</color> <!-- Orange -->
-    <color name="color_liabilities">#2196F3</color> <!-- Blue -->
-    <color name="color_income">#4CAF50</color> <!-- Green -->
-    <color name="color_expenses">#F44336</color> <!-- Red -->
-    
-    <color name="color_net_worth">#13ec80</color>
-    <color name="color_net_income">#13ec80</color>
+    <color name="text_gray">#66191C1E</color>
 
-    <!-- Chart Colors -->
-    <color name="chart_text_color">#000000</color>
+    <!-- Primary Palette: Base Brand - Emerald Green -->
+    <color name="primary">#006b47</color>
+    <color name="primary_container">#00875a</color>
+    <color name="on_primary">#ffffff</color>
+    <color name="on_primary_container">#ffffff</color>
+    
+    <!-- Secondary Palette: Assets - Golden Amber -->
+    <color name="secondary">#D97706</color>
+    <color name="secondary_container">#FFECB3</color>
+    <color name="on_secondary">#ffffff</color>
+    <color name="on_secondary_container">#191c1e</color>
 
-    <color name="credit_color">#13ec80</color>
-    <color name="debit_color">#ff4d4d</color>
-    <color name="debit_text_color">#10b981</color>
-    <color name="credit_text_color">#f87171</color>
+    <!-- Tertiary Palette: Expenses/Alerts - Ruby Red -->
+    <color name="tertiary">#ba5855</color>
+    <color name="tertiary_container">#f9dedc</color>
+    <color name="on_tertiary">#ffffff</color>
+    <color name="on_tertiary_container">#410e0b</color>
+    
+    <!-- Liabilities: Slate Blue -->
+    <color name="color_liabilities_slate">#334155</color>
+    
+    <!-- Alert/Error: Muted Deep Red -->
+    <color name="error">#ba5855</color>
+    <color name="on_error">#ffffff</color>
+
+    <!-- Neutral Palette: Warm Off-Whites (Architectural Stack) -->
+    <color name="surface">#f7f9fb</color>
+    <color name="on_surface">#191c1e</color>
+    <color name="surface_container_low">#f2f4f6</color>
+    <color name="surface_container_lowest">#ffffff</color>
+    <color name="surface_container_high">#e6e8ea</color>
+    <color name="surface_container_highest">#bdcac0</color>
+    
+    <!-- Ghost Border / Outline -->
+    <color name="outline_variant">#26bdcac0</color> <!-- #bdcac0 with 15% opacity -->
+    
+    <!-- Financial Chips (Trends) -->
+    <color name="primary_fixed">#E6F4EA</color>
+    <color name="on_primary_fixed_variant">#006b47</color>
+    <color name="tertiary_fixed">#f9dedc</color>
+    <color name="on_tertiary_fixed_variant">#ba5855</color>
+
+    <!-- Dim Variants -->
+    <color name="primary_fixed_dim">#33006b47</color>
+    <color name="tertiary_fixed_dim">#33ba5855</color>
+
+    <!-- Semantic Mappings per DESIGN.md -->
+    <color name="color_assets">#D97706</color>
+    <color name="color_liabilities">#334155</color>
+    <color name="color_income">#006b47</color>
+    <color name="color_expenses">#ba5855</color>
+    <color name="color_net_income">#006b47</color>
+    
+    <color name="debit_text_color">#D97706</color>
+    <color name="credit_text_color">#334155</color>
+    
+    <color name="chart_text_color">#191c1e</color>
+
+    <!-- Chart Palette -->
+    <color name="chart_emerald">#006b47</color>
+    <color name="chart_orange">#D97706</color>
+    <color name="chart_dark_blue">#334155</color>
+    <color name="chart_sage">#99c4b5</color>
+    <color name="chart_warm_grey">#bdcac0</color>
+
+    <!-- Ambient Shadow Bases -->
+    <color name="ambient_shadow_color">#0F191C1E</color>
 </resources>

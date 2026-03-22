@@ -14,6 +14,7 @@ import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -41,6 +42,10 @@ public class ProfitLossViewModel extends AndroidViewModel {
     private final LiveData<ProfitLossData> lastMonthProfitLossData;
     private final LiveData<List<CategorySummary>> incomeAccounts;
     private final LiveData<List<CategorySummary>> expenseAccounts;
+    
+    private final LiveData<BigDecimal> savingsRatio;
+    private final LiveData<BigDecimal> netIncomeMargin;
+    
     private final Application application;
 
     public ProfitLossViewModel(@NonNull Application application) {
@@ -69,6 +74,22 @@ public class ProfitLossViewModel extends AndroidViewModel {
                     .getCategorySummaryBetween(start, end, Account.AccountType.EXPENSE, locale);
             })
         );
+
+        // Savings Ratio: Net Profit / Total Income
+        MediatorLiveData<BigDecimal> srMediator = new MediatorLiveData<>();
+        srMediator.addSource(profitLossData, data -> calculateRatio(srMediator, data.netProfit, data.income));
+        savingsRatio = srMediator;
+
+        // Net Income Margin: Net Profit / Total Income (Same as Savings Ratio for personal finance usually)
+        netIncomeMargin = savingsRatio;
+    }
+
+    private void calculateRatio(MediatorLiveData<BigDecimal> mediator, BigDecimal numerator, BigDecimal denominator) {
+        if (numerator != null && denominator != null && denominator.compareTo(BigDecimal.ZERO) > 0) {
+            mediator.setValue(numerator.divide(denominator, 4, RoundingMode.HALF_UP));
+        } else {
+            mediator.setValue(BigDecimal.ZERO);
+        }
     }
 
     public void refreshLocale() {
@@ -85,8 +106,13 @@ public class ProfitLossViewModel extends AndroidViewModel {
         Date start, end;
         if (p != null && p.contains("-")) {
             String[] dates = p.split("-");
-            start = new Date(Long.parseLong(dates[0]));
-            end = new Date(Long.parseLong(dates[1]));
+            try {
+                start = new Date(Long.parseLong(dates[0]));
+                end = new Date(Long.parseLong(dates[1]));
+            } catch (NumberFormatException e) {
+                start = DateRangeUtil.getStartDate(application, p);
+                end = DateRangeUtil.getEndDate(application, p);
+            }
         } else {
             start = DateRangeUtil.getStartDate(application, p);
             end = DateRangeUtil.getEndDate(application, p);
@@ -121,4 +147,6 @@ public class ProfitLossViewModel extends AndroidViewModel {
     public LiveData<ProfitLossData> getLastMonthProfitLossData() { return lastMonthProfitLossData; }
     public LiveData<List<CategorySummary>> getIncomeAccounts() { return incomeAccounts; }
     public LiveData<List<CategorySummary>> getExpenseAccounts() { return expenseAccounts; }
+    public LiveData<BigDecimal> getSavingsRatio() { return savingsRatio; }
+    public LiveData<BigDecimal> getNetIncomeMargin() { return netIncomeMargin; }
 }

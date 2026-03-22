@@ -158,8 +158,8 @@
     <string name="analysis">Analysis</string>
     <string name="overview">Overview</string>
     <string name="net_income">Net Income</string>
-    <string name="total_income">Total Income</string>
-    <string name="total_expenses">Total Expenses</string>
+    <string name="total_income_label">Total Income</string>
+    <string name="total_expenses_label">Total Expenses</string>
     <string name="income_sources">Income Sources</string>
     <string name="expense_categories">Expense Categories</string>
     <string name="profit_loss_statement">Profit and Loss Statement</string>
@@ -174,8 +174,8 @@
     <string name="assets_distribution">Assets Distribution</string>
     <string name="liabilities_distribution">Liabilities Distribution</string>
     <string name="balance_sheet_details">Balance Sheet Details</string>
-    <string name="total_assets">Total Assets</string>
-    <string name="total_liabilities">Total Liabilities</string>
+    <string name="total_assets_label">Total Assets</string>
+    <string name="total_liabilities_label">Total Liabilities</string>
     <string name="equity">Equity</string>
     
     <string name="current_assets">Current Assets</string>
@@ -187,6 +187,14 @@
 
     <!-- Formatting -->
     <string name="currency_format">$%.2f</string>
+    <string name="signed_currency_format">%1$s$%2$s</string>
+    <string name="k_currency_format">$%dk</string>
+    <string name="k_currency_decimal_format">$%.1fk</string>
+    <string name="percentage_format">%1$s%2$.1f%%</string>
+    <string name="zero_percentage">0.0%</string>
+    <string name="date_range_format">%1$s - %2$s</string>
+    <string name="concatenated_text">%1$s%2$s</string>
+    <string name="default_decimals">.00</string>
     <string name="date_format_month_year">MMMM yyyy</string>
     <string name="date_format_short">MMM dd</string>
     <string name="date_format_range">MMM d</string>
@@ -222,6 +230,10 @@
     <string name="savings_ratio_desc">Percentage of income saved.</string>
     <string name="net_income_margin">Net Income Margin</string>
     <string name="net_income_margin_desc">Profitability after all expenses.</string>
+    
+    <string name="ratio_healthy">Healthy</string>
+    <string name="ratio_caution">Caution</string>
+    <string name="ratio_warning">Warning</string>
 
     <!-- Ledger Labels -->
     <string name="opening_label">Opening</string>
@@ -259,4 +271,31 @@
     <string name="ledger_report_expenses">Expenses</string>
     <string name="multiple_accounts">Multiple Accounts</string>
     <string name="opening_balance">Opening Balance</string>
+
+    <!-- Format symbols -->
+    <string name="format_positive_amount">+%s</string>
+    <string name="format_negative_amount">-%s</string>
+
+    <!-- Dashboard -->
+    <string name="financial_snapshot">Financial Snapshot</string>
+    <string name="net_worth_label_caps">NET WORTH</string>
+    <string name="net_savings_label_caps">NET SAVINGS</string>
+    <string name="monthly_flow_label">MONTHLY FLOW</string>
+    <string name="monthly_income_label">Monthly Income</string>
+    <string name="outflow_savings_label">Outflow &amp; Savings</string>
+    <string name="income_minus_expenses_label">Income - Expenses = Net Savings</string>
+    <string name="capital_allocation_label">CAPITAL ALLOCATION</string>
+    <string name="liabilities_net_worth_label">Liabilities &amp; Net Worth</string>
+    <string name="accounting_identity_label">Accounting Identity: Assets = Liabilities + Net Worth</string>
+
+    <string name="income_and_savings">Income &amp; Savings</string>
+    <string name="expenses_and_savings">Expenses &amp; Savings</string>
+
+    <!-- Dynamic Percent Labels -->
+    <string name="label_total_income_percent">TOTAL INCOME (100%)</string>
+    <string name="label_exp_percent">EXP. (%d%%)</string>
+    <string name="label_savings_percent">SAVINGS (%d%%)</string>
+    <string name="label_total_assets_percent">TOTAL ASSETS (100%)</string>
+    <string name="label_liab_percent">LIAB. (%d%%)</string>
+    <string name="label_net_worth_percent">NET WORTH (%d%%)</string>
 </resources>

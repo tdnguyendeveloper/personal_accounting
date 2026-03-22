@@ -1,39 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Theme.PersonalAccounting" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
+        <!-- Primary Palette -->
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary</item>
-        <item name="colorOnPrimary">@color/background_dark</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/primary</item>
-        <item name="colorSecondaryVariant">@color/primary</item>
-        <item name="colorOnSecondary">@color/background_dark</item>
-        <!-- Status bar color. -->
+        <item name="colorPrimaryVariant">@color/primary_container</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        
+        <!-- Secondary / Neutral Palette -->
+        <item name="colorSecondary">@color/secondary_container</item>
+        <item name="colorOnSecondary">@color/on_secondary_container</item>
+        
+        <!-- Surface Palette -->
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorError">@color/tertiary</item>
+        <item name="colorOnError">@color/on_tertiary</item>
+
+        <!-- Status & Navigation Bars -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <!-- Customize your theme here. -->
-        <item name="android:windowBackground">@color/background_light</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o">true</item>
 
-        <!-- Custom Attributes -->
-        <item name="cardBackgroundColor">@color/white</item>
-        <item name="cardSecondaryBackgroundColor">#EFEFEF</item>
-        <item name="textColor">@color/black</item>
-        <item name="textSecondaryColor">@color/text_gray</item>
-        <item name="iconColor">@color/black</item>
-        <item name="ledgerHeaderBackground">#F3F4F6</item> <!-- gray-100 -->
-        <item name="dividerColor">#F0F0F0</item>
-        <item name="surfaceVariant">#F7FAFC</item>
+        <!-- Custom Attributes for "Editorial Ledger" System -->
+        <item name="cardBackgroundColor">@color/surface_container_lowest</item>
+        <item name="cardSecondaryBackgroundColor">@color/surface_container_low</item>
+        <item name="textColor">@color/on_surface</item>
+        <item name="textSecondaryColor">#99191C1C</item> <!-- on_surface with 60% opacity for 4.5:1 contrast -->
+        <item name="iconColor">@color/on_surface</item>
+        <item name="ledgerHeaderBackground">@color/surface_container_low</item>
+        <item name="dividerColor">@color/outline_variant</item>
+        <item name="surfaceVariant">@color/surface_container_highest</item>
+        
+        <!-- Surface Tiers -->
+        <item name="surface_container_low">@color/surface_container_low</item>
+        <item name="surface_container_highest">@color/surface_container_highest</item>
+
+        <!-- Material Components Shape Overrides -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.App.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.App.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.App.Large</item>
 
         <!-- Material Alert Dialog Theme -->
         <item name="materialAlertDialogTheme">@style/AppMaterialAlertDialogTheme</item>
+        <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
+    </style>
+
+    <!-- Full Screen Dialog Style -->
+    <style name="FullScreenDialog" parent="Theme.PersonalAccounting">
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+    </style>
+
+    <style name="AppBottomSheetDialogTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/AppModalStyle</item>
+    </style>
+
+    <style name="AppModalStyle" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Small" parent="ShapeAppearance.MaterialComponents.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Medium" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Large" parent="ShapeAppearance.MaterialComponents.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
     </style>
 
     <style name="AppMaterialAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnSurface">@color/black</item>
-        <!-- This ensures the dialog itself is rounded -->
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
         <item name="shapeAppearance">@style/ShapeAppearance.App.Dialog</item>
         <item name="buttonBarPositiveButtonStyle">@style/AppDialogButtonStyle</item>
         <item name="buttonBarNegativeButtonStyle">@style/AppDialogButtonStyle</item>
@@ -41,13 +91,19 @@
 
     <style name="ShapeAppearance.App.Dialog" parent="ShapeAppearance.MaterialComponents.MediumComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">20dp</item>
+        <item name="cornerSize">24dp</item>
     </style>
 
     <style name="AppDialogButtonStyle" parent="Widget.MaterialComponents.Button.TextButton">
         <item name="android:textColor">@color/primary</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textStyle" tools:ignore="ResourceCycle">bold</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.App.Pill</item>
+    </style>
+    
+    <style name="ShapeAppearance.App.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">9999dp</item>
     </style>
 
     <style name="SmallDatePickerTheme" parent="Theme.MaterialComponents.Light.Dialog">
@@ -68,7 +124,9 @@
     </style>
 
     <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
     <style name="Theme.PersonalAccounting.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
+    <attr name="surface_container_low" format="color" />
+    <attr name="surface_container_highest" format="color" />
 
 </resources>

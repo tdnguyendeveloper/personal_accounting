@@ -4,23 +4,26 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="?attr/android:windowBackground">
 
+    <!-- Filter Section with Tonal Layering -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/account_filter_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="8dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp"
-        app:cardBackgroundColor="?attr/cardBackgroundColor"
+        android:layout_margin="@dimen/spacing_4"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor"
         android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:padding="@dimen/spacing_3">
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
@@ -37,12 +40,24 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/ledger_recycler_view"
+    <!-- Transaction List: Illuminated Layer -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingHorizontal="8dp"
-        android:clipToPadding="false" />
+        android:layout_marginHorizontal="@dimen/spacing_2"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/cardBackgroundColor">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/ledger_recycler_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingTop="@dimen/spacing_3"
+            android:clipToPadding="false" />
+
+    </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

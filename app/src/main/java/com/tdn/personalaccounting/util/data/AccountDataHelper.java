@@ -5,9 +5,11 @@ import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.dao.AccountDao;
 import com.tdn.personalaccounting.repository.dao.AccountIconDao;
 import com.tdn.personalaccounting.repository.dao.AccountTranslationDao;
+import com.tdn.personalaccounting.repository.dao.CategoryDao;
 import com.tdn.personalaccounting.repository.entity.Account;
 import com.tdn.personalaccounting.repository.entity.AccountIcon;
 import com.tdn.personalaccounting.repository.entity.AccountTranslation;
+import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.util.AccountIconLibrary;
 
 import java.util.ArrayList;
@@ -87,7 +89,27 @@ public class AccountDataHelper {
         addTranslations(translations, ids.shopping, "Shopping", "Mua sắm");
 
         translationDao.insertAll(translations);
+
+        // Seed Default Categories
+        seedDefaultCategories(db, ids);
+
         return ids;
+    }
+
+    public static void seedDefaultCategories(AppDatabase db, DefaultAccountIds ids) {
+        CategoryDao categoryDao = db.categoryDao();
+        if (categoryDao.count() > 0) return;
+
+        String[] names = {"Household", "Food & Drinks", "Transport", "Personal", "Income", "Transfer"};
+        String[] icons = {"ic_home", "ic_restaurant", "ic_directions_car", "ic_account_circle", "ic_trending_up", "ic_compare_arrows"};
+        String[] colors = {"#006b47", "#D97706", "#334155", "#ba5855", "#006b47", "#334155"};
+        
+        for (int i = 0; i < names.length; i++) {
+            long id = categoryDao.insert(new Category(names[i], icons[i], colors[i]));
+            if (ids != null) {
+                ids.categoryIds.put(names[i], id);
+            }
+        }
     }
 
     private static Map<String, Long> seedIcons(AccountIconDao iconDao) {

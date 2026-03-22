@@ -3,191 +3,79 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="8dp"
-    android:layout_marginVertical="6dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
+    android:layout_marginHorizontal="@dimen/spacing_6"
+    android:layout_marginBottom="@dimen/spacing_3"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
     app:strokeWidth="0dp"
     app:cardBackgroundColor="?attr/cardBackgroundColor">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/spacing_4">
 
-        <!-- Top Header: Date, Description, Balance -->
-        <RelativeLayout
-            android:layout_width="match_parent"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/entry_icon_container"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="@color/primary_fixed">
+
+            <ImageView
+                android:id="@+id/entry_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_account_balance"
+                app:tint="@color/primary" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/date_container"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="?attr/dividerColor"
-                app:strokeWidth="1dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor">
-                <TextView
-                    android:id="@+id/ledger_date"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:textAlignment="center"
-                    android:textSize="12sp"
-                    android:lineSpacingExtra="-2dp"
-                    android:textColor="?attr/textColor" />
-            </com.google.android.material.card.MaterialCardView>
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/spacing_4"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/ledger_description"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_toEndOf="@id/date_container"
-                android:layout_toStartOf="@+id/balance_group"
-                android:layout_marginStart="12dp"
-                android:layout_centerVertical="true"
+                android:text="Debit to Main Savings"
+                android:textColor="?attr/textColor"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/textColor"
                 android:ellipsize="end"
-                android:maxLines="2" />
+                android:maxLines="1" />
 
-            <LinearLayout
-                android:id="@+id/balance_group"
+            <TextView
+                android:id="@+id/contra_account_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Credit: Interest Income"
+                android:textColor="?attr/textSecondaryColor"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ledger_amount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:gravity="end"
-                android:orientation="vertical">
+                android:text="+$1,200.00"
+                android:textColor="@color/primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="BALANCE"
-                    android:textSize="10sp"
-                    android:textColor="?attr/textSecondaryColor"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/ledger_balance"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColor" />
-            </LinearLayout>
-        </RelativeLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/dividerColor" />
-
-        <!-- Bottom: Debit and Credit side by side -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingTop="12dp">
-
-            <!-- Debit Column -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/debit_header"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="DEBIT (+)"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/debit_text_color"
-                    android:letterSpacing="0.1" />
-
-                <View
-                    android:layout_width="60dp"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="?attr/dividerColor" />
-
-                <TextView
-                    android:id="@+id/debit_account"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColor"
-                    android:layout_marginBottom="4dp"
-                    android:ellipsize="end"
-                    android:maxLines="1" />
-
-                <TextView
-                    android:id="@+id/ledger_debit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/debit_text_color" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="?attr/dividerColor"
-                android:layout_marginHorizontal="12dp" />
-
-            <!-- Credit Column -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/credit_header"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CREDIT (-)"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/credit_text_color"
-                    android:letterSpacing="0.1" />
-
-                <View
-                    android:layout_width="60dp"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="?attr/dividerColor" />
-
-                <TextView
-                    android:id="@+id/credit_account"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColor"
-                    android:layout_marginBottom="4dp"
-                    android:ellipsize="end"
-                    android:maxLines="1" />
-
-                <TextView
-                    android:id="@+id/ledger_credit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/credit_text_color" />
-            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>

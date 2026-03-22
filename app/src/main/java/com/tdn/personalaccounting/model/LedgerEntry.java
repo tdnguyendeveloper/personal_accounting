@@ -17,6 +17,7 @@ public class LedgerEntry {
 
     public Date date;
     public String description;
+    public String categoryName;
     public String debitAccountName;
     public String creditAccountName;
     public BigDecimal debitAmount;

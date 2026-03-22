@@ -1,181 +1,351 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:orientation="vertical">
+    android:background="@color/surface">
 
-    <com.google.android.material.card.MaterialCardView
+    <!-- General Ledger Summary Container -->
+    <LinearLayout
+        android:id="@+id/general_ledger_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp"
-        app:strokeWidth="0dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical" />
+
+    <!-- Detailed Sovereign Ledger Content -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/detailed_ledger_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingBottom="100dp">
 
-            <!-- Tier 1: Report Type Filter -->
-            <HorizontalScrollView
-                android:id="@+id/report_type_scroll"
+            <!-- Top Header (Editorial Asymmetric Layout) -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/detail_header_bar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbars="none">
+                android:paddingHorizontal="@dimen/spacing_4"
+                android:paddingTop="@dimen/spacing_6"
+                android:paddingBottom="@dimen/spacing_2"
+                android:background="?attr/selectableItemBackground">
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
-                    android:id="@+id/report_type_toggle_group"
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:id="@+id/btn_back_to_gl"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_arrow_back"
+                    app:tint="@color/on_surface"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent" />
+
+                <!-- Account Title (Start-Aligned, Circle Removed) -->
+                <TextView
+                    android:id="@+id/detail_header_title"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    app:singleSelection="true"
-                    app:selectionRequired="true" />
-            </HorizontalScrollView>
+                    android:layout_marginStart="@dimen/spacing_2"
+                    android:layout_marginEnd="@dimen/spacing_4"
+                    android:text="Account Name"
+                    android:textColor="@color/primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:gravity="start|center_vertical"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    app:layout_constraintStart_toEndOf="@id/btn_back_to_gl"
+                    app:layout_constraintEnd_toStartOf="@id/detail_header_end_icon"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent" />
 
-            <!-- Tier 2: Specific Account Filter -->
-            <HorizontalScrollView
-                android:id="@+id/account_filter_container"
+                <!-- Account Icon in Top-Right Position -->
+                <ImageView
+                    android:id="@+id/detail_header_end_icon"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- Accounting Period Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/detail_period_selector_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:scrollbars="none"
-                android:visibility="gone">
+                android:layout_marginHorizontal="@dimen/spacing_6"
+                android:layout_marginTop="@dimen/spacing_4"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/outline_variant"
+                app:cardBackgroundColor="@color/primary_fixed">
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
-                    android:id="@+id/account_toggle_group"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:singleSelection="true"
-                    app:selectionRequired="true" />
-            </HorizontalScrollView>
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/spacing_4"
+                    android:paddingVertical="@dimen/spacing_3">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="@dimen/spacing_3"
+                        android:src="@drawable/ic_calendar_today"
+                        app:tint="@color/primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ACCOUNTING PERIOD"
+                            android:textColor="@color/on_primary_fixed_variant"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/detail_selected_period_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Oct 1 - Oct 31, 2023"
+                            android:textColor="?attr/textColor"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_expand_more"
+                        app:tint="?attr/textColor" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Ledger Balance Summary Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_6"
+                android:layout_marginTop="@dimen/spacing_6"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="?attr/cardBackgroundColor">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_6">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="LEDGER BALANCE"
+                        android:textColor="?attr/textSecondaryColor"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.1" />
+
+                    <GridLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_4"
+                        android:columnCount="2">
+
+                        <!-- Opening Balance -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Opening Balance"
+                                android:textColor="?attr/textSecondaryColor"
+                                android:textSize="12sp" />
+                            <TextView
+                                android:id="@+id/detail_opening_balance"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="$240,500"
+                                android:textColor="?attr/textColor"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Closing Balance -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Closing Balance"
+                                android:textColor="?attr/textSecondaryColor"
+                                android:textSize="12sp" />
+                            <TextView
+                                android:id="@+id/detail_closing_balance"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="$248,700"
+                                android:textColor="@color/primary"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Debit Inflow -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:layout_marginTop="@dimen/spacing_6"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Debit (Inflow)"
+                                android:textColor="?attr/textSecondaryColor"
+                                android:textSize="12sp" />
+                            
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <ImageView
+                                    android:layout_width="16dp"
+                                    android:layout_height="16dp"
+                                    android:src="@drawable/ic_trending_up"
+                                    app:tint="@color/primary"
+                                    android:layout_marginEnd="4dp" />
+                                <TextView
+                                    android:id="@+id/detail_total_debits"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="+$8,200"
+                                    android:textColor="@color/primary"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Credit Outflow -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:layout_marginTop="@dimen/spacing_6"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Credit (Outflow)"
+                                android:textColor="?attr/textSecondaryColor"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <ImageView
+                                    android:layout_width="16dp"
+                                    android:layout_height="16dp"
+                                    android:src="@drawable/ic_trending_up"
+                                    android:rotation="180"
+                                    app:tint="@color/tertiary"
+                                    android:layout_marginEnd="4dp" />
+                                <TextView
+                                    android:id="@+id/detail_total_credits"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="-$0"
+                                    android:textColor="@color/tertiary"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </GridLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Detailed Entries Title -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:paddingHorizontal="@dimen/spacing_6"
+                android:text="Detailed Entries"
+                android:textColor="?attr/textColor"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/ledger_recycler_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:nestedScrollingEnabled="false" />
+
+            <!-- Empty State (Optional) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/empty_state_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/spacing_6"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/outline_variant"
+                app:cardBackgroundColor="?attr/cardBackgroundColor">
+                
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_8">
+                    
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_assessment_black_24dp"
+                        android:alpha="0.2" />
+                    
+                    <TextView
+                        android:id="@+id/empty_state_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_4"
+                        android:text="No transactions recorded in this period."
+                        android:textColor="?attr/textSecondaryColor"
+                        android:textSize="14sp"
+                        android:gravity="center" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.core.widget.NestedScrollView>
 
-    <!-- Detailed Ledger Content (Summary + List) -->
-    <LinearLayout
-        android:id="@+id/detailed_ledger_content"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/ledger_summary_card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="6dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
-
-            <GridLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:columnCount="4"
-                android:padding="12dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_columnWeight="1">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/opening"
-                        android:textSize="10sp"
-                        android:textColor="@color/text_gray"
-                        android:textAllCaps="true" />
-                    <TextView
-                        android:id="@+id/summary_opening_balance"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/default_money_amount"
-                        android:textStyle="bold"
-                        android:textSize="12sp"
-                        android:textColor="?attr/textColor" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_columnWeight="1">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/debits_label"
-                        android:textSize="10sp"
-                        android:textColor="@color/text_gray"
-                        android:textAllCaps="true" />
-                    <TextView
-                        android:id="@+id/summary_total_debits"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/default_money_amount"
-                        android:textStyle="bold"
-                        android:textSize="12sp"
-                        android:textColor="@color/debit_text_color" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_columnWeight="1">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/credits_label"
-                        android:textSize="10sp"
-                        android:textColor="@color/text_gray"
-                        android:textAllCaps="true" />
-                    <TextView
-                        android:id="@+id/summary_total_credits"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/default_money_amount"
-                        android:textStyle="bold"
-                        android:textSize="12sp"
-                        android:textColor="@color/credit_text_color" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_columnWeight="1">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/closing"
-                        android:textSize="10sp"
-                        android:textColor="@color/text_gray"
-                        android:textAllCaps="true" />
-                    <TextView
-                        android:id="@+id/summary_closing_balance"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/default_money_amount"
-                        android:textStyle="bold"
-                        android:textSize="12sp"
-                        android:textColor="?attr/textColor" />
-                </LinearLayout>
-            </GridLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/ledger_recycler_view"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:paddingHorizontal="0dp"
-            android:clipToPadding="false" />
-    </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>

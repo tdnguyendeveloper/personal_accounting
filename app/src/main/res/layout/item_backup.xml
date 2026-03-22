@@ -4,21 +4,31 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="12dp"
+    android:paddingHorizontal="@dimen/spacing_4"
+    android:paddingVertical="@dimen/spacing_3"
     android:gravity="center_vertical"
     android:background="?attr/selectableItemBackground">
 
-    <ImageView
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:src="@drawable/ic_cloud_download"
-        app:tint="?attr/colorPrimary" />
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/surfaceVariant">
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="8dp"
+            android:src="@drawable/ic_cloud_download"
+            app:tint="?attr/colorPrimary" />
+    </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginStart="16dp">
+        android:layout_marginStart="@dimen/spacing_4">
 
         <TextView
             android:id="@+id/backup_name"
@@ -34,8 +44,11 @@
             android:id="@+id/backup_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="12sp"
-            android:textColor="?attr/textSecondaryColor" />
+            android:textSize="@dimen/text_label_md"
+            android:textColor="?attr/textSecondaryColor"
+            android:textAllCaps="true"
+            android:letterSpacing="0.05"
+            android:layout_marginTop="2dp" />
     </LinearLayout>
 
 </LinearLayout>

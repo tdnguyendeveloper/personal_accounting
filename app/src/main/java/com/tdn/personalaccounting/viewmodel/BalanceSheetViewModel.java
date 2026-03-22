@@ -17,6 +17,7 @@ import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntrie
 import com.tdn.personalaccounting.util.DateRangeUtil;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -51,6 +52,10 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     private final LiveData<BigDecimal> prevQuarterAssets;
     private final LiveData<BigDecimal> prevQuarterLiabilities;
 
+    private final LiveData<BigDecimal> currentRatio;
+    private final LiveData<BigDecimal> debtToAssetsRatio;
+    private final LiveData<BigDecimal> debtToEquityRatio;
+
     public BalanceSheetViewModel(@NonNull Application application) {
         super(application);
         generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
@@ -84,6 +89,30 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         equityMediator.addSource(totalAssets, assets -> calculateEquity(equityMediator, assets, totalLiabilities.getValue()));
         equityMediator.addSource(totalLiabilities, liabs -> calculateEquity(equityMediator, totalAssets.getValue(), liabs));
         totalEquity = equityMediator;
+
+        // Ratios
+        MediatorLiveData<BigDecimal> crMediator = new MediatorLiveData<>();
+        crMediator.addSource(currentAssetsSubtotal, ca -> calculateRatio(crMediator, ca, currentLiabilitiesSubtotal.getValue()));
+        crMediator.addSource(currentLiabilitiesSubtotal, cl -> calculateRatio(crMediator, currentAssetsSubtotal.getValue(), cl));
+        currentRatio = crMediator;
+
+        MediatorLiveData<BigDecimal> dtaMediator = new MediatorLiveData<>();
+        dtaMediator.addSource(totalLiabilities, tl -> calculateRatio(dtaMediator, tl, totalAssets.getValue()));
+        dtaMediator.addSource(totalAssets, ta -> calculateRatio(dtaMediator, totalLiabilities.getValue(), ta));
+        debtToAssetsRatio = dtaMediator;
+
+        MediatorLiveData<BigDecimal> dteMediator = new MediatorLiveData<>();
+        dteMediator.addSource(totalLiabilities, tl -> calculateRatio(dteMediator, tl, totalEquity.getValue()));
+        dteMediator.addSource(totalEquity, te -> calculateRatio(dteMediator, totalLiabilities.getValue(), te));
+        debtToEquityRatio = dteMediator;
+    }
+
+    private void calculateRatio(MediatorLiveData<BigDecimal> mediator, BigDecimal numerator, BigDecimal denominator) {
+        if (numerator != null && denominator != null && denominator.compareTo(BigDecimal.ZERO) != 0) {
+            mediator.setValue(numerator.divide(denominator, 2, RoundingMode.HALF_UP));
+        } else if (numerator != null && denominator != null && denominator.compareTo(BigDecimal.ZERO) == 0) {
+            mediator.setValue(BigDecimal.ZERO);
+        }
     }
 
     public void refreshLocale() {
@@ -195,4 +224,8 @@ public class BalanceSheetViewModel extends AndroidViewModel {
 
     public LiveData<List<AccountWithBalance>> getAssetAccountsWithBalance() { return assetAccountsWithBalance; }
     public LiveData<List<AccountWithBalance>> getLiabilityAccountsWithBalance() { return liabilityAccountsWithBalance; }
+
+    public LiveData<BigDecimal> getCurrentRatio() { return currentRatio; }
+    public LiveData<BigDecimal> getDebtToAssetsRatio() { return debtToAssetsRatio; }
+    public LiveData<BigDecimal> getDebtToEquityRatio() { return debtToEquityRatio; }
 }

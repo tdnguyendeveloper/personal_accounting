@@ -62,6 +62,16 @@ public class FinancialPieChartHelper {
     }
 
     public static void updateData(PieChart chart, List<PieEntry> entries, String label, int textColor) {
+        ArrayList<Integer> defaultColors = new ArrayList<>();
+        for (int c : ColorTemplate.VORDIPLOM_COLORS) defaultColors.add(c);
+        for (int c : ColorTemplate.JOYFUL_COLORS) defaultColors.add(c);
+        for (int c : ColorTemplate.COLORFUL_COLORS) defaultColors.add(c);
+        for (int c : ColorTemplate.LIBERTY_COLORS) defaultColors.add(c);
+        for (int c : ColorTemplate.PASTEL_COLORS) defaultColors.add(c);
+        updateData(chart, entries, label, textColor, defaultColors);
+    }
+
+    public static void updateData(PieChart chart, List<PieEntry> entries, String label, int textColor, List<Integer> colors) {
         if (entries == null || entries.isEmpty()) {
             chart.setData(null);
             chart.invalidate();
@@ -90,12 +100,6 @@ public class FinancialPieChartHelper {
         // Remove icons from the pie chart
         dataSet.setDrawIcons(false);
 
-        ArrayList<Integer> colors = new ArrayList<>();
-        for (int c : ColorTemplate.VORDIPLOM_COLORS) colors.add(c);
-        for (int c : ColorTemplate.JOYFUL_COLORS) colors.add(c);
-        for (int c : ColorTemplate.COLORFUL_COLORS) colors.add(c);
-        for (int c : ColorTemplate.LIBERTY_COLORS) colors.add(c);
-        for (int c : ColorTemplate.PASTEL_COLORS) colors.add(c);
         dataSet.setColors(colors);
 
         // Styling for entry labels (account names)

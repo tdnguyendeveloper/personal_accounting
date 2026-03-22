@@ -10,139 +10,135 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="@dimen/spacing_6">
 
         <!-- Appearance Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dark_mode"
+            android:textSize="@dimen/text_label_md"
+            android:textAllCaps="true"
+            android:letterSpacing="0.1"
+            android:textStyle="bold"
+            android:textColor="?attr/textSecondaryColor"
+            android:layout_marginBottom="@dimen/spacing_2" />
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
+            android:layout_marginBottom="@dimen/spacing_8"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/cardBackgroundColor">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="@dimen/spacing_5">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:text="@string/dark_mode"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColor"
-                    android:layout_marginBottom="12dp" />
+                    android:textSize="@dimen/text_body_md"
+                    android:textColor="?attr/textColor" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="4dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/dark_mode"
-                        android:textSize="16sp"
-                        android:textColor="?attr/textColor" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/dark_mode_switch"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/dark_mode_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Language Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/language"
+            android:textSize="@dimen/text_label_md"
+            android:textAllCaps="true"
+            android:letterSpacing="0.1"
+            android:textStyle="bold"
+            android:textColor="?attr/textSecondaryColor"
+            android:layout_marginBottom="@dimen/spacing_2" />
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_marginTop="8dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
+            android:layout_marginBottom="@dimen/spacing_8"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/cardBackgroundColor">
 
-            <LinearLayout
+            <RadioGroup
+                android:id="@+id/language_radio_group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="@dimen/spacing_4">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/language"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColor"
-                    android:layout_marginBottom="12dp" />
-
-                <RadioGroup
-                    android:id="@+id/language_radio_group"
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/radio_english"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="4dp">
+                    android:text="@string/english"
+                    android:textSize="@dimen/text_body_md"
+                    android:textColor="?attr/textColor"
+                    android:paddingVertical="@dimen/spacing_2" />
 
-                    <com.google.android.material.radiobutton.MaterialRadioButton
-                        android:id="@+id/radio_english"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/english"
-                        android:textSize="16sp"
-                        android:textColor="?attr/textColor" />
-
-                    <com.google.android.material.radiobutton.MaterialRadioButton
-                        android:id="@+id/radio_vietnamese"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/vietnamese"
-                        android:textSize="16sp"
-                        android:textColor="?attr/textColor" />
-                </RadioGroup>
-            </LinearLayout>
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/radio_vietnamese"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/vietnamese"
+                    android:textSize="@dimen/text_body_md"
+                    android:textColor="?attr/textColor"
+                    android:paddingVertical="@dimen/spacing_2" />
+            </RadioGroup>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Data Management Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/backup_and_restore"
+            android:textSize="@dimen/text_label_md"
+            android:textAllCaps="true"
+            android:letterSpacing="0.1"
+            android:textStyle="bold"
+            android:textColor="?attr/textSecondaryColor"
+            android:layout_marginBottom="@dimen/spacing_2" />
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_marginTop="8dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
+            android:layout_marginBottom="@dimen/spacing_8"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/cardBackgroundColor">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/backup_and_restore"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textStyle="bold"
-                    android:textColor="?attr/textColor"
-                    android:layout_marginBottom="4dp" />
+                android:padding="@dimen/spacing_4">
 
                 <TextView
                     android:id="@+id/cloud_status_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/cloud_not_configured"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Caption"
+                    android:textSize="@dimen/text_label_md"
                     android:textColor="?attr/textSecondaryColor"
-                    android:layout_marginBottom="12dp" />
+                    android:layout_marginBottom="@dimen/spacing_4"
+                    android:layout_marginStart="@dimen/spacing_2" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/backup_button"
@@ -152,10 +148,12 @@
                     android:text="@string/backup_data"
                     android:gravity="start|center_vertical"
                     android:textAllCaps="false"
+                    android:textSize="@dimen/text_body_md"
                     android:textColor="?attr/textColor"
+                    android:paddingVertical="@dimen/spacing_3"
                     app:icon="@drawable/ic_cloud_upload"
                     app:iconTint="?attr/colorPrimary"
-                    app:iconPadding="16dp" />
+                    app:iconPadding="@dimen/spacing_4" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/restore_button"
@@ -165,10 +163,12 @@
                     android:text="@string/restore_data"
                     android:gravity="start|center_vertical"
                     android:textAllCaps="false"
+                    android:textSize="@dimen/text_body_md"
                     android:textColor="?attr/textColor"
+                    android:paddingVertical="@dimen/spacing_3"
                     app:icon="@drawable/ic_cloud_download"
                     app:iconTint="?attr/colorPrimary"
-                    app:iconPadding="16dp" />
+                    app:iconPadding="@dimen/spacing_4" />
 
                  <com.google.android.material.button.MaterialButton
                     android:id="@+id/configure_storage_button"
@@ -178,10 +178,12 @@
                     android:text="@string/configure_storage"
                     android:gravity="start|center_vertical"
                     android:textAllCaps="false"
+                    android:textSize="@dimen/text_body_md"
                     android:textColor="?attr/textColor"
+                    android:paddingVertical="@dimen/spacing_3"
                     app:icon="@drawable/ic_settings_black_24dp"
                     app:iconTint="?attr/colorPrimary"
-                    app:iconPadding="16dp" />
+                    app:iconPadding="@dimen/spacing_4" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -190,11 +192,10 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_marginTop="8dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/cardBackgroundColor">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/manage_accounts_button"
@@ -203,14 +204,14 @@
                 android:layout_height="wrap_content"
                 android:text="@string/manage_accounts"
                 android:gravity="start|center_vertical"
-                android:padding="16dp"
+                android:padding="@dimen/spacing_5"
                 android:textAllCaps="false"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:textSize="@dimen/text_body_md"
                 android:textStyle="bold"
                 android:textColor="?attr/textColor"
                 app:icon="@drawable/ic_settings_black_24dp"
                 app:iconTint="?attr/colorPrimary"
-                app:iconPadding="16dp" />
+                app:iconPadding="@dimen/spacing_4" />
         </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>

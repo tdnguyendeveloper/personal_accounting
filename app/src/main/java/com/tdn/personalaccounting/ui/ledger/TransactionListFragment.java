@@ -96,6 +96,6 @@ public class TransactionListFragment extends Fragment {
     private void loadData() {
         String period = journalViewModel.getSelectedPeriod().getValue();
         // Journal always shows all accounts
-        ledgerViewModel.loadTransactions(null, period, -1L);
+        ledgerViewModel.loadTransactions(period, -1L);
     }
 }

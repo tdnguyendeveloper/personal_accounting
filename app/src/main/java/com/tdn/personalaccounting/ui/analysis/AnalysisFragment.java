@@ -8,22 +8,14 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.pager.AnalysisPagerAdapter;
-import com.tdn.personalaccounting.ui.FinancialFilterController;
-import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
-import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
-import com.tdn.personalaccounting.viewmodel.JournalViewModel;
-import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
 public class AnalysisFragment extends Fragment {
-
-    private FinancialFilterController filterController;
 
     @Nullable
     @Override
@@ -34,16 +26,6 @@ public class AnalysisFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        ViewModelProvider provider = new ViewModelProvider(requireActivity());
-        JournalViewModel journalViewModel = provider.get(JournalViewModel.class);
-        ProfitLossViewModel profitLossViewModel = provider.get(ProfitLossViewModel.class);
-        BalanceSheetViewModel balanceSheetViewModel = provider.get(BalanceSheetViewModel.class);
-        GeneralLedgerSummaryViewModel glSummaryViewModel = provider.get(GeneralLedgerSummaryViewModel.class);
-
-        filterController = new FinancialFilterController(this, journalViewModel, profitLossViewModel, balanceSheetViewModel, glSummaryViewModel);
-        filterController.setup(view, getViewLifecycleOwner());
-
         setupViewPager(view);
     }
 
@@ -53,12 +35,5 @@ public class AnalysisFragment extends Fragment {
 
         TabLayout tabLayout = view.findViewById(R.id.analysis_tab_layout);
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> tab.setText(position == 0 ? R.string.tab_net_worth : R.string.tab_net_income)).attach();
-
-        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                filterController.toggleFilterVisibility(position == 0);
-            }
-        });
     }
 }

@@ -1,16 +1,24 @@
 package com.tdn.personalaccounting.ui;
 
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.DatePicker;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.fragment.app.FragmentManager;
+import androidx.core.content.ContextCompat;
 
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 public class DateRangePickerDialog {
 
@@ -18,63 +26,169 @@ public class DateRangePickerDialog {
         void onDateRangeSelected(long startMillis, long endMillis);
     }
 
-    public static void show(FragmentManager fragmentManager, OnDateRangeSelectedListener listener) {
-        // Overload for compatibility
+    private final Context context;
+    private final OnDateRangeSelectedListener listener;
+    private AlertDialog dialog;
+    
+    private long currentStart;
+    private long currentEnd;
+    
+    private TextView fromDateText;
+    private TextView toDateText;
+    
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
+
+    public DateRangePickerDialog(Context context, OnDateRangeSelectedListener listener) {
+        this.context = context;
+        this.listener = listener;
+        
+        Calendar cal = Calendar.getInstance();
+        currentEnd = cal.getTimeInMillis();
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        currentStart = cal.getTimeInMillis();
     }
 
-    /**
-     * Shows the side-by-side calendar date range picker with dynamic constraints.
-     */
     public static void show(Context context, OnDateRangeSelectedListener listener) {
-        if (context == null) return;
-        
+        new DateRangePickerDialog(context, listener).show();
+    }
+
+    public void show() {
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_date_range_picker, null);
-        DatePicker startPicker = view.findViewById(R.id.start_date_picker);
-        DatePicker endPicker = view.findViewById(R.id.end_date_picker);
-
-        long today = System.currentTimeMillis();
         
-        // Initial Constraints
-        startPicker.setMaxDate(today);
-        endPicker.setMaxDate(today);
+        fromDateText = view.findViewById(R.id.from_date_text);
+        toDateText = view.findViewById(R.id.to_date_text);
+        
+        updateDateDisplays();
 
-        Calendar startCal = Calendar.getInstance();
-        Calendar endCal = Calendar.getInstance();
+        setupPresets(view);
+        setupCustomSelectors(view);
 
-        // Sync "To" min date with "From" selection
-        startPicker.init(startCal.get(Calendar.YEAR), startCal.get(Calendar.MONTH), startCal.get(Calendar.DAY_OF_MONTH), 
-            (view1, year, monthOfYear, dayOfMonth) -> {
-                Calendar c = Calendar.getInstance();
-                c.set(year, monthOfYear, dayOfMonth, 0, 0, 0);
-                c.set(Calendar.MILLISECOND, 0);
-                endPicker.setMinDate(c.getTimeInMillis());
-            });
+        view.findViewById(R.id.btn_cancel).setOnClickListener(v -> dialog.dismiss());
+        view.findViewById(R.id.btn_apply).setOnClickListener(v -> {
+            listener.onDateRangeSelected(currentStart, currentEnd);
+            dialog.dismiss();
+        });
 
-        // Sync "From" max date with "To" selection
-        endPicker.init(endCal.get(Calendar.YEAR), endCal.get(Calendar.MONTH), endCal.get(Calendar.DAY_OF_MONTH), 
-            (view1, year, monthOfYear, dayOfMonth) -> {
-                Calendar c = Calendar.getInstance();
-                c.set(year, monthOfYear, dayOfMonth, 23, 59, 59);
-                c.set(Calendar.MILLISECOND, 999);
-                long newMax = Math.min(c.getTimeInMillis(), today);
-                startPicker.setMaxDate(newMax);
-            });
-
-        new AlertDialog.Builder(context)
-                .setTitle("Select Date Range")
+        dialog = new MaterialAlertDialogBuilder(context)
                 .setView(view)
-                .setPositiveButton("OK", (dialog, which) -> {
-                    Calendar start = Calendar.getInstance();
-                    start.set(startPicker.getYear(), startPicker.getMonth(), startPicker.getDayOfMonth(), 0, 0, 0);
-                    start.set(Calendar.MILLISECOND, 0);
+                .create();
+        
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        
+        dialog.show();
+    }
 
-                    Calendar end = Calendar.getInstance();
-                    end.set(endPicker.getYear(), endPicker.getMonth(), endPicker.getDayOfMonth(), 23, 59, 59);
-                    end.set(Calendar.MILLISECOND, 999);
+    private void setupPresets(View view) {
+        setupPreset(view.findViewById(R.id.preset_this_month), this::selectThisMonth);
+        setupPreset(view.findViewById(R.id.preset_last_month), this::selectLastMonth);
+        setupPreset(view.findViewById(R.id.preset_this_quarter), this::selectThisQuarter);
+        setupPreset(view.findViewById(R.id.preset_last_quarter), this::selectLastQuarter);
+        setupPreset(view.findViewById(R.id.preset_ytd), this::selectYTD);
+        setupPreset(view.findViewById(R.id.preset_full_year), this::selectFullYear);
+    }
 
-                    listener.onDateRangeSelected(start.getTimeInMillis(), end.getTimeInMillis());
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+    private void setupPreset(MaterialCardView card, Runnable action) {
+        card.setOnClickListener(v -> {
+            resetPresets(v.getRootView());
+            card.setStrokeWidth(4);
+            card.setStrokeColor(ContextCompat.getColor(context, R.color.primary));
+            action.run();
+            updateDateDisplays();
+        });
+    }
+
+    private void resetPresets(View root) {
+        int[] ids = {R.id.preset_this_month, R.id.preset_last_month, R.id.preset_this_quarter, 
+                     R.id.preset_last_quarter, R.id.preset_ytd, R.id.preset_full_year};
+        for (int id : ids) {
+            MaterialCardView card = root.findViewById(id);
+            card.setStrokeWidth(0);
+        }
+    }
+
+    private void setupCustomSelectors(View view) {
+        view.findViewById(R.id.from_date_selector).setOnClickListener(v -> showPicker(true));
+        view.findViewById(R.id.to_date_selector).setOnClickListener(v -> showPicker(false));
+    }
+
+    private void showPicker(boolean isStart) {
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setSelection(isStart ? currentStart : currentEnd)
+                .setTheme(R.style.AppMaterialAlertDialogTheme)
+                .build();
+        
+        picker.addOnPositiveButtonClickListener(selection -> {
+            if (selection != null) {
+                if (isStart) currentStart = selection;
+                else currentEnd = selection;
+                updateDateDisplays();
+            }
+        });
+        
+        if (context instanceof androidx.fragment.app.FragmentActivity) {
+            picker.show(((androidx.fragment.app.FragmentActivity) context).getSupportFragmentManager(), "DATE_PICKER");
+        }
+    }
+
+    private void updateDateDisplays() {
+        fromDateText.setText(dateFormat.format(new Date(currentStart)));
+        toDateText.setText(dateFormat.format(new Date(currentEnd)));
+    }
+
+    private void selectThisMonth() {
+        Calendar cal = Calendar.getInstance();
+        currentEnd = cal.getTimeInMillis();
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        currentStart = cal.getTimeInMillis();
+    }
+
+    private void selectLastMonth() {
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.MONTH, -1);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        currentStart = cal.getTimeInMillis();
+        cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        currentEnd = cal.getTimeInMillis();
+    }
+
+    private void selectThisQuarter() {
+        Calendar cal = Calendar.getInstance();
+        currentEnd = cal.getTimeInMillis();
+        int month = cal.get(Calendar.MONTH);
+        cal.set(Calendar.MONTH, (month / 3) * 3);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        currentStart = cal.getTimeInMillis();
+    }
+
+    private void selectLastQuarter() {
+        Calendar cal = Calendar.getInstance();
+        int month = cal.get(Calendar.MONTH);
+        int lastQuarterStartMonth = ((month / 3) - 1) * 3;
+        cal.set(Calendar.MONTH, lastQuarterStartMonth);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        currentStart = cal.getTimeInMillis();
+        cal.add(Calendar.MONTH, 2);
+        cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        currentEnd = cal.getTimeInMillis();
+    }
+
+    private void selectYTD() {
+        Calendar cal = Calendar.getInstance();
+        currentEnd = cal.getTimeInMillis();
+        cal.set(Calendar.MONTH, Calendar.JANUARY);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        currentStart = cal.getTimeInMillis();
+    }
+
+    private void selectFullYear() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.MONTH, Calendar.DECEMBER);
+        cal.set(Calendar.DAY_OF_MONTH, 31);
+        currentEnd = cal.getTimeInMillis();
+        cal.set(Calendar.MONTH, Calendar.JANUARY);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        currentStart = cal.getTimeInMillis();
     }
 }

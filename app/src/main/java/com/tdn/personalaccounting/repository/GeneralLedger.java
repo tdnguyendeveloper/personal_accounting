@@ -20,6 +20,10 @@ public class GeneralLedger {
     }
 
     public void addTransaction(String description, List<JournalEntry> entries, Date date) {
+        addTransaction(description, entries, date, null);
+    }
+
+    public void addTransaction(String description, List<JournalEntry> entries, Date date, Long categoryId) {
         BigDecimal totalDebits = BigDecimal.ZERO;
         BigDecimal totalCredits = BigDecimal.ZERO;
 
@@ -35,7 +39,7 @@ public class GeneralLedger {
             throw new IllegalArgumentException("Debits and credits do not balance");
         }
 
-        long transactionId = db.transactionDao().insert(new Transaction(0, date, description));
+        long transactionId = db.transactionDao().insert(new Transaction(0, date, description, categoryId));
 
         for (JournalEntry entry : entries) {
             entry.setTransactionId(transactionId);
@@ -44,6 +48,10 @@ public class GeneralLedger {
     }
 
     public void updateTransaction(long transactionId, String description, List<JournalEntry> entries, Date date) {
+        updateTransaction(transactionId, description, entries, date, null);
+    }
+
+    public void updateTransaction(long transactionId, String description, List<JournalEntry> entries, Date date, Long categoryId) {
         BigDecimal totalDebits = BigDecimal.ZERO;
         BigDecimal totalCredits = BigDecimal.ZERO;
 
@@ -59,7 +67,7 @@ public class GeneralLedger {
             throw new IllegalArgumentException("Debits and credits do not balance");
         }
 
-        db.transactionDao().update(new Transaction(transactionId, date, description));
+        db.transactionDao().update(new Transaction(transactionId, date, description, categoryId));
         db.journalEntryDao().deleteByTransactionId(transactionId);
 
         for (JournalEntry entry : entries) {

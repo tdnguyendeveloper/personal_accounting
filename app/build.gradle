@@ -6,6 +6,7 @@ android {
     namespace 'com.tdn.personalaccounting'
     compileSdk 36
 
+
     defaultConfig {
         applicationId "com.tdn.personalaccounting"
         minSdk 26
@@ -18,8 +19,13 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+            shrinkResources false
         }
     }
     compileOptions {

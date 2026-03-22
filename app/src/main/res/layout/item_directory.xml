@@ -4,7 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="12dp"
+    android:paddingHorizontal="@dimen/spacing_4"
+    android:paddingVertical="@dimen/spacing_3"
     android:gravity="center_vertical"
     android:background="?attr/selectableItemBackground">
 
@@ -19,7 +20,7 @@
         android:id="@+id/directory_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="@dimen/spacing_4"
         android:textSize="16sp"
         android:textColor="?attr/textColor"
         android:ellipsize="end"

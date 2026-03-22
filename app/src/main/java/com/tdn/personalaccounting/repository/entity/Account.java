@@ -21,6 +21,7 @@ public class Account {
         FIX_ASSET,
         CURRENT_LIABILITY,
         LONG_TERM_LIABILITY,
+        EQUITY,
         INCOME,
         EXPENSE;
 
@@ -30,6 +31,7 @@ public class Account {
                 case FIX_ASSET: return context.getString(R.string.fixed_assets);
                 case CURRENT_LIABILITY: return context.getString(R.string.current_liabilities);
                 case LONG_TERM_LIABILITY: return context.getString(R.string.long_term_liabilities);
+                case EQUITY: return context.getString(R.string.equity);
                 case INCOME: return context.getString(R.string.incomes);
                 case EXPENSE: return context.getString(R.string.expenses_label);
                 default: return name();

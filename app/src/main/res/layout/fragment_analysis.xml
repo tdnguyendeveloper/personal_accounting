@@ -4,67 +4,44 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:background="?attr/android:windowBackground">
 
+    <!-- Content Area with Illuminated Background -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="8dp"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp">
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="@dimen/spacing_2"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/cardBackgroundColor">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <include
-                android:id="@+id/snapshot_filter"
-                layout="@layout/layout_period_selector"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/range_filter_container"
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/analysis_tab_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+                app:tabIndicatorFullWidth="false"
+                app:tabIndicatorHeight="3dp"
+                app:tabIndicatorColor="?attr/colorPrimary"
+                app:tabSelectedTextColor="?attr/colorPrimary"
+                app:tabTextColor="?attr/textSecondaryColor"
+                app:tabTextAppearance="@style/TextAppearance.MaterialComponents.Button"
+                app:tabRippleColor="@android:color/transparent"
+                app:tabBackground="@android:color/transparent"
+                app:tabMode="fixed"
+                app:tabGravity="fill" />
 
-                <include
-                    android:id="@+id/tier1_selector"
-                    layout="@layout/layout_period_selector" />
-
-                <HorizontalScrollView
-                    android:id="@+id/tier2_scroll"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:scrollbars="none"
-                    android:visibility="gone">
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/tier2_toggle_group"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:singleSelection="true"
-                        app:selectionRequired="true" />
-                </HorizontalScrollView>
-            </LinearLayout>
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/analysis_view_pager"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/analysis_tab_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:tabMode="fixed"
-        app:tabGravity="fill" />
-
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/analysis_view_pager"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
 
 </LinearLayout>

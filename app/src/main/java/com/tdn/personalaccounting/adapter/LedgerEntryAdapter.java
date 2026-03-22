@@ -1,14 +1,11 @@
 package com.tdn.personalaccounting.adapter;
 
 import android.content.Context;
-import android.graphics.Typeface;
-import android.text.Spannable;
-import android.text.SpannableString;
-import android.text.style.RelativeSizeSpan;
-import android.text.style.StyleSpan;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -18,9 +15,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.LedgerEntry;
 import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.entity.JournalEntry;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -63,33 +60,36 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         LedgerEntry entry = items.get(position);
         LedgerItemViewHolder vh = (LedgerItemViewHolder) holder;
 
-        // Date format: Month (Small) and Day (Bold)
-        if (entry.date != null) {
-            SimpleDateFormat monthSdf = new SimpleDateFormat("MMM", Locale.getDefault());
-            SimpleDateFormat daySdf = new SimpleDateFormat("dd", Locale.getDefault());
-            
-            String month = monthSdf.format(entry.date).toUpperCase();
-            String day = daySdf.format(entry.date);
-            SpannableString dateSpannable = new SpannableString(month + "\n" + day);
-            dateSpannable.setSpan(new RelativeSizeSpan(0.8f), 0, month.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            dateSpannable.setSpan(new StyleSpan(Typeface.BOLD), month.length() + 1, dateSpannable.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            vh.date.setText(dateSpannable);
-        } else {
-            vh.date.setText("");
-        }
+        Context context = vh.itemView.getContext();
         
-        vh.description.setText(entry.description != null ? entry.description : "");
-        vh.balance.setText(formatValue(entry.runningBalance));
-
-        // Binding Debit/Credit details with conditional dimming
-        vh.debitAccount.setText(entry.debitAccountName != null ? entry.debitAccountName : "N/A");
-        vh.debitValue.setText(formatValue(entry.debitAmount));
+        // Use the journal entry amount directly to avoid 0.00 issues
+        BigDecimal amount = (entry.journalEntry != null) ? entry.journalEntry.getAmount() : BigDecimal.ZERO;
+        boolean isDebit = entry.primaryParty == LedgerEntry.PrimaryParty.DEBIT;
         
-        vh.creditAccount.setText(entry.creditAccountName != null ? entry.creditAccountName : "N/A");
-        vh.creditValue.setText(formatValue(entry.creditAmount));
+        // Determine if this entry increases or decreases the account balance
+        boolean isIncrease = isAccountIncrease(entry.accountType, entry.primaryParty);
+        
+        String contraPartyText = isDebit ? "Credit" : "Debit";
+        String contraAccount = isDebit ? entry.creditAccountName : entry.debitAccountName;
 
-        updateHeadersAndColors(vh, entry);
-        applyVisualEffect(vh, entry);
+        vh.description.setText(entry.description);
+        
+        String categoryText = entry.categoryName != null ? entry.categoryName : "Uncategorized";
+        vh.contraAccount.setText(String.format("%s • %s: %s", categoryText, contraPartyText, contraAccount != null && !contraAccount.isEmpty() ? contraAccount : "Unspecified"));
+        
+        // Use + or - based on financial impact (Increase = Green/+, Decrease = Red/-)
+        vh.amount.setText(String.format(Locale.getDefault(), "%s%s", isIncrease ? "+" : "-", formatValue(amount)));
+        vh.amount.setTextColor(ContextCompat.getColor(context, isIncrease ? R.color.primary : R.color.tertiary));
+        
+        // Sovereign Icon Logic
+        int iconRes = isDebit ? R.drawable.ic_account_balance : R.drawable.ic_credit_card;
+        vh.icon.setImageResource(iconRes);
+        
+        int themeColor = ContextCompat.getColor(context, isIncrease ? R.color.primary : R.color.tertiary);
+        int backgroundTint = ContextCompat.getColor(context, isIncrease ? R.color.primary_fixed : R.color.tertiary_fixed);
+        
+        vh.icon.setImageTintList(ColorStateList.valueOf(themeColor));
+        ((View)vh.icon.getParent()).setBackgroundTintList(ColorStateList.valueOf(backgroundTint));
 
         vh.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -98,59 +98,30 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         });
     }
 
-    private void updateHeadersAndColors(LedgerItemViewHolder vh, LedgerEntry entry) {
-        Context context = vh.itemView.getContext();
-        int green = ContextCompat.getColor(context, R.color.debit_text_color);
-        int red = ContextCompat.getColor(context, R.color.credit_text_color);
-
-        if (entry.accountType != null) {
-            boolean isAssetOrExpense = entry.accountType == Account.AccountType.CURRENT_ASSET ||
-                                       entry.accountType == Account.AccountType.FIX_ASSET ||
-                                       entry.accountType == Account.AccountType.EXPENSE;
-            
-            if (isAssetOrExpense) {
-                vh.debitHeader.setText("DEBIT (+)");
-                vh.debitHeader.setTextColor(green);
-                vh.debitValue.setTextColor(green);
-                
-                vh.creditHeader.setText("CREDIT (-)");
-                vh.creditHeader.setTextColor(red);
-                vh.creditValue.setTextColor(red);
-            } else {
-                vh.debitHeader.setText("DEBIT (-)");
-                vh.debitHeader.setTextColor(red);
-                vh.debitValue.setTextColor(red);
-                
-                vh.creditHeader.setText("CREDIT (+)");
-                vh.creditHeader.setTextColor(green);
-                vh.creditValue.setTextColor(green);
-            }
-        } else {
-            // General Ledger default
-            vh.debitHeader.setText("DEBIT (+)");
-            vh.debitHeader.setTextColor(green);
-            vh.debitValue.setTextColor(green);
-            
-            vh.creditHeader.setText("CREDIT (-)");
-            vh.creditHeader.setTextColor(red);
-            vh.creditValue.setTextColor(red);
-        }
-    }
-
-    private void applyVisualEffect(LedgerItemViewHolder vh, LedgerEntry entry) {
-        float dimAlpha = 0.4f;
-        float fullAlpha = 1.0f;
-
-        if (vh.debitGroup != null) {
-            vh.debitGroup.setAlpha(entry.primaryParty == LedgerEntry.PrimaryParty.CREDIT ? dimAlpha : fullAlpha);
-        }
-        if (vh.creditGroup != null) {
-            vh.creditGroup.setAlpha(entry.primaryParty == LedgerEntry.PrimaryParty.DEBIT ? dimAlpha : fullAlpha);
+    private boolean isAccountIncrease(Account.AccountType type, LedgerEntry.PrimaryParty party) {
+        if (type == null) return party == LedgerEntry.PrimaryParty.DEBIT; // Default to Debit=+
+        
+        switch (type) {
+            case CURRENT_ASSET:
+            case FIX_ASSET:
+            case EXPENSE:
+                return party == LedgerEntry.PrimaryParty.DEBIT;
+            case CURRENT_LIABILITY:
+            case LONG_TERM_LIABILITY:
+            case EQUITY:
+            case INCOME:
+                return party == LedgerEntry.PrimaryParty.CREDIT;
+            default:
+                return party == LedgerEntry.PrimaryParty.DEBIT;
         }
     }
 
     private String formatValue(BigDecimal amount) {
-        if (amount == null) return "$0.00";
+        if (amount == null) return "$0";
+        // Sovereign Editorial style: omit decimals if they are zero
+        if (amount.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) == 0) {
+            return String.format(Locale.getDefault(), "$%,d", amount.abs().intValue());
+        }
         return String.format(Locale.getDefault(), "$%,.2f", amount.abs());
     }
 
@@ -160,28 +131,15 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     }
 
     static class LedgerItemViewHolder extends RecyclerView.ViewHolder {
-        TextView date, description, balance;
-        TextView debitAccount, debitValue, creditAccount, creditValue;
-        TextView debitHeader, creditHeader;
-        View debitGroup, creditGroup;
+        ImageView icon;
+        TextView description, contraAccount, amount;
 
         public LedgerItemViewHolder(@NonNull View itemView) {
             super(itemView);
-            date = itemView.findViewById(R.id.ledger_date);
+            icon = itemView.findViewById(R.id.entry_icon);
             description = itemView.findViewById(R.id.ledger_description);
-            balance = itemView.findViewById(R.id.ledger_balance);
-            
-            debitAccount = itemView.findViewById(R.id.debit_account);
-            debitValue = itemView.findViewById(R.id.ledger_debit);
-            creditAccount = itemView.findViewById(R.id.credit_account);
-            creditValue = itemView.findViewById(R.id.ledger_credit);
-
-            debitHeader = itemView.findViewById(R.id.debit_header);
-            creditHeader = itemView.findViewById(R.id.credit_header);
-
-            // Access parents carefully as they might be different in future layout changes
-            debitGroup = (debitAccount != null) ? (View) debitAccount.getParent() : null;
-            creditGroup = (creditAccount != null) ? (View) creditAccount.getParent() : null;
+            contraAccount = itemView.findViewById(R.id.contra_account_label);
+            amount = itemView.findViewById(R.id.ledger_amount);
         }
     }
 }

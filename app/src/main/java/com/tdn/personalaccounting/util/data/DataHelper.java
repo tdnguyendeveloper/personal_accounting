@@ -14,10 +14,17 @@ public class DataHelper {
     public static void initData(Context context) {
         CompletableFuture.runAsync(() -> {
             AppDatabase db = DatabaseClient.getInstance(context).getAppDatabase();
-            if (db.accountDao().count() == 0) {
+            
+            int accountCount = db.accountDao().count();
+            int categoryCount = db.categoryDao().count();
+
+            if (accountCount == 0) {
                 GeneralLedger generalLedger = new GeneralLedger(db);
                 DefaultAccountIds ids = AccountDataHelper.createAccounts(db);
                 TransactionDataHelper.createTransactions(generalLedger, ids);
+            } else if (categoryCount == 0) {
+                // Seed categories if missing but accounts exist
+                AccountDataHelper.seedDefaultCategories(db, null);
             }
         });
     }
