@@ -1,44 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingVertical="@dimen/spacing_1"
+    android:paddingVertical="4dp"
     android:gravity="center_vertical">
+
+    <View
+        android:id="@+id/entry_indicator"
+        android:layout_width="4dp"
+        android:layout_height="4dp"
+        android:background="@drawable/bg_circle_light"
+        android:layout_marginEnd="8dp" />
+
+    <TextView
+        android:id="@+id/entry_type_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Debit (+):"
+        android:textSize="12sp"
+        android:textColor="?attr/textSecondaryColor"
+        android:fontFamily="sans-serif-medium" />
 
     <TextView
         android:id="@+id/entry_account_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="@string/account_name"
-        android:textSize="14sp"
-        android:textColor="?attr/textSecondaryColor" />
+        android:layout_marginStart="4dp"
+        android:text="Groceries"
+        android:textSize="12sp"
+        android:textColor="?attr/textColor"
+        android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/entry_debit_amount"
+        android:id="@+id/entry_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="80dp"
-        android:gravity="end"
-        android:text="@string/default_money_amount"
-        android:textSize="14sp"
+        android:text="$142.50"
+        android:textSize="12sp"
         android:textStyle="bold"
-        android:textColor="@color/primary"
-        android:includeFontPadding="false" />
-
-    <TextView
-        android:id="@+id/entry_credit_amount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minWidth="80dp"
-        android:gravity="end"
-        android:text="@string/default_money_amount"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:textColor="@color/tertiary"
-        android:includeFontPadding="false"
-        android:layout_marginStart="@dimen/spacing_2" />
+        android:textColor="@color/color_income" />
 
 </LinearLayout>

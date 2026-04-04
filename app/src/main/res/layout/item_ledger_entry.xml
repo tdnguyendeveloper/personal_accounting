@@ -30,7 +30,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_account_balance"
+                android:src="@drawable/ic_ledger_balance"
                 app:tint="@color/primary" />
         </com.google.android.material.card.MaterialCardView>
 

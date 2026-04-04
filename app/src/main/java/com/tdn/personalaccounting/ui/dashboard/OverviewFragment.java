@@ -17,7 +17,6 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.util.DateRangeUtil;
@@ -36,7 +35,6 @@ import java.util.Locale;
  */
 public class OverviewFragment extends Fragment {
 
-    private ShapeableImageView profileImage;
     private TextView netWorthValue, netWorthTrendPercent;
     private ImageView netWorthTrendIcon;
     private TextView assetsTrend, liabilitiesTrend;
@@ -47,12 +45,12 @@ public class OverviewFragment extends Fragment {
 
     private TextView flowIncomeLabel, flowIncomeValue, flowOutflowSavingsLabel, flowOutflowSavingsValue, flowDateRange;
     private LinearProgressIndicator incomeProgress, outflowSavingsProgress;
-    private TextView totalIncomePercentLabel, negativeSavingsPercentLabel;
+    private TextView negativeSavingsPercentLabel;
     private TextView expensePercentLabel, savingsPercentLabel;
 
     private TextView totalAssetsValue, liabNetWorthValue;
     private LinearProgressIndicator totalAssetsProgress, liabNetWorthProgress;
-    private TextView totalAssetsPercentLabel, negativeNetWorthPercentLabel;
+    private TextView negativeNetWorthPercentLabel;
     private TextView liabPercentLabel, netWorthPercentLabel;
     
     private BalanceSheetViewModel balanceSheetViewModel;
@@ -81,8 +79,6 @@ public class OverviewFragment extends Fragment {
     }
 
     private void initViews(View view) {
-        profileImage = view.findViewById(R.id.profile_image);
-        
         // Net Worth Card
         netWorthValue = view.findViewById(R.id.net_worth_value);
         assetsTrend = view.findViewById(R.id.assets_trend);
@@ -105,7 +101,6 @@ public class OverviewFragment extends Fragment {
         flowDateRange = view.findViewById(R.id.flow_date_range);
         incomeProgress = view.findViewById(R.id.income_progress);
         outflowSavingsProgress = view.findViewById(R.id.outflow_savings_progress);
-        totalIncomePercentLabel = view.findViewById(R.id.total_income_percent_label);
         negativeSavingsPercentLabel = view.findViewById(R.id.negative_savings_percent_label);
         expensePercentLabel = view.findViewById(R.id.expense_percent_label);
         savingsPercentLabel = view.findViewById(R.id.savings_percent_label);
@@ -115,7 +110,6 @@ public class OverviewFragment extends Fragment {
         liabNetWorthValue = view.findViewById(R.id.liab_net_worth_value);
         totalAssetsProgress = view.findViewById(R.id.total_assets_progress);
         liabNetWorthProgress = view.findViewById(R.id.liab_net_worth_progress);
-        totalAssetsPercentLabel = view.findViewById(R.id.total_assets_percent_label);
         negativeNetWorthPercentLabel = view.findViewById(R.id.negative_net_worth_percent_label);
         liabPercentLabel = view.findViewById(R.id.liab_percent_label);
         netWorthPercentLabel = view.findViewById(R.id.net_worth_percent_label);
@@ -259,7 +253,7 @@ public class OverviewFragment extends Fragment {
             BigDecimal equity = assets.subtract(liabs);
             BigDecimal prevEquity = prevAssets.subtract(prevLiabs);
             // Net Worth Increase = Debit (Green)
-            applyTrendWithIcon(netWorthTrendPercent, netWorthTrendIcon, equity, prevEquity, true, " vs LQ");
+            applyTrendWithIcon(netWorthTrendPercent, netWorthTrendIcon, equity, prevEquity, " vs LQ");
         }
     }
 
@@ -273,7 +267,7 @@ public class OverviewFragment extends Fragment {
             // Expense Increase = Credit (Red)
             applySpannableTrend(expensesTrend, "Exp: ", thisMonth.expenses, lastMonth.expenses, false, R.color.color_expenses);
             // Net Savings Increase = Debit (Green)
-            applyTrendWithIcon(netSavingsTrendPercent, netSavingsTrendIcon, thisMonth.netProfit, lastMonth.netProfit, true, " vs LM");
+            applyTrendWithIcon(netSavingsTrendPercent, netSavingsTrendIcon, thisMonth.netProfit, lastMonth.netProfit, " vs LM");
         }
     }
 
@@ -305,22 +299,16 @@ public class OverviewFragment extends Fragment {
         textView.setText(builder);
     }
 
-    private void applyTrendWithIcon(TextView textView, ImageView iconView, BigDecimal current, BigDecimal previous, boolean increaseIsDebit, String suffix) {
+    private void applyTrendWithIcon(TextView textView, ImageView iconView, BigDecimal current, BigDecimal previous, String suffix) {
         String trend = calculateTrend(current, previous);
-        textView.setText(trend + suffix);
+        textView.setText(getString(R.string.concatenated_text, trend, suffix));
         
         BigDecimal diff = current.subtract(previous);
         boolean isIncrease = diff.compareTo(BigDecimal.ZERO) > 0;
         boolean isDecrease = diff.compareTo(BigDecimal.ZERO) < 0;
 
-        int color;
-        if (increaseIsDebit) {
-            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.primary) : 
+        int color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.primary) : 
                     (isDecrease ? ContextCompat.getColor(requireContext(), R.color.tertiary) : getDefaultTextColor());
-        } else {
-            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.tertiary) : 
-                    (isDecrease ? ContextCompat.getColor(requireContext(), R.color.primary) : getDefaultTextColor());
-        }
 
         textView.setTextColor(color);
         if (iconView != null) {
@@ -344,7 +332,7 @@ public class OverviewFragment extends Fragment {
         BigDecimal percent = diff.multiply(new BigDecimal(100)).divide(previous.abs(), 1, RoundingMode.HALF_UP);
         
         String sign = percent.compareTo(BigDecimal.ZERO) > 0 ? "+" : "";
-        return sign + percent.toString() + "%";
+        return sign + percent + "%";
     }
 
     private void updateAllocationProgress() {

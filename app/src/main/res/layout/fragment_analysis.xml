@@ -1,11 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:fitsSystemWindows="true"
     android:background="?attr/android:windowBackground">
+
+    <!-- Analysis Tab Navigation -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/analysis_tab_layout"
+        style="@style/FolderTabStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_6"
+        android:layout_marginTop="@dimen/spacing_4"
+        android:layout_marginBottom="@dimen/spacing_4"
+        app:tabIndicatorFullWidth="true"
+        app:tabMode="fixed"
+        app:tabGravity="fill" />
 
     <!-- Content Area with Illuminated Background -->
     <com.google.android.material.card.MaterialCardView
@@ -17,31 +31,11 @@
         app:strokeWidth="0dp"
         app:cardBackgroundColor="?attr/cardBackgroundColor">
 
-        <LinearLayout
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/analysis_view_pager"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:layout_height="match_parent" />
 
-            <com.google.android.material.tabs.TabLayout
-                android:id="@+id/analysis_tab_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:tabIndicatorFullWidth="false"
-                app:tabIndicatorHeight="3dp"
-                app:tabIndicatorColor="?attr/colorPrimary"
-                app:tabSelectedTextColor="?attr/colorPrimary"
-                app:tabTextColor="?attr/textSecondaryColor"
-                app:tabTextAppearance="@style/TextAppearance.MaterialComponents.Button"
-                app:tabRippleColor="@android:color/transparent"
-                app:tabBackground="@android:color/transparent"
-                app:tabMode="fixed"
-                app:tabGravity="fill" />
-
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/analysis_view_pager"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

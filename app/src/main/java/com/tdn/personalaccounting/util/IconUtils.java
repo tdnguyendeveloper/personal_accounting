@@ -17,11 +17,11 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.PathParser;
 
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 
 public class IconUtils {
 
-    public static Drawable getAccountIcon(Context context, String svgPathData, int iconResId, Account.AccountType type) {
+    public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId, Ledger.LedgerType type) {
         int colorRes;
         switch (type) {
             case CURRENT_ASSET:
@@ -41,16 +41,16 @@ public class IconUtils {
             default:
                 TypedValue typedValue = new TypedValue();
                 if (context.getTheme().resolveAttribute(R.attr.textColor, typedValue, true)) {
-                    return getAccountIcon(context, svgPathData, iconResId, typedValue.data);
+                    return getLedgerIcon(context, svgPathData, iconResId, typedValue.data);
                 } else {
                     context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, typedValue, true);
-                    return getAccountIcon(context, svgPathData, iconResId, typedValue.data);
+                    return getLedgerIcon(context, svgPathData, iconResId, typedValue.data);
                 }
         }
-        return getAccountIcon(context, svgPathData, iconResId, ContextCompat.getColor(context, colorRes));
+        return getLedgerIcon(context, svgPathData, iconResId, ContextCompat.getColor(context, colorRes));
     }
 
-    public static Drawable getAccountIcon(Context context, String svgPathData, int iconResId) {
+    public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId) {
         // Try to get 'textColor' custom attribute first, fall back to textColorPrimary
         int color;
         TypedValue typedValue = new TypedValue();
@@ -60,10 +60,10 @@ public class IconUtils {
             context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, typedValue, true);
             color = typedValue.data;
         }
-        return getAccountIcon(context, svgPathData, iconResId, color);
+        return getLedgerIcon(context, svgPathData, iconResId, color);
     }
 
-    public static Drawable getAccountIcon(Context context, String svgPathData, int iconResId, int color) {
+    public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId, int color) {
         if (!TextUtils.isEmpty(svgPathData)) {
             try {
                 return new PathDrawable(svgPathData, color);
@@ -93,7 +93,7 @@ public class IconUtils {
         public void draw(@NonNull Canvas canvas) {
             Rect r = getBounds();
             if (path == null || r.isEmpty()) return;
-            
+
             canvas.save();
             // Standard Material icons use a 24x24 viewport
             float scaleX = r.width() / 24f;

@@ -6,8 +6,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.tdn.personalaccounting.repository.entity.Account;
-import com.tdn.personalaccounting.repository.dao.AccountDao;
+import com.tdn.personalaccounting.repository.entity.Ledger;
+import com.tdn.personalaccounting.repository.dao.LedgerDao;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.dao.JournalEntryDao;
 import com.tdn.personalaccounting.repository.entity.Transaction;
@@ -25,22 +25,22 @@ import java.util.List;
 public class GeneralLedgerTest {
 
     private AppDatabase db;
-    private AccountDao accountDao;
+    private LedgerDao ledgerDao;
     private TransactionDao transactionDao;
     private JournalEntryDao journalEntryDao;
     private GeneralLedger generalLedger;
 
-    private final long CASH_ACCOUNT_ID = 1L;
-    private final long FOOD_ACCOUNT_ID = 2L;
+    private final long CASH_LEDGER_ID = 1L;
+    private final long FOOD_LEDGER_ID = 2L;
 
     @Before
     public void setUp() {
         db = mock(AppDatabase.class);
-        accountDao = mock(AccountDao.class);
+        ledgerDao = mock(LedgerDao.class);
         transactionDao = mock(TransactionDao.class);
         journalEntryDao = mock(JournalEntryDao.class);
 
-        when(db.accountDao()).thenReturn(accountDao);
+        when(db.ledgerDao()).thenReturn(ledgerDao);
         when(db.transactionDao()).thenReturn(transactionDao);
         when(db.journalEntryDao()).thenReturn(journalEntryDao);
 
@@ -50,8 +50,8 @@ public class GeneralLedgerTest {
     @Test
     public void givenBalancedEntries_whenAddTransaction_thenTransactionAndEntriesAreSaved() {
         List<JournalEntry> entries = new ArrayList<>();
-        entries.add(new JournalEntry(FOOD_ACCOUNT_ID, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("20.00")));
-        entries.add(new JournalEntry(CASH_ACCOUNT_ID, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("20.00")));
+        entries.add(new JournalEntry(FOOD_LEDGER_ID, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("20.00")));
+        entries.add(new JournalEntry(CASH_LEDGER_ID, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("20.00")));
 
         when(transactionDao.insert(any(Transaction.class))).thenReturn(100L);
 
@@ -65,38 +65,38 @@ public class GeneralLedgerTest {
     @Test(expected = IllegalArgumentException.class)
     public void givenUnbalancedEntries_whenAddTransaction_thenThrowIllegalArgumentException() {
         List<JournalEntry> entries = new ArrayList<>();
-        entries.add(new JournalEntry(FOOD_ACCOUNT_ID, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("20.00")));
-        entries.add(new JournalEntry(CASH_ACCOUNT_ID, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("19.00")));
+        entries.add(new JournalEntry(FOOD_LEDGER_ID, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("20.00")));
+        entries.add(new JournalEntry(CASH_LEDGER_ID, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("19.00")));
 
         generalLedger.addTransaction("Unbalanced transaction", entries, new Date());
     }
 
     @Test
     public void givenAssetAccountWithEntries_whenGetBalanceForAccount_thenReturnsCorrectBalance() {
-        Account cashAccount = new Account(CASH_ACCOUNT_ID, "Cash", Account.AccountType.ASSET);
-        when(accountDao.getById(CASH_ACCOUNT_ID)).thenReturn(cashAccount);
+        Ledger cashLedger = new Ledger(CASH_LEDGER_ID, "Cash", Ledger.LedgerType.ASSET);
+        when(ledgerDao.getById(CASH_LEDGER_ID)).thenReturn(cashLedger);
 
         List<JournalEntry> entries = Arrays.asList(
-                new JournalEntry(CASH_ACCOUNT_ID, 1, JournalEntry.EntryType.DEBIT, new BigDecimal("100.00")),
-                new JournalEntry(CASH_ACCOUNT_ID, 2, JournalEntry.EntryType.CREDIT, new BigDecimal("30.00"))
+                new JournalEntry(CASH_LEDGER_ID, 1, JournalEntry.EntryType.DEBIT, new BigDecimal("100.00")),
+                new JournalEntry(CASH_LEDGER_ID, 2, JournalEntry.EntryType.CREDIT, new BigDecimal("30.00"))
         );
-        when(journalEntryDao.getEntriesForAccount(CASH_ACCOUNT_ID)).thenReturn(entries);
+        when(journalEntryDao.getEntriesForLedger(CASH_LEDGER_ID)).thenReturn(entries);
 
-        BigDecimal balance = generalLedger.getBalanceForAccount(CASH_ACCOUNT_ID);
+        BigDecimal balance = generalLedger.getBalanceForLedgerAtDate(CASH_LEDGER_ID);
         assertEquals(new BigDecimal("70.00"), balance);
     }
 
     @Test
     public void givenLiabilityAccountWithEntries_whenGetBalanceForAccount_thenReturnsCorrectBalance() {
-        Account creditCard = new Account(3L, "Credit Card", Account.AccountType.LIABILITY);
+        Ledger creditCard = new Ledger(3L, "Credit Card", Ledger.LedgerType.LIABILITY);
         long accountId = 3L;
-        when(accountDao.getById(accountId)).thenReturn(creditCard);
+        when(ledgerDao.getById(accountId)).thenReturn(creditCard);
 
         List<JournalEntry> entries = Arrays.asList(
                 new JournalEntry(accountId, 1, JournalEntry.EntryType.CREDIT, new BigDecimal("50.00")),
                 new JournalEntry(accountId, 2, JournalEntry.EntryType.DEBIT, new BigDecimal("10.00"))
         );
-        when(journalEntryDao.getEntriesForAccount(accountId)).thenReturn(entries);
+        when(journalEntryDao.getEntriesForLedger(accountId)).thenReturn(entries);
 
         BigDecimal balance = generalLedger.getBalanceForAccount(accountId);
         assertEquals(new BigDecimal("40.00"), balance);

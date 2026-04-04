@@ -10,15 +10,21 @@
     <dimen name="spacing_5">20dp</dimen>
     <dimen name="spacing_6">24dp</dimen>
     <dimen name="spacing_8">32dp</dimen>
+    <dimen name="spacing_10">40dp</dimen>
     <dimen name="spacing_12">48dp</dimen>
-    
+    <dimen name="spacing_16">64dp</dimen>
+    <dimen name="spacing_20">80dp</dimen>
+
     <!-- Typographic Scale -->
     <dimen name="text_display_lg">56sp</dimen>
+    <dimen name="text_display_md">45sp</dimen>
+    <dimen name="text_headline_lg">32sp</dimen>
     <dimen name="text_headline_sm">24sp</dimen>
     <dimen name="text_label_md">12sp</dimen>
+    <dimen name="text_label_sm">11sp</dimen>
     <dimen name="text_body_md">16sp</dimen>
     
-    <!-- Component Specific - Following "Architectural Ledger" Spec -->
+    <!-- Component Specific -->
     <dimen name="card_corner_radius">8dp</dimen>
     <dimen name="button_corner_radius">9999dp</dimen>
     <dimen name="input_corner_radius">8dp</dimen>

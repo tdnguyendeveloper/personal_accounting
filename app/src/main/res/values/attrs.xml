@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <attr name="cardBackgroundColor" format="color" />
     <attr name="cardSecondaryBackgroundColor" format="color" />
@@ -7,4 +8,7 @@
     <attr name="ledgerHeaderBackground" format="color" />
     <attr name="dividerColor" format="color" />
     <attr name="surfaceVariant" format="color" />
+    <attr name="surface_container_low" format="color" />
+    <attr name="surface_container_highest" format="color" />
+    <attr name="bottomNavBackground" format="color" />
 </resources>

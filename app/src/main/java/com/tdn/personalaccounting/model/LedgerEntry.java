@@ -1,7 +1,8 @@
 package com.tdn.personalaccounting.model;
 
 import androidx.room.Embedded;
-import com.tdn.personalaccounting.repository.entity.Account;
+
+import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 
 import java.math.BigDecimal;
@@ -11,15 +12,16 @@ public class LedgerEntry {
     @Embedded
     public JournalEntry journalEntry;
 
-    public enum PrimaryParty { DEBIT, CREDIT, NONE }
+    public enum PrimaryParty {DEBIT, CREDIT, NONE}
+
     public PrimaryParty primaryParty = PrimaryParty.NONE;
-    public Account.AccountType accountType;
+    public Ledger.LedgerType ledgerType;
 
     public Date date;
     public String description;
     public String categoryName;
-    public String debitAccountName;
-    public String creditAccountName;
+    public String debitLedgerName;
+    public String creditLedgerName;
     public BigDecimal debitAmount;
     public BigDecimal creditAmount;
     public BigDecimal runningBalance;

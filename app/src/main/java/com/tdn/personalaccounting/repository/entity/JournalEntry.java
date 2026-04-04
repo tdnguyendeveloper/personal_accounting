@@ -2,25 +2,31 @@ package com.tdn.personalaccounting.repository.entity;
 
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 import java.math.BigDecimal;
 
 @Entity(tableName = "journal_entries",
         foreignKeys = {
-                @ForeignKey(entity = Account.class,
+                @ForeignKey(entity = Ledger.class,
                         parentColumns = "id",
-                        childColumns = "accountId",
+                        childColumns = "ledgerId",
                         onDelete = ForeignKey.CASCADE),
                 @ForeignKey(entity = Transaction.class,
                         parentColumns = "id",
                         childColumns = "transactionId",
                         onDelete = ForeignKey.CASCADE)
+        },
+        indices = {
+                @Index("ledgerId"),
+                @Index("transactionId")
         })
 public class JournalEntry {
     @PrimaryKey(autoGenerate = true)
     private long id;
-    private long accountId;
+    private long ledgerId;
     private long transactionId;
     private EntryType type;
     private BigDecimal amount;
@@ -30,10 +36,12 @@ public class JournalEntry {
         CREDIT
     }
 
-    public JournalEntry() {}
+    public JournalEntry() {
+    }
 
-    public JournalEntry(long accountId, long transactionId, EntryType type, BigDecimal amount) {
-        this.accountId = accountId;
+    @Ignore
+    public JournalEntry(long ledgerId, long transactionId, EntryType type, BigDecimal amount) {
+        this.ledgerId = ledgerId;
         this.transactionId = transactionId;
         this.type = type;
         this.amount = amount;
@@ -47,12 +55,12 @@ public class JournalEntry {
         this.id = id;
     }
 
-    public long getAccountId() {
-        return accountId;
+    public long getLedgerId() {
+        return ledgerId;
     }
 
-    public void setAccountId(long accountId) {
-        this.accountId = accountId;
+    public void setLedgerId(long ledgerId) {
+        this.ledgerId = ledgerId;
     }
 
     public long getTransactionId() {

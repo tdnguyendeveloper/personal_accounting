@@ -10,9 +10,9 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
-import com.tdn.personalaccounting.ui.ledger.LedgerContainerFragment;
 import com.tdn.personalaccounting.ui.analysis.AnalysisFragment;
 import com.tdn.personalaccounting.ui.dashboard.OverviewFragment;
+import com.tdn.personalaccounting.ui.ledger.LedgerContainerFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
 import com.tdn.personalaccounting.util.data.DataHelper;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
@@ -22,6 +22,8 @@ import com.tdn.personalaccounting.viewmodel.MainViewModel;
 import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 
 public class MainActivity extends BaseActivity {
+
+    private FloatingActionButton mFab;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,49 +37,61 @@ public class MainActivity extends BaseActivity {
 
         refreshViewModelsLocale();
 
-        FloatingActionButton fab = findViewById(R.id.add_transaction_fab);
-        fab.setOnClickListener(view -> {
-            AddEditTransactionDialogFragment.newInstance(-1).show(getSupportFragmentManager(), "add_transaction");
-        });
+        mFab = findViewById(R.id.add_transaction_fab);
+        mFab.setOnClickListener(view -> showAddTransactionDialog());
 
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation_view);
         bottomNavigationView.setOnItemSelectedListener(item -> {
-            Fragment selectedFragment = null;
             int itemId = item.getItemId();
+
+            Fragment selectedFragment = null;
             if (itemId == R.id.navigation_overview) {
                 selectedFragment = new OverviewFragment();
-                fab.show();
+                mFab.show();
             } else if (itemId == R.id.navigation_ledger) {
                 selectedFragment = new LedgerContainerFragment();
-                fab.show();
-            } else if (itemId == R.id.navigation_reports) {
+                mFab.show();
+            } else if (itemId == R.id.navigation_analysis) {
                 selectedFragment = new AnalysisFragment();
-                fab.hide();
+                mFab.hide();
             } else if (itemId == R.id.navigation_settings) {
                 selectedFragment = new SettingsFragment();
-                fab.hide();
+                mFab.hide();
             }
 
             if (selectedFragment != null) {
-                getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, selectedFragment).commit();
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, selectedFragment)
+                        .commit();
+                return true;
             }
-            return true;
+            return false;
         });
 
         if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new OverviewFragment()).commit();
-            fab.show();
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, new OverviewFragment())
+                    .commit();
+            mFab.show();
         }
 
         DataHelper.initData(this);
     }
 
+    private void showAddTransactionDialog() {
+        AddEditTransactionDialogFragment.newInstance(-1)
+                .show(getSupportFragmentManager(), "add_transaction");
+    }
+
     private void refreshViewModelsLocale() {
         ViewModelProvider provider = new ViewModelProvider(this);
-        provider.get(JournalViewModel.class).refreshLocale();
-        provider.get(ProfitLossViewModel.class).refreshLocale();
-        provider.get(BalanceSheetViewModel.class).refreshLocale();
-        provider.get(GeneralLedgerSummaryViewModel.class).refreshLocale();
+        try {
+            provider.get(JournalViewModel.class).refreshLocale();
+            provider.get(ProfitLossViewModel.class).refreshLocale();
+            provider.get(BalanceSheetViewModel.class).refreshLocale();
+            provider.get(GeneralLedgerSummaryViewModel.class).refreshLocale();
+        } catch (Exception ignored) {
+        }
     }
 
     @Override

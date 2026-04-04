@@ -1,33 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
+    android:fillViewport="true"
     android:background="?attr/android:windowBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_6">
+        android:paddingBottom="@dimen/spacing_20">
 
-        <!-- Performance Summary Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/performance_summary"
-            android:textSize="@dimen/text_label_md"
-            android:textAllCaps="true"
-            android:letterSpacing="0.1"
-            android:textStyle="bold"
-            android:textColor="?attr/textSecondaryColor"
-            android:layout_marginBottom="@dimen/spacing_2" />
-
+        <!-- Accounting Period Selector -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/period_selector_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_8"
+            android:layout_marginHorizontal="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_6"
+            android:layout_marginBottom="@dimen/spacing_4"
             app:cardCornerRadius="@dimen/card_corner_radius"
             app:cardElevation="0dp"
             app:strokeWidth="0dp"
@@ -36,125 +29,206 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_6">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/spacing_4"
+                android:paddingVertical="@dimen/spacing_3">
 
-                <com.github.mikephil.charting.charts.HorizontalBarChart
-                    android:id="@+id/performance_chart"
-                    android:layout_width="match_parent"
-                    android:layout_height="180dp" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Distribution Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Distribution"
-            android:textSize="@dimen/text_label_md"
-            android:textAllCaps="true"
-            android:letterSpacing="0.1"
-            android:textStyle="bold"
-            android:textColor="?attr/textSecondaryColor"
-            android:layout_marginBottom="@dimen/spacing_2" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_8"
-            android:orientation="horizontal">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="@dimen/spacing_2"
-                app:cardCornerRadius="@dimen/card_corner_radius"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor">
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/surface_container_highest">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_calendar_today"
+                        app:tint="?attr/colorPrimary"
+                        android:contentDescription="@string/select_period" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_4">
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/spacing_3"
+                    android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/income_sources"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
+                        android:text="@string/select_period"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textAllCaps="true" />
+                        android:textSize="@dimen/text_label_md"
+                        android:textStyle="bold"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.05" />
+
+                    <TextView
+                        android:id="@+id/selected_period_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="October 1 - October 31, 2023"
+                        android:textColor="?attr/textColor"
+                        android:textSize="@dimen/text_body_md"
+                        android:fontFamily="sans-serif-medium"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_expand_more"
+                    app:tint="?attr/textColor"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Total Net Income Primary Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_2"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="?attr/cardBackgroundColor">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_6">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/net_income"
+                    android:textSize="@dimen/text_label_md"
+                    android:textStyle="bold"
+                    android:textColor="?attr/textSecondaryColor"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.05" />
+
+                <TextView
+                    android:id="@+id/total_net_income_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_1"
+                    android:text="$0.00"
+                    android:textSize="@dimen/text_display_md"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
+                    android:textColor="?attr/textColor"
+                    android:letterSpacing="-0.02" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/net_income_trend_card"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_3"
+                    app:cardCornerRadius="@dimen/button_corner_radius"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="@color/primary_fixed">
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="@dimen/spacing_3"
+                        android:paddingVertical="@dimen/spacing_1">
+                        <ImageView
+                            android:id="@+id/net_income_trend_icon"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:src="@drawable/ic_trending_up"
+                            app:tint="@color/primary" />
+                        <TextView
+                            android:id="@+id/net_income_trend_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_1"
+                            android:text="+0.0% vs last period"
+                            android:textSize="@dimen/text_label_sm"
+                            android:textStyle="bold"
+                            android:textColor="@color/primary" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Income Sources Allocation Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_4"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_6">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_trending_up"
+                        app:tint="@color/primary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_2"
+                        android:text="@string/income_sources"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/textColor"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.05" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
                     <com.github.mikephil.charting.charts.PieChart
                         android:id="@+id/income_pie_chart"
-                        android:layout_width="match_parent"
-                        android:layout_height="200dp"
-                        android:layout_marginTop="@dimen/spacing_2" />
+                        android:layout_width="140dp"
+                        android:layout_height="140dp" />
 
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="@dimen/spacing_2"
-                app:cardCornerRadius="@dimen/card_corner_radius"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_4">
-
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/income_legend"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/expense_categories"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:textColor="?attr/textSecondaryColor"
-                        android:textAllCaps="true" />
-
-                    <com.github.mikephil.charting.charts.PieChart
-                        android:id="@+id/expenses_pie_chart"
-                        android:layout_width="match_parent"
-                        android:layout_height="200dp"
-                        android:layout_marginTop="@dimen/spacing_2" />
-
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/spacing_4"
+                        android:orientation="vertical" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        </LinearLayout>
-
-        <!-- Profit and Loss Details Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/profit_loss_statement"
-            android:textSize="@dimen/text_label_md"
-            android:textAllCaps="true"
-            android:letterSpacing="0.1"
-            android:textStyle="bold"
-            android:textColor="?attr/textSecondaryColor"
-            android:layout_marginBottom="@dimen/spacing_2" />
-
+        <!-- Expense Categories Allocation Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_8"
+            android:layout_marginHorizontal="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_4"
             app:cardCornerRadius="@dimen/card_corner_radius"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/cardBackgroundColor">
+            app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -162,131 +236,126 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_6">
 
-                <!-- Income Section -->
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingVertical="@dimen/spacing_2">
+                    android:gravity="center_vertical">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_trending_down"
+                        app:tint="@color/tertiary" />
                     <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/incomes"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/primary" />
-                    <TextView
-                        android:id="@+id/total_income_detail_text_view"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="18sp"
+                        android:layout_marginStart="@dimen/spacing_2"
+                        android:text="@string/expense_categories"
+                        android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="@color/primary" />
+                        android:textColor="?attr/textColor"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.05" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/income_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginTop="@dimen/spacing_2" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="?attr/dividerColor"
-                    android:layout_marginVertical="@dimen/spacing_6" />
-
-                <!-- Expenses Section -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
                     android:orientation="horizontal"
-                    android:paddingVertical="@dimen/spacing_2">
-                    <TextView
+                    android:gravity="center_vertical">
+
+                    <com.github.mikephil.charting.charts.PieChart
+                        android:id="@+id/expenses_pie_chart"
+                        android:layout_width="140dp"
+                        android:layout_height="140dp" />
+
+                    <LinearLayout
+                        android:id="@+id/expenses_legend"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/expenses_label"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tertiary" />
-                    <TextView
-                        android:id="@+id/total_expenses_detail_text_view"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tertiary" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/expenses_container"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginTop="@dimen/spacing_2" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="?attr/dividerColor"
-                    android:layout_marginVertical="@dimen/spacing_6" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingVertical="@dimen/spacing_2">
-                    <TextView
-                        android:id="@+id/net_income_label_text_view"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/net_income"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="?attr/textColor" />
-                    <TextView
-                        android:id="@+id/net_income_total_text_view"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="?attr/textColor" />
+                        android:layout_marginStart="@dimen/spacing_4"
+                        android:orientation="vertical" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Ratios Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/profitability_ratios"
-            android:textSize="@dimen/text_label_md"
-            android:textAllCaps="true"
-            android:letterSpacing="0.1"
-            android:textStyle="bold"
-            android:textColor="?attr/textSecondaryColor"
-            android:layout_marginBottom="@dimen/spacing_2" />
-
+        <!-- Savings Ratio Card -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/savings_ratio_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_4"
             app:cardCornerRadius="@dimen/card_corner_radius"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/cardBackgroundColor">
+            app:cardBackgroundColor="?attr/colorPrimary">
 
             <LinearLayout
-                android:id="@+id/pl_ratios_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingVertical="@dimen/spacing_4" />
+                android:padding="@dimen/spacing_6">
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/savings_ratio"
+                    android:textSize="@dimen/text_label_md"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnPrimary"
+                    android:alpha="0.8" />
+
+                <TextView
+                    android:id="@+id/savings_ratio_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_1"
+                    android:text="0.0%"
+                    android:textSize="@dimen/text_display_md"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnPrimary" />
+
+                <TextView
+                    android:id="@+id/savings_ratio_description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:text="Your savings ratio is healthy."
+                    android:textSize="@dimen/text_label_md"
+                    android:textColor="?attr/colorOnPrimary"
+                    android:alpha="0.9" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <!-- P&L Details Title -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:paddingHorizontal="@dimen/spacing_6">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profit_loss_statement"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="?attr/textColor"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- Detailed breakdown containers -->
+        <LinearLayout
+            android:id="@+id/pl_details_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_4" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

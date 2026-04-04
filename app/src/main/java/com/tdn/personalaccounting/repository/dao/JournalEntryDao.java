@@ -24,12 +24,12 @@ public interface JournalEntryDao {
     @Query("DELETE FROM journal_entries WHERE transactionId = :transactionId")
     void deleteByTransactionId(long transactionId);
 
-    @Query("SELECT * FROM journal_entries WHERE accountId = :accountId")
-    List<JournalEntry> getEntriesForAccount(long accountId);
+    @Query("SELECT * FROM journal_entries WHERE ledgerId = :ledgerId")
+    List<JournalEntry> getEntriesForLedger(long ledgerId);
 
-    @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.accountId = :accountId AND t.date <= :asOfDate")
-    List<JournalEntry> getEntriesForAccountBeforeDate(long accountId, Date asOfDate);
+    @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.ledgerId = :ledgerId AND t.date <= :asOfDate")
+    List<JournalEntry> getEntriesForLedgerBeforeDate(long ledgerId, Date asOfDate);
 
-    @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.accountId = :accountId AND t.date BETWEEN :startDate AND :endDate")
-    List<JournalEntry> getEntriesForAccountBetweenDates(long accountId, Date startDate, Date endDate);
+    @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.ledgerId = :ledgerId AND t.date BETWEEN :startDate AND :endDate")
+    List<JournalEntry> getEntriesForLedgerBetweenDates(long ledgerId, Date startDate, Date endDate);
 }

@@ -1,18 +1,19 @@
 package com.tdn.personalaccounting.viewmodel;
 
 import android.app.Application;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.tdn.personalaccounting.model.AccountWithTranslation;
+import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.model.LedgerEntry;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
-import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
@@ -44,8 +45,8 @@ public class LedgerViewModel extends AndroidViewModel {
     private final GeneralLedger generalLedger;
     private final AppDatabase db;
     private LiveData<List<TransactionWithJournalEntries>> currentSource;
-    
-    private long currentAccountId = -1;
+
+    private long currentLedgerId = -1;
 
     public LedgerViewModel(@NonNull Application application) {
         super(application);
@@ -53,13 +54,24 @@ public class LedgerViewModel extends AndroidViewModel {
         generalLedger = new GeneralLedger(db);
     }
 
-    public LiveData<List<LedgerEntry>> getLedgerEntries() { return ledgerEntries; }
-    public LiveData<LedgerSummary> getLedgerSummary() { return ledgerSummary; }
-    public LiveData<List<TransactionWithJournalEntries>> getTransactions() { return transactions; }
-    public long getCurrentAccountId() { return currentAccountId; }
+    public LiveData<List<LedgerEntry>> getLedgerEntries() {
+        return ledgerEntries;
+    }
 
-    public void loadTransactions(String period, long accountId) {
-        this.currentAccountId = accountId;
+    public LiveData<LedgerSummary> getLedgerSummary() {
+        return ledgerSummary;
+    }
+
+    public LiveData<List<TransactionWithJournalEntries>> getTransactions() {
+        return transactions;
+    }
+
+    public long getCurrentLedgerId() {
+        return currentLedgerId;
+    }
+
+    public void loadTransactions(String period, long ledgerId) {
+        this.currentLedgerId = ledgerId;
         if (currentSource != null) {
             ledgerEntries.removeSource(currentSource);
             transactions.removeSource(currentSource);
@@ -69,24 +81,24 @@ public class LedgerViewModel extends AndroidViewModel {
         Date startDate = DateRangeUtil.getStartDate(getApplication(), period);
         Date endDate = DateRangeUtil.getEndDate(getApplication(), period);
 
-        if (accountId != -1) {
-            currentSource = db.transactionDao().getTransactionsForAccountBetween(accountId, startDate, endDate);
-            ledgerEntries.addSource(currentSource, list -> 
-                CompletableFuture.supplyAsync(() -> calculateLedgerData(list, accountId, startDate))
-                        .thenAccept(data -> {
-                            ledgerEntries.postValue(data.entries);
-                            ledgerSummary.postValue(data.summary);
-                        })
+        if (ledgerId != -1) {
+            currentSource = db.transactionDao().getTransactionsForLedgerBetween(ledgerId, startDate, endDate);
+            ledgerEntries.addSource(currentSource, list ->
+                    CompletableFuture.supplyAsync(() -> calculateLedgerData(list, ledgerId, startDate))
+                            .thenAccept(data -> {
+                                ledgerEntries.postValue(data.entries);
+                                ledgerSummary.postValue(data.summary);
+                            })
             );
             transactions.addSource(currentSource, transactions::setValue);
         } else {
             currentSource = db.transactionDao().getTransactionsBetween(startDate, endDate);
-            ledgerEntries.addSource(currentSource, list -> 
-                CompletableFuture.supplyAsync(() -> calculateGeneralLedgerData(list))
-                        .thenAccept(data -> {
-                            ledgerEntries.postValue(data.entries);
-                            ledgerSummary.postValue(data.summary);
-                        })
+            ledgerEntries.addSource(currentSource, list ->
+                    CompletableFuture.supplyAsync(() -> calculateGeneralLedgerData(list))
+                            .thenAccept(data -> {
+                                ledgerEntries.postValue(data.entries);
+                                ledgerSummary.postValue(data.summary);
+                            })
             );
             transactions.addSource(currentSource, transactions::setValue);
         }
@@ -104,7 +116,7 @@ public class LedgerViewModel extends AndroidViewModel {
 
         if (list == null) return data;
 
-        Map<Long, AccountWithTranslation> accountMap = getAccountMap();
+        Map<Long, LedgerWithTranslation> ledgerMap = getLedgerMap();
         Map<Long, Category> categoryMap = getCategoryMap();
         BigDecimal totalDebits = BigDecimal.ZERO;
         BigDecimal totalCredits = BigDecimal.ZERO;
@@ -112,23 +124,23 @@ public class LedgerViewModel extends AndroidViewModel {
         for (TransactionWithJournalEntries t : list) {
             BigDecimal tDebits = BigDecimal.ZERO;
             BigDecimal tCredits = BigDecimal.ZERO;
-            StringBuilder debitAccs = new StringBuilder();
-            StringBuilder creditAccs = new StringBuilder();
+            StringBuilder debitLedgers = new StringBuilder();
+            StringBuilder creditLedgers = new StringBuilder();
 
             for (JournalEntry je : t.journalEntries) {
-                AccountWithTranslation awt = accountMap.get(je.getAccountId());
+                LedgerWithTranslation awt = ledgerMap.get(je.getLedgerId());
                 String name = awt != null ? awt.translatedName : "Unknown";
-                String prefix = awt != null ? getTypePrefix(awt.account.getType()) : "";
+                String prefix = awt != null ? getTypePrefix(awt.ledger.getType()) : "";
                 String displayName = prefix.isEmpty() ? name : prefix + ": " + name;
 
                 if (je.getType() == JournalEntry.EntryType.DEBIT) {
                     tDebits = tDebits.add(je.getAmount());
-                    if (debitAccs.length() > 0) debitAccs.append(", ");
-                    debitAccs.append(displayName);
+                    if (debitLedgers.length() > 0) debitLedgers.append(", ");
+                    debitLedgers.append(displayName);
                 } else {
                     tCredits = tCredits.add(je.getAmount());
-                    if (creditAccs.length() > 0) creditAccs.append(", ");
-                    creditAccs.append(displayName);
+                    if (creditLedgers.length() > 0) creditLedgers.append(", ");
+                    creditLedgers.append(displayName);
                 }
             }
 
@@ -136,13 +148,13 @@ public class LedgerViewModel extends AndroidViewModel {
             totalCredits = totalCredits.add(tCredits);
 
             LedgerEntry le = new LedgerEntry(t.journalEntries.get(0), t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
-            le.debitAccountName = debitAccs.toString();
-            le.creditAccountName = creditAccs.toString();
+            le.debitLedgerName = debitLedgers.toString();
+            le.creditLedgerName = creditLedgers.toString();
             le.debitAmount = tDebits;
             le.creditAmount = tCredits;
             le.runningBalance = BigDecimal.ZERO;
             le.primaryParty = LedgerEntry.PrimaryParty.NONE;
-            le.accountType = null; // GL view
+            le.ledgerType = null; // GL view
 
             if (t.transaction.getCategoryId() != null) {
                 Category cat = categoryMap.get(t.transaction.getCategoryId());
@@ -160,23 +172,23 @@ public class LedgerViewModel extends AndroidViewModel {
         return data;
     }
 
-    private LedgerData calculateLedgerData(List<TransactionWithJournalEntries> list, long accountId, Date startDate) {
+    private LedgerData calculateLedgerData(List<TransactionWithJournalEntries> list, long ledgerId, Date startDate) {
         LedgerData data = new LedgerData();
         data.entries = new ArrayList<>();
         data.summary = new LedgerSummary();
 
         if (list == null) return data;
 
-        Account account = db.accountDao().getById(accountId);
-        if (account == null) return data;
+        Ledger ledger = db.ledgerDao().getById(ledgerId);
+        if (ledger == null) return data;
 
-        Map<Long, AccountWithTranslation> accountMap = getAccountMap();
+        Map<Long, LedgerWithTranslation> ledgerMap = getLedgerMap();
         Map<Long, Category> categoryMap = getCategoryMap();
-        BigDecimal openingBalance = (account.getType() == Account.AccountType.INCOME || account.getType() == Account.AccountType.EXPENSE)
-                ? BigDecimal.ZERO : generalLedger.getBalanceForAccountAtDate(accountId, startDate);
-        
+        BigDecimal openingBalance = (ledger.getType() == Ledger.LedgerType.INCOME || ledger.getType() == Ledger.LedgerType.EXPENSE)
+                ? BigDecimal.ZERO : generalLedger.getBalanceForLedgerAtDate(ledgerId, startDate);
+
         data.summary.openingBalance = openingBalance;
-        
+
         List<TransactionWithJournalEntries> sorted = new ArrayList<>(list);
         sorted.sort(Comparator.comparing(t -> t.transaction.getDate()));
 
@@ -185,38 +197,39 @@ public class LedgerViewModel extends AndroidViewModel {
         BigDecimal totalCredits = BigDecimal.ZERO;
 
         for (TransactionWithJournalEntries t : sorted) {
-            StringBuilder debitAccs = new StringBuilder();
-            StringBuilder creditAccs = new StringBuilder();
+            StringBuilder debitLedgers = new StringBuilder();
+            StringBuilder creditLedgers = new StringBuilder();
             JournalEntry primaryJe = null;
 
             for (JournalEntry je : t.journalEntries) {
-                if (je.getAccountId() == accountId) {
+                if (je.getLedgerId() == ledgerId) {
                     primaryJe = je;
-                    runningBalance = updateBalance(runningBalance, je, account.getType());
-                    if (je.getType() == JournalEntry.EntryType.DEBIT) totalDebits = totalDebits.add(je.getAmount());
+                    runningBalance = updateBalance(runningBalance, je, ledger.getType());
+                    if (je.getType() == JournalEntry.EntryType.DEBIT)
+                        totalDebits = totalDebits.add(je.getAmount());
                     else totalCredits = totalCredits.add(je.getAmount());
                 } else {
-                    AccountWithTranslation awt = accountMap.get(je.getAccountId());
+                    LedgerWithTranslation awt = ledgerMap.get(je.getLedgerId());
                     String name = awt != null ? awt.translatedName : "Unknown";
-                    String prefix = awt != null ? getTypePrefix(awt.account.getType()) : "";
+                    String prefix = awt != null ? getTypePrefix(awt.ledger.getType()) : "";
                     String displayName = prefix.isEmpty() ? name : prefix + ": " + name;
 
                     if (je.getType() == JournalEntry.EntryType.DEBIT) {
-                        if (debitAccs.length() > 0) debitAccs.append(", ");
-                        debitAccs.append(displayName);
+                        if (debitLedgers.length() > 0) debitLedgers.append(", ");
+                        debitLedgers.append(displayName);
                     } else {
-                        if (creditAccs.length() > 0) creditAccs.append(", ");
-                        creditAccs.append(displayName);
+                        if (creditLedgers.length() > 0) creditLedgers.append(", ");
+                        creditLedgers.append(displayName);
                     }
                 }
             }
 
             if (primaryJe != null) {
                 LedgerEntry le = new LedgerEntry(primaryJe, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
-                le.debitAccountName = debitAccs.toString();
-                le.creditAccountName = creditAccs.toString();
-                
-                // Set amounts based on the primary entry for this account
+                le.debitLedgerName = debitLedgers.toString();
+                le.creditLedgerName = creditLedgers.toString();
+
+                // Set amounts based on the primary entry for this ledger
                 if (primaryJe.getType() == JournalEntry.EntryType.DEBIT) {
                     le.debitAmount = primaryJe.getAmount();
                     le.creditAmount = BigDecimal.ZERO;
@@ -224,10 +237,10 @@ public class LedgerViewModel extends AndroidViewModel {
                     le.debitAmount = BigDecimal.ZERO;
                     le.creditAmount = primaryJe.getAmount();
                 }
-                
+
                 le.runningBalance = runningBalance;
                 le.primaryParty = primaryJe.getType() == JournalEntry.EntryType.DEBIT ? LedgerEntry.PrimaryParty.DEBIT : LedgerEntry.PrimaryParty.CREDIT;
-                le.accountType = account.getType();
+                le.ledgerType = ledger.getType();
 
                 if (t.transaction.getCategoryId() != null) {
                     Category cat = categoryMap.get(t.transaction.getCategoryId());
@@ -237,7 +250,7 @@ public class LedgerViewModel extends AndroidViewModel {
                 data.entries.add(le);
             }
         }
-        
+
         data.summary.totalDebits = totalDebits;
         data.summary.totalCredits = totalCredits;
         data.summary.closingBalance = runningBalance;
@@ -246,12 +259,12 @@ public class LedgerViewModel extends AndroidViewModel {
         return data;
     }
 
-    private Map<Long, AccountWithTranslation> getAccountMap() {
+    private Map<Long, LedgerWithTranslation> getLedgerMap() {
         String locale = Locale.getDefault().getLanguage();
-        List<AccountWithTranslation> all = db.accountDao().getAllWithTranslationSync(locale);
-        Map<Long, AccountWithTranslation> map = new HashMap<>();
-        if (all != null) for (AccountWithTranslation a : all) map.put(a.account.getId(), a);
-        return map; 
+        List<LedgerWithTranslation> all = db.ledgerDao().getAllWithTranslationSync(locale);
+        Map<Long, LedgerWithTranslation> map = new HashMap<>();
+        if (all != null) for (LedgerWithTranslation a : all) map.put(a.ledger.getId(), a);
+        return map;
     }
 
     private Map<Long, Category> getCategoryMap() {
@@ -261,18 +274,25 @@ public class LedgerViewModel extends AndroidViewModel {
         return map;
     }
 
-    private String getTypePrefix(Account.AccountType type) {
+    private String getTypePrefix(Ledger.LedgerType type) {
         switch (type) {
-            case INCOME: return "Inc";
-            case EXPENSE: return "Exp";
-            case CURRENT_ASSET: case FIX_ASSET: return "Ast";
-            case CURRENT_LIABILITY: case LONG_TERM_LIABILITY: return "Lia";
-            default: return "";
+            case INCOME:
+                return "Inc";
+            case EXPENSE:
+                return "Exp";
+            case CURRENT_ASSET:
+            case FIX_ASSET:
+                return "Ast";
+            case CURRENT_LIABILITY:
+            case LONG_TERM_LIABILITY:
+                return "Lia";
+            default:
+                return "";
         }
     }
 
-    private BigDecimal updateBalance(BigDecimal current, JournalEntry entry, Account.AccountType type) {
-        if (type == Account.AccountType.CURRENT_ASSET || type == Account.AccountType.FIX_ASSET || type == Account.AccountType.EXPENSE) {
+    private BigDecimal updateBalance(BigDecimal current, JournalEntry entry, Ledger.LedgerType type) {
+        if (type == Ledger.LedgerType.CURRENT_ASSET || type == Ledger.LedgerType.FIX_ASSET || type == Ledger.LedgerType.EXPENSE) {
             return entry.getType() == JournalEntry.EntryType.DEBIT ? current.add(entry.getAmount()) : current.subtract(entry.getAmount());
         } else {
             return entry.getType() == JournalEntry.EntryType.CREDIT ? current.add(entry.getAmount()) : current.subtract(entry.getAmount());

@@ -9,9 +9,9 @@ import androidx.activity.result.ActivityResultLauncher;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.backuprestore.cloud.CloudBackupHelper;
 import com.tdn.personalaccounting.util.backuprestore.cloud.CloudConfigManager;
-import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.backuprestore.cloud.GoogleDriveBackupRestoreStrategy;
 import com.tdn.personalaccounting.util.backuprestore.local.LocalBackupRestoreStrategy;
 
@@ -20,9 +20,13 @@ public class BackupRestoreManager {
 
     public interface OnBackupRestoreListener {
         void onProgress(String message);
+
         void onComplete(boolean success, String message);
+
         void onNeedsRestart();
+
         void onConfigCloudRequested();
+
         void onRecoverableAuthException(Intent intent);
     }
 
@@ -37,7 +41,7 @@ public class BackupRestoreManager {
     public void processDataAction(boolean isBackup, ActivityResultLauncher<Intent> backupLauncher, ActivityResultLauncher<Intent> restoreLauncher) {
         SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
         String preferred = prefs.getString(Constants.PREFERRED_STORAGE_STRATEGY, null);
-        
+
         if (preferred != null) {
             BackupRestoreStrategy strategy = getStrategy(preferred, backupLauncher, restoreLauncher);
             if (strategy != null) {
@@ -54,10 +58,10 @@ public class BackupRestoreManager {
     private void showStorageSelectionDialog(boolean isBackup, ActivityResultLauncher<Intent> backupLauncher, ActivityResultLauncher<Intent> restoreLauncher) {
         String accountEmail = CloudConfigManager.getAccountEmail(context);
         SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
-        
-        String cloudLabel = context.getString(R.string.google_drive) + " " + 
+
+        String cloudLabel = context.getString(R.string.google_drive) + " " +
                 (accountEmail != null ? "(" + accountEmail + ")" : "(" + context.getString(R.string.cloud_not_configured) + ")");
-        
+
         String[] options = {
                 context.getString(R.string.local_storage),
                 cloudLabel
@@ -67,7 +71,7 @@ public class BackupRestoreManager {
                 .setTitle(isBackup ? R.string.backup_to : R.string.restore_from)
                 .setItems(options, (dialog, which) -> {
                     String strategyKey = (which == 0) ? Constants.STRATEGY_LOCAL : Constants.STRATEGY_CLOUD;
-                    
+
                     if (which == 1 && accountEmail == null) {
                         if (listener != null) listener.onConfigCloudRequested();
                         return;
@@ -75,7 +79,7 @@ public class BackupRestoreManager {
 
                     // Save as preferred once selected
                     prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, strategyKey).apply();
-                    
+
                     BackupRestoreStrategy strategy = getStrategy(strategyKey, backupLauncher, restoreLauncher);
                     if (strategy != null) {
                         if (isBackup) strategy.backup();
@@ -96,24 +100,6 @@ public class BackupRestoreManager {
             }
         }
         return null;
-    }
-
-    public void launchSystemFilePicker(boolean isBackup, ActivityResultLauncher<Intent> backupLauncher, ActivityResultLauncher<Intent> restoreLauncher) {
-        if (isBackup) {
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.getDefault());
-            String timeStamp = sdf.format(new java.util.Date());
-            String fileName = String.format(context.getString(R.string.backup_filename), timeStamp);
-            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/x-sqlite3");
-            intent.putExtra(Intent.EXTRA_TITLE, fileName);
-            backupLauncher.launch(intent);
-        } else {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("*/*");
-            restoreLauncher.launch(intent);
-        }
     }
 
     public void handleLocalBackup(Uri uri) {

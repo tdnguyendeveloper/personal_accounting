@@ -9,11 +9,10 @@
         android:id="@+id/period_selector_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="16dp"
+        app:cardCornerRadius="8dp"
         app:cardElevation="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="@color/outline_variant"
-        app:cardBackgroundColor="@color/white">
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/cardBackgroundColor">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -28,7 +27,7 @@
                 android:layout_height="20dp"
                 android:layout_marginEnd="@dimen/spacing_3"
                 android:src="@drawable/ic_calendar_today"
-                app:tint="@color/primary" />
+                app:tint="?attr/colorPrimary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -41,17 +40,19 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ACCOUNTING PERIOD"
-                    android:textColor="@color/text_gray"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:textColor="?attr/textSecondaryColor"
+                    android:textSize="@dimen/text_label_md"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.05" />
 
                 <TextView
                     android:id="@+id/period_range_display"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Oct 1 - Oct 31, 2023"
-                    android:textColor="@color/on_surface"
-                    android:textSize="14sp"
+                    android:textColor="?attr/textColor"
+                    android:textSize="@dimen/text_body_md"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -60,7 +61,7 @@
                 android:layout_height="20dp"
                 android:layout_marginStart="@dimen/spacing_4"
                 android:src="@drawable/ic_expand_more"
-                app:tint="@color/on_surface" />
+                app:tint="?attr/textColor" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

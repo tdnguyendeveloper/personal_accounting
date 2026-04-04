@@ -4,30 +4,41 @@ import androidx.room.Database;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 
-import com.tdn.personalaccounting.repository.entity.Account;
-import com.tdn.personalaccounting.repository.entity.AccountIcon;
-import com.tdn.personalaccounting.repository.entity.AccountTranslation;
+import com.tdn.personalaccounting.repository.dao.LedgerDao;
+import com.tdn.personalaccounting.repository.dao.LedgerIconDao;
+import com.tdn.personalaccounting.repository.dao.LedgerTranslationDao;
+import com.tdn.personalaccounting.repository.dao.CategoryDao;
+import com.tdn.personalaccounting.repository.dao.CategoryTranslationDao;
+import com.tdn.personalaccounting.repository.dao.JournalEntryDao;
+import com.tdn.personalaccounting.repository.dao.TransactionDao;
+import com.tdn.personalaccounting.repository.entity.Ledger;
+import com.tdn.personalaccounting.repository.entity.LedgerIcon;
+import com.tdn.personalaccounting.repository.entity.LedgerTranslation;
 import com.tdn.personalaccounting.repository.entity.Category;
+import com.tdn.personalaccounting.repository.entity.CategoryTranslation;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.Transaction;
-import com.tdn.personalaccounting.util.converter.AccountTypeConverter;
+import com.tdn.personalaccounting.util.converter.LedgerTypeConverter;
 import com.tdn.personalaccounting.util.converter.BigDecimalConverter;
 import com.tdn.personalaccounting.util.converter.DateConverter;
 import com.tdn.personalaccounting.util.converter.EntryTypeConverter;
-import com.tdn.personalaccounting.repository.dao.AccountDao;
-import com.tdn.personalaccounting.repository.dao.AccountIconDao;
-import com.tdn.personalaccounting.repository.dao.AccountTranslationDao;
-import com.tdn.personalaccounting.repository.dao.CategoryDao;
-import com.tdn.personalaccounting.repository.dao.JournalEntryDao;
-import com.tdn.personalaccounting.repository.dao.TransactionDao;
+import com.tdn.personalaccounting.util.converter.TransactionStatusConverter;
+import com.tdn.personalaccounting.util.converter.TransactionTypeConverter;
 
-@Database(entities = {Account.class, Transaction.class, JournalEntry.class, AccountTranslation.class, AccountIcon.class, Category.class}, version = 8)
-@TypeConverters({BigDecimalConverter.class, DateConverter.class, AccountTypeConverter.class, EntryTypeConverter.class})
+@Database(entities = {Ledger.class, Transaction.class, JournalEntry.class, LedgerTranslation.class, LedgerIcon.class, Category.class, CategoryTranslation.class}, version = 15, exportSchema = false)
+@TypeConverters({BigDecimalConverter.class, DateConverter.class, LedgerTypeConverter.class, EntryTypeConverter.class, TransactionTypeConverter.class, TransactionStatusConverter.class})
 public abstract class AppDatabase extends RoomDatabase {
-    public abstract AccountDao accountDao();
+    public abstract LedgerDao ledgerDao();
+
     public abstract TransactionDao transactionDao();
+
     public abstract JournalEntryDao journalEntryDao();
-    public abstract AccountTranslationDao accountTranslationDao();
-    public abstract AccountIconDao accountIconDao();
+
+    public abstract LedgerTranslationDao ledgerTranslationDao();
+
+    public abstract LedgerIconDao ledgerIconDao();
+
     public abstract CategoryDao categoryDao();
+
+    public abstract CategoryTranslationDao categoryTranslationDao();
 }

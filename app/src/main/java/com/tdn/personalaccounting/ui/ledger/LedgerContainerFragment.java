@@ -4,18 +4,27 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.ui.DateRangePickerDialog;
+import com.tdn.personalaccounting.util.DateRangeUtil;
+import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 
 public class LedgerContainerFragment extends Fragment {
+
+    private JournalViewModel journalViewModel;
+    private TextView selectedPeriodText;
+    private View periodSelectorCard;
 
     @Nullable
     @Override
@@ -26,7 +35,31 @@ public class LedgerContainerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        
+        journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
+        
+        initViews(view);
         setupViewPager(view);
+        setupObservers();
+    }
+
+    private void initViews(View view) {
+        selectedPeriodText = view.findViewById(R.id.selected_period_text);
+        periodSelectorCard = view.findViewById(R.id.period_selector_card);
+
+        periodSelectorCard.setOnClickListener(v -> {
+            DateRangePickerDialog.show(requireContext(), (start, end) -> {
+                journalViewModel.setCustomDateRange(start, end);
+            });
+        });
+    }
+
+    private void setupObservers() {
+        journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
+            if (selectedPeriodText != null) {
+                selectedPeriodText.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period));
+            }
+        });
     }
 
     private void setupViewPager(View view) {
@@ -35,7 +68,8 @@ public class LedgerContainerFragment extends Fragment {
             @NonNull
             @Override
             public Fragment createFragment(int position) {
-                return position == 0 ? new LedgerFragment() : new TransactionListFragment() ;
+                // Switched: 0 is now Journal (TransactionList), 1 is Ledger
+                return position == 0 ? new TransactionListFragment() : new LedgerFragment();
             }
 
             @Override
@@ -46,7 +80,8 @@ public class LedgerContainerFragment extends Fragment {
 
         TabLayout tabLayout = view.findViewById(R.id.ledger_tab_layout);
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            tab.setText(position == 0 ? R.string.tab_ledger : R.string.tab_journal);
+            // Switched titles accordingly
+            tab.setText(position == 0 ? R.string.tab_journal : R.string.tab_ledger);
         }).attach();
     }
 }

@@ -41,9 +41,9 @@ The system utilizes a dual-font strategy to balance authority with modern readab
 *   **Body & Labels (Inter):** The workhorse for data. Chosen for its exceptional legibility in small numeric strings and table layouts.
 
 ### Hierarchy Patterns
-- **Display-LG (3.5rem):** Use for the "Net Worth" or primary account balance.
+- **Display-LG (3.5rem):** Use for the "Net Worth" or primary ledger balance.
 - **Headline-SM (1.5rem):** Use for card titles (e.g., "Current Assets").
-- **Label-MD (0.75rem):** Use for secondary metadata like "vs. last month" or "account number."
+- **Label-MD (0.75rem):** Use for secondary metadata like "vs. last month" or "ledger number."
 
 ---
 

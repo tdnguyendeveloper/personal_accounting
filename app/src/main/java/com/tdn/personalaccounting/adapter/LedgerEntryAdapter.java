@@ -14,8 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.LedgerEntry;
-import com.tdn.personalaccounting.repository.entity.Account;
-import com.tdn.personalaccounting.repository.entity.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -67,10 +66,10 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         boolean isDebit = entry.primaryParty == LedgerEntry.PrimaryParty.DEBIT;
         
         // Determine if this entry increases or decreases the account balance
-        boolean isIncrease = isAccountIncrease(entry.accountType, entry.primaryParty);
+        boolean isIncrease = isAccountIncrease(entry.ledgerType, entry.primaryParty);
         
         String contraPartyText = isDebit ? "Credit" : "Debit";
-        String contraAccount = isDebit ? entry.creditAccountName : entry.debitAccountName;
+        String contraAccount = isDebit ? entry.creditLedgerName : entry.debitLedgerName;
 
         vh.description.setText(entry.description);
         
@@ -82,7 +81,7 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         vh.amount.setTextColor(ContextCompat.getColor(context, isIncrease ? R.color.primary : R.color.tertiary));
         
         // Sovereign Icon Logic
-        int iconRes = isDebit ? R.drawable.ic_account_balance : R.drawable.ic_credit_card;
+        int iconRes = isDebit ? R.drawable.ic_ledger_balance : R.drawable.ic_credit_card;
         vh.icon.setImageResource(iconRes);
         
         int themeColor = ContextCompat.getColor(context, isIncrease ? R.color.primary : R.color.tertiary);
@@ -98,7 +97,7 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         });
     }
 
-    private boolean isAccountIncrease(Account.AccountType type, LedgerEntry.PrimaryParty party) {
+    private boolean isAccountIncrease(Ledger.LedgerType type, LedgerEntry.PrimaryParty party) {
         if (type == null) return party == LedgerEntry.PrimaryParty.DEBIT; // Default to Debit=+
         
         switch (type) {

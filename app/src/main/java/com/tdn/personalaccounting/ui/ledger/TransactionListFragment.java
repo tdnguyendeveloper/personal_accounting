@@ -4,10 +4,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -21,6 +24,9 @@ import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntrie
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public class TransactionListFragment extends Fragment {
@@ -28,6 +34,10 @@ public class TransactionListFragment extends Fragment {
     private JournalViewModel journalViewModel;
     private LedgerViewModel ledgerViewModel;
     private TransactionWithJournalEntriesAdapter adapter;
+    
+    private TextView totalInflowValue, totalOutflowValue;
+    private TextView inflowTrendPercent, outflowTrendPercent;
+    private ImageView inflowTrendIcon, outflowTrendIcon;
 
     @Nullable
     @Override
@@ -42,20 +52,114 @@ public class TransactionListFragment extends Fragment {
         journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
         ledgerViewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
 
+        initViews(view);
+        setupRecyclerView(view);
+        setupObservers();
+    }
+
+    private void initViews(View view) {
+        totalInflowValue = view.findViewById(R.id.total_inflow_value);
+        totalOutflowValue = view.findViewById(R.id.total_outflow_value);
+        
+        inflowTrendPercent = view.findViewById(R.id.inflow_trend_percent);
+        outflowTrendPercent = view.findViewById(R.id.outflow_trend_percent);
+        inflowTrendIcon = view.findViewById(R.id.inflow_trend_icon);
+        outflowTrendIcon = view.findViewById(R.id.outflow_trend_icon);
+    }
+
+    private void setupRecyclerView(View view) {
         RecyclerView recyclerView = view.findViewById(R.id.ledger_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new TransactionWithJournalEntriesAdapter(requireContext());
         recyclerView.setAdapter(adapter);
+        setupSwipeToDelete(recyclerView);
+    }
 
-        journalViewModel.getAccounts().observe(getViewLifecycleOwner(), accountList -> {
-            adapter.setAccounts(accountList);
+    private void setupObservers() {
+        journalViewModel.getLedgers().observe(getViewLifecycleOwner(), ledgerList -> {
+            adapter.setLedgers(ledgerList);
         });
 
-        ledgerViewModel.getTransactions().observe(getViewLifecycleOwner(), transactions -> adapter.setTransactions(transactions));
+        ledgerViewModel.getTransactions().observe(getViewLifecycleOwner(), transactions -> {
+            adapter.setTransactions(transactions);
+        });
 
-        journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> loadData());
+        journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
+            loadData();
+        });
 
-        setupSwipeToDelete(recyclerView);
+        journalViewModel.getIncome().observe(getViewLifecycleOwner(), income -> {
+            if (income != null && totalInflowValue != null) {
+                totalInflowValue.setText(formatCurrency(income));
+                updateInflowTrend();
+            }
+        });
+
+        journalViewModel.getExpenses().observe(getViewLifecycleOwner(), expenses -> {
+            if (expenses != null && totalOutflowValue != null) {
+                totalOutflowValue.setText(formatCurrency(expenses));
+                updateOutflowTrend();
+            }
+        });
+
+        journalViewModel.getPrevIncome().observe(getViewLifecycleOwner(), prev -> updateInflowTrend());
+        journalViewModel.getPrevExpenses().observe(getViewLifecycleOwner(), prev -> updateOutflowTrend());
+    }
+
+    private void updateInflowTrend() {
+        BigDecimal current = journalViewModel.getIncome().getValue();
+        BigDecimal previous = journalViewModel.getPrevIncome().getValue();
+        applyTrend(inflowTrendPercent, inflowTrendIcon, current, previous, true);
+    }
+
+    private void updateOutflowTrend() {
+        BigDecimal current = journalViewModel.getExpenses().getValue();
+        BigDecimal previous = journalViewModel.getPrevExpenses().getValue();
+        applyTrend(outflowTrendPercent, outflowTrendIcon, current, previous, false);
+    }
+
+    private void applyTrend(TextView text, ImageView icon, BigDecimal current, BigDecimal previous, boolean isIncome) {
+        if (text == null || icon == null || current == null || previous == null) return;
+
+        if (previous.compareTo(BigDecimal.ZERO) == 0) {
+            text.setText("0.0%");
+            icon.setVisibility(View.GONE);
+            return;
+        }
+
+        BigDecimal diff = current.subtract(previous);
+        BigDecimal percent = diff.multiply(new BigDecimal(100)).divide(previous.abs(), 1, RoundingMode.HALF_UP);
+        
+        String sign = percent.compareTo(BigDecimal.ZERO) > 0 ? "+" : "";
+        text.setText(sign + percent.toString() + "%");
+        
+        boolean isIncrease = percent.compareTo(BigDecimal.ZERO) > 0;
+        boolean isDecrease = percent.compareTo(BigDecimal.ZERO) < 0;
+
+        icon.setVisibility(View.VISIBLE);
+        if (isIncrease) {
+            icon.setImageResource(R.drawable.ic_trending_up);
+        } else if (isDecrease) {
+            icon.setImageResource(R.drawable.ic_trending_down);
+        } else {
+            icon.setVisibility(View.GONE);
+        }
+
+        int color;
+        if (isIncome) {
+            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.color_income) : 
+                    (isDecrease ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : ContextCompat.getColor(requireContext(), R.color.text_gray));
+        } else {
+            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : 
+                    (isDecrease ? ContextCompat.getColor(requireContext(), R.color.color_income) : ContextCompat.getColor(requireContext(), R.color.text_gray));
+        }
+        
+        text.setTextColor(color);
+        icon.setColorFilter(color);
+    }
+
+    private String formatCurrency(BigDecimal amount) {
+        return String.format(Locale.getDefault(), "$%,.2f", amount);
     }
 
     private void setupSwipeToDelete(RecyclerView recyclerView) {
@@ -95,7 +199,7 @@ public class TransactionListFragment extends Fragment {
 
     private void loadData() {
         String period = journalViewModel.getSelectedPeriod().getValue();
-        // Journal always shows all accounts
+        // Journal always shows all ledgers
         ledgerViewModel.loadTransactions(period, -1L);
     }
 }

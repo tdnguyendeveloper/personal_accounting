@@ -29,35 +29,76 @@ public class DateRangePickerDialog {
     private final Context context;
     private final OnDateRangeSelectedListener listener;
     private AlertDialog dialog;
-    
+
     private long currentStart;
     private long currentEnd;
-    
+
     private TextView fromDateText;
     private TextView toDateText;
-    
+    private boolean isAsOfMode = false;
+
+    private int selectedYear;
+    private final int actualCurrentYear;
+    private final int actualCurrentMonth;
+    private TextView selectedYearText;
+
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
 
     public DateRangePickerDialog(Context context, OnDateRangeSelectedListener listener) {
         this.context = context;
         this.listener = listener;
-        
+
         Calendar cal = Calendar.getInstance();
+        actualCurrentYear = cal.get(Calendar.YEAR);
+        actualCurrentMonth = cal.get(Calendar.MONTH);
+        selectedYear = actualCurrentYear;
         currentEnd = cal.getTimeInMillis();
         cal.set(Calendar.DAY_OF_MONTH, 1);
         currentStart = cal.getTimeInMillis();
+    }
+
+    public DateRangePickerDialog(Context context, boolean isAsOfMode, OnDateRangeSelectedListener listener) {
+        this(context, listener);
+        this.isAsOfMode = isAsOfMode;
     }
 
     public static void show(Context context, OnDateRangeSelectedListener listener) {
         new DateRangePickerDialog(context, listener).show();
     }
 
+    public static void show(Context context, boolean isAsOfMode, OnDateRangeSelectedListener listener) {
+        new DateRangePickerDialog(context, isAsOfMode, listener).show();
+    }
+
     public void show() {
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_date_range_picker, null);
-        
+
         fromDateText = view.findViewById(R.id.from_date_text);
         toDateText = view.findViewById(R.id.to_date_text);
-        
+
+        if (isAsOfMode) {
+            View labelFrom = view.findViewById(R.id.label_from_date);
+            View selectorFrom = view.findViewById(R.id.from_date_selector);
+            if (labelFrom != null) labelFrom.setVisibility(View.GONE);
+            if (selectorFrom != null) selectorFrom.setVisibility(View.GONE);
+
+            View customRangeTitle = view.findViewById(R.id.custom_range_title);
+            if (customRangeTitle != null) customRangeTitle.setVisibility(View.GONE);
+
+            View customRangeContainer = view.findViewById(R.id.custom_range_container);
+            if (customRangeContainer != null) customRangeContainer.setVisibility(View.GONE);
+
+            View btnApply = view.findViewById(R.id.btn_apply);
+            if (btnApply != null) btnApply.setVisibility(View.GONE);
+
+            TextView labelTo = view.findViewById(R.id.label_to_date);
+            if (labelTo != null) {
+                labelTo.setText("AS OF DATE");
+            }
+
+            setupYearSelector(view);
+        }
+
         updateDateDisplays();
 
         setupPresets(view);
@@ -65,52 +106,147 @@ public class DateRangePickerDialog {
 
         view.findViewById(R.id.btn_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.btn_apply).setOnClickListener(v -> {
-            listener.onDateRangeSelected(currentStart, currentEnd);
+            long start = isAsOfMode ? 0 : currentStart;
+            listener.onDateRangeSelected(start, currentEnd);
             dialog.dismiss();
         });
 
         dialog = new MaterialAlertDialogBuilder(context)
                 .setView(view)
                 .create();
-        
+
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
-        
+
         dialog.show();
     }
 
+    private void setupYearSelector(View view) {
+        View container = view.findViewById(R.id.year_selector_container);
+        if (container == null) return;
+        container.setVisibility(View.VISIBLE);
+
+        selectedYearText = view.findViewById(R.id.selected_year_text);
+        selectedYearText.setText(String.valueOf(selectedYear));
+
+        view.findViewById(R.id.btn_prev_year).setOnClickListener(v -> {
+            selectedYear--;
+            selectedYearText.setText(String.valueOf(selectedYear));
+            updatePresetsForYear(view);
+        });
+
+        view.findViewById(R.id.btn_next_year).setOnClickListener(v -> {
+            if (selectedYear < actualCurrentYear) {
+                selectedYear++;
+                selectedYearText.setText(String.valueOf(selectedYear));
+                updatePresetsForYear(view);
+            }
+        });
+
+        updatePresetsForYear(view);
+    }
+
+    private void updatePresetsForYear(View view) {
+        if (!isAsOfMode) return;
+
+        ((TextView) view.findViewById(R.id.preset_text_1)).setText("Q1\nMar 31");
+        ((TextView) view.findViewById(R.id.preset_text_2)).setText("Q2\nJun 30");
+        ((TextView) view.findViewById(R.id.preset_text_3)).setText("Q3\nSep 30");
+        ((TextView) view.findViewById(R.id.preset_text_4)).setText("Q4\nDec 31");
+
+        view.findViewById(R.id.preset_slot_5).setVisibility(View.GONE);
+        view.findViewById(R.id.preset_slot_6).setVisibility(View.GONE);
+
+        if (selectedYear == actualCurrentYear) {
+            int currentQ = (actualCurrentMonth / 3) + 1;
+            view.findViewById(R.id.preset_slot_1).setVisibility(currentQ >= 1 ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.preset_slot_2).setVisibility(currentQ >= 2 ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.preset_slot_3).setVisibility(currentQ >= 3 ? View.VISIBLE : View.GONE);
+            view.findViewById(R.id.preset_slot_4).setVisibility(currentQ >= 4 ? View.VISIBLE : View.GONE);
+        } else {
+            view.findViewById(R.id.preset_slot_1).setVisibility(View.VISIBLE);
+            view.findViewById(R.id.preset_slot_2).setVisibility(View.VISIBLE);
+            view.findViewById(R.id.preset_slot_3).setVisibility(View.VISIBLE);
+            view.findViewById(R.id.preset_slot_4).setVisibility(View.VISIBLE);
+        }
+    }
+
     private void setupPresets(View view) {
-        setupPreset(view.findViewById(R.id.preset_this_month), this::selectThisMonth);
-        setupPreset(view.findViewById(R.id.preset_last_month), this::selectLastMonth);
-        setupPreset(view.findViewById(R.id.preset_this_quarter), this::selectThisQuarter);
-        setupPreset(view.findViewById(R.id.preset_last_quarter), this::selectLastQuarter);
-        setupPreset(view.findViewById(R.id.preset_ytd), this::selectYTD);
-        setupPreset(view.findViewById(R.id.preset_full_year), this::selectFullYear);
+        if (isAsOfMode) {
+            setupPreset(view.findViewById(R.id.preset_slot_1), () -> selectQuarterEnd(selectedYear, 1));
+            setupPreset(view.findViewById(R.id.preset_slot_2), () -> selectQuarterEnd(selectedYear, 2));
+            setupPreset(view.findViewById(R.id.preset_slot_3), () -> selectQuarterEnd(selectedYear, 3));
+            setupPreset(view.findViewById(R.id.preset_slot_4), () -> selectQuarterEnd(selectedYear, 4));
+        } else {
+            setupPreset(view.findViewById(R.id.preset_slot_1), this::selectThisMonth);
+            setupPreset(view.findViewById(R.id.preset_slot_2), this::selectLastMonth);
+            setupPreset(view.findViewById(R.id.preset_slot_3), this::selectThisQuarter);
+            setupPreset(view.findViewById(R.id.preset_slot_4), this::selectLastQuarter);
+            setupPreset(view.findViewById(R.id.preset_slot_5), this::selectYTD);
+            setupPreset(view.findViewById(R.id.preset_slot_6), this::selectFullYear);
+        }
+    }
+
+    private void selectQuarterEnd(int year, int quarter) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.YEAR, year);
+        switch (quarter) {
+            case 1:
+                cal.set(Calendar.MONTH, Calendar.MARCH);
+                cal.set(Calendar.DAY_OF_MONTH, 31);
+                break;
+            case 2:
+                cal.set(Calendar.MONTH, Calendar.JUNE);
+                cal.set(Calendar.DAY_OF_MONTH, 30);
+                break;
+            case 3:
+                cal.set(Calendar.MONTH, Calendar.SEPTEMBER);
+                cal.set(Calendar.DAY_OF_MONTH, 30);
+                break;
+            case 4:
+                cal.set(Calendar.MONTH, Calendar.DECEMBER);
+                cal.set(Calendar.DAY_OF_MONTH, 31);
+                break;
+        }
+        currentEnd = cal.getTimeInMillis();
+        currentStart = 0;
     }
 
     private void setupPreset(MaterialCardView card, Runnable action) {
+        if (card == null) return;
         card.setOnClickListener(v -> {
             resetPresets(v.getRootView());
             card.setStrokeWidth(4);
             card.setStrokeColor(ContextCompat.getColor(context, R.color.primary));
             action.run();
             updateDateDisplays();
+
+            if (isAsOfMode) {
+                listener.onDateRangeSelected(0, currentEnd);
+                dialog.dismiss();
+            }
         });
     }
 
     private void resetPresets(View root) {
-        int[] ids = {R.id.preset_this_month, R.id.preset_last_month, R.id.preset_this_quarter, 
-                     R.id.preset_last_quarter, R.id.preset_ytd, R.id.preset_full_year};
+        int[] ids = {R.id.preset_slot_1, R.id.preset_slot_2, R.id.preset_slot_3,
+                R.id.preset_slot_4, R.id.preset_slot_5, R.id.preset_slot_6};
         for (int id : ids) {
             MaterialCardView card = root.findViewById(id);
-            card.setStrokeWidth(0);
+            if (card != null) card.setStrokeWidth(0);
         }
     }
 
     private void setupCustomSelectors(View view) {
-        view.findViewById(R.id.from_date_selector).setOnClickListener(v -> showPicker(true));
-        view.findViewById(R.id.to_date_selector).setOnClickListener(v -> showPicker(false));
+        View fromSelector = view.findViewById(R.id.from_date_selector);
+        if (fromSelector != null) {
+            fromSelector.setOnClickListener(v -> showPicker(true));
+        }
+        View toSelector = view.findViewById(R.id.to_date_selector);
+        if (toSelector != null) {
+            toSelector.setOnClickListener(v -> showPicker(false));
+        }
     }
 
     private void showPicker(boolean isStart) {
@@ -118,7 +254,7 @@ public class DateRangePickerDialog {
                 .setSelection(isStart ? currentStart : currentEnd)
                 .setTheme(R.style.AppMaterialAlertDialogTheme)
                 .build();
-        
+
         picker.addOnPositiveButtonClickListener(selection -> {
             if (selection != null) {
                 if (isStart) currentStart = selection;
@@ -126,15 +262,19 @@ public class DateRangePickerDialog {
                 updateDateDisplays();
             }
         });
-        
+
         if (context instanceof androidx.fragment.app.FragmentActivity) {
             picker.show(((androidx.fragment.app.FragmentActivity) context).getSupportFragmentManager(), "DATE_PICKER");
         }
     }
 
     private void updateDateDisplays() {
-        fromDateText.setText(dateFormat.format(new Date(currentStart)));
-        toDateText.setText(dateFormat.format(new Date(currentEnd)));
+        if (fromDateText != null) {
+            fromDateText.setText(dateFormat.format(new Date(currentStart)));
+        }
+        if (toDateText != null) {
+            toDateText.setText(dateFormat.format(new Date(currentEnd)));
+        }
     }
 
     private void selectThisMonth() {

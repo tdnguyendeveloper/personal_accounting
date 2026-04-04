@@ -22,12 +22,15 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.model.AccountWithTranslation;
+import com.tdn.personalaccounting.model.LedgerWithTranslation;
+import com.tdn.personalaccounting.model.CategoryWithTranslation;
 import com.tdn.personalaccounting.repository.DatabaseClient;
-import com.tdn.personalaccounting.repository.entity.Category;
-import com.tdn.personalaccounting.ui.ledger.SelectAccountBottomSheet;
+import com.tdn.personalaccounting.repository.entity.Ledger;
+import com.tdn.personalaccounting.repository.entity.TransactionType;
+import com.tdn.personalaccounting.ui.ledger.SelectLedgerBottomSheet;
 import com.tdn.personalaccounting.util.IconUtils;
 import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
 
@@ -36,19 +39,23 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class AddEditTransactionDialogFragment extends DialogFragment {
 
     private EditText amountInput;
     private EditText descriptionInput;
-    private TextView debitAccountName, creditAccountName, dateText, categoryName, dialogTitle;
+    private TextView debitLedgerName, creditLedgerName, dateText, categoryName, dialogTitle;
+    private TextView debitLedgerLabel, creditLedgerLabel;
     private ImageView debitIcon, creditIcon, categoryIcon;
-    private View debitAccountCard, creditAccountCard, dateCard, categoryCard, btnRecord, btnClose, btnSave;
+    private View debitLedgerCard, creditLedgerCard, dateCard, categoryCard, btnCancel, btnConfirm;
     private MaterialCardView debitIconContainer, creditIconContainer;
+    private MaterialButtonToggleGroup typeToggle;
 
     private AddTransactionViewModel viewModel;
     private long transactionId = -1;
     private final Calendar calendar = Calendar.getInstance();
+    private TransactionType currentType = TransactionType.EXPENSE;
 
     public static AddEditTransactionDialogFragment newInstance(long transactionId) {
         AddEditTransactionDialogFragment fragment = new AddEditTransactionDialogFragment();
@@ -90,7 +97,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         if (getArguments() != null) {
             transactionId = getArguments().getLong("transactionId", -1);
             if (transactionId != -1) {
-                dialogTitle.setText("Edit Transaction");
+                dialogTitle.setText(R.string.edit_transaction);
                 loadTransactionData();
             }
         }
@@ -102,12 +109,11 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         Window window = getDialog() != null ? getDialog().getWindow() : null;
         if (window != null) {
             window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
-            // Removed R.style.DialogAnimation_SlideUp to fix build error
-            
+
             // Ensure content doesn't collide with status bar
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             window.setStatusBarColor(Color.TRANSPARENT);
-            
+
             View decorView = window.getDecorView();
             int flags = decorView.getSystemUiVisibility();
             flags |= View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
@@ -120,8 +126,10 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private void initViews(View view) {
         amountInput = view.findViewById(R.id.amount_input);
         descriptionInput = view.findViewById(R.id.description_input);
-        debitAccountName = view.findViewById(R.id.debit_account_name);
-        creditAccountName = view.findViewById(R.id.credit_account_name);
+        debitLedgerName = view.findViewById(R.id.debit_ledger_name);
+        creditLedgerName = view.findViewById(R.id.credit_ledger_name);
+        debitLedgerLabel = view.findViewById(R.id.debit_ledger_label);
+        creditLedgerLabel = view.findViewById(R.id.credit_ledger_label);
         dateText = view.findViewById(R.id.date_text);
         categoryName = view.findViewById(R.id.category_name);
         dialogTitle = view.findViewById(R.id.dialog_title);
@@ -130,36 +138,75 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         creditIcon = view.findViewById(R.id.credit_icon);
         categoryIcon = view.findViewById(R.id.category_icon);
 
-        debitAccountCard = view.findViewById(R.id.debit_account_card);
-        creditAccountCard = view.findViewById(R.id.credit_account_card);
+        debitLedgerCard = view.findViewById(R.id.debit_ledger_card);
+        creditLedgerCard = view.findViewById(R.id.credit_ledger_card);
         dateCard = view.findViewById(R.id.date_card);
         categoryCard = view.findViewById(R.id.category_card);
-        btnRecord = view.findViewById(R.id.btn_record);
-        btnClose = view.findViewById(R.id.btn_close);
-        btnSave = view.findViewById(R.id.btn_save);
+        btnCancel = view.findViewById(R.id.btn_cancel);
+        btnConfirm = view.findViewById(R.id.btn_confirm);
 
         debitIconContainer = view.findViewById(R.id.debit_icon_container);
         creditIconContainer = view.findViewById(R.id.credit_icon_container);
+        typeToggle = view.findViewById(R.id.transaction_type_toggle);
+
+        // Remove placeholder/hint on focus
+        View.OnFocusChangeListener focusListener = (v, hasFocus) -> {
+            EditText et = (EditText) v;
+            if (hasFocus) {
+                et.setTag(et.getHint());
+                et.setHint("");
+            } else {
+                Object hint = et.getTag();
+                if (hint != null) et.setHint(hint.toString());
+            }
+        };
+        amountInput.setOnFocusChangeListener(focusListener);
+        descriptionInput.setOnFocusChangeListener(focusListener);
+
+        typeToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                if (checkedId == R.id.btn_type_expense) currentType = TransactionType.EXPENSE;
+                else if (checkedId == R.id.btn_type_income) currentType = TransactionType.INCOME;
+                else if (checkedId == R.id.btn_type_transfer)
+                    currentType = TransactionType.TRANSFER;
+                updateTypeUI();
+            }
+        });
+        updateTypeUI();
+    }
+
+    private void updateTypeUI() {
+        if (currentType == TransactionType.TRANSFER) {
+            creditLedgerLabel.setText(getString(R.string.label_from_ledger));
+            debitLedgerLabel.setText(getString(R.string.label_to_asset_liab_ledger));
+        } else if (currentType == TransactionType.INCOME) {
+            creditLedgerLabel.setText(getString(R.string.label_from_income_source));
+            debitLedgerLabel.setText(getString(R.string.label_to_asset_ledger));
+        } else {
+            creditLedgerLabel.setText(getString(R.string.label_from_asset_liab_ledger));
+            debitLedgerLabel.setText(getString(R.string.label_to_expense_category));
+        }
     }
 
     private void setupClickListeners() {
-        btnClose.setOnClickListener(v -> dismiss());
-        btnSave.setOnClickListener(v -> saveTransaction());
-        btnRecord.setOnClickListener(v -> saveTransaction());
+        btnCancel.setOnClickListener(v -> dismiss());
+        btnConfirm.setOnClickListener(v -> saveTransaction());
 
-        debitAccountCard.setOnClickListener(v -> showAccountSelection(true));
-        creditAccountCard.setOnClickListener(v -> showAccountSelection(false));
+        debitLedgerCard.setOnClickListener(v -> showLedgerSelection(true));
+        creditLedgerCard.setOnClickListener(v -> showLedgerSelection(false));
         dateCard.setOnClickListener(v -> showDatePicker());
         categoryCard.setOnClickListener(v -> showCategorySelection());
     }
 
     private void setupObservers() {
         // Observe lists to keep LiveData active, allowing getValue() to work on clicks
-        viewModel.getAccountList().observe(getViewLifecycleOwner(), accounts -> {});
-        viewModel.getCategoryList().observe(getViewLifecycleOwner(), categories -> {});
+        viewModel.getLedgerList().observe(getViewLifecycleOwner(), ledgers -> {
+        });
+        viewModel.getCategoryList().observe(getViewLifecycleOwner(), categories -> {
+        });
 
-        viewModel.getSelectedDebitAccount().observe(getViewLifecycleOwner(), this::updateDebitAccountUI);
-        viewModel.getSelectedCreditAccount().observe(getViewLifecycleOwner(), this::updateCreditAccountUI);
+        viewModel.getSelectedDebitLedger().observe(getViewLifecycleOwner(), this::updateDebitLedgerUI);
+        viewModel.getSelectedCreditLedger().observe(getViewLifecycleOwner(), this::updateCreditLedgerUI);
         viewModel.getSelectedCategory().observe(getViewLifecycleOwner(), this::updateCategoryUI);
         viewModel.getSelectedDate().observe(getViewLifecycleOwner(), this::updateDateUI);
 
@@ -170,39 +217,40 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         });
     }
 
-    private void updateDebitAccountUI(AccountWithTranslation awt) {
+    private void updateDebitLedgerUI(LedgerWithTranslation awt) {
         if (awt != null) {
-            debitAccountName.setText(awt.translatedName);
-            int color = getThemeColorForAccount(awt.account.getType());
+            debitLedgerName.setText(awt.translatedName);
+            int color = getThemeColorForLedger(awt.ledger.getType());
             String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
-            int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_account_balance;
-            debitIcon.setImageDrawable(IconUtils.getAccountIcon(requireContext(), svgPath, resId, color));
+            int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_ledger_balance;
+            debitIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, color));
             debitIcon.setImageTintList(ColorStateList.valueOf(color));
             debitIconContainer.setCardBackgroundColor(getAlphaColor(color, 0.15f));
         }
     }
 
-    private void updateCreditAccountUI(AccountWithTranslation awt) {
+    private void updateCreditLedgerUI(LedgerWithTranslation awt) {
         if (awt != null) {
-            creditAccountName.setText(awt.translatedName);
-            int color = getThemeColorForAccount(awt.account.getType());
+            creditLedgerName.setText(awt.translatedName);
+            int color = getThemeColorForLedger(awt.ledger.getType());
             String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
-            int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_account_balance;
-            creditIcon.setImageDrawable(IconUtils.getAccountIcon(requireContext(), svgPath, resId, color));
+            int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_ledger_balance;
+            creditIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, color));
             creditIcon.setImageTintList(ColorStateList.valueOf(color));
             creditIconContainer.setCardBackgroundColor(getAlphaColor(color, 0.15f));
         }
     }
 
-    private void updateCategoryUI(Category category) {
-        if (category != null) {
-            categoryName.setText(category.getName());
-            if (category.getColor() != null) {
-                int color = Color.parseColor(category.getColor());
+    private void updateCategoryUI(CategoryWithTranslation cwt) {
+        if (cwt != null) {
+            String name = (cwt.translatedName != null && !cwt.translatedName.isEmpty()) ? cwt.translatedName : cwt.category.getName();
+            categoryName.setText(name);
+            if (cwt.category.getColor() != null) {
+                int color = Color.parseColor(cwt.category.getColor());
                 categoryIcon.setImageTintList(ColorStateList.valueOf(color));
             }
         } else {
-            categoryName.setText("Choose Category");
+            categoryName.setText(R.string.choose_category);
             categoryIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.on_surface)));
         }
     }
@@ -212,31 +260,52 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         Calendar today = Calendar.getInstance();
         Calendar selected = Calendar.getInstance();
         selected.setTime(date);
-        
+
         if (today.get(Calendar.YEAR) == selected.get(Calendar.YEAR) &&
-            today.get(Calendar.DAY_OF_YEAR) == selected.get(Calendar.DAY_OF_YEAR)) {
+                today.get(Calendar.DAY_OF_YEAR) == selected.get(Calendar.DAY_OF_YEAR)) {
             dateText.setText("Today");
         } else {
             dateText.setText(sdf.format(date));
         }
     }
 
-    private void showAccountSelection(boolean isDebit) {
-        List<AccountWithTranslation> accounts = viewModel.getAccountList().getValue();
-        if (accounts == null || accounts.isEmpty()) {
-            Toast.makeText(requireContext(), "Loading accounts...", Toast.LENGTH_SHORT).show();
+    private void showLedgerSelection(boolean isDebit) {
+        List<LedgerWithTranslation> ledgers = viewModel.getLedgerList().getValue();
+        if (ledgers == null || ledgers.isEmpty()) {
+            Toast.makeText(requireContext(), "Loading ledgers...", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        AccountWithTranslation current = isDebit ? viewModel.getSelectedDebitAccount().getValue() : viewModel.getSelectedCreditAccount().getValue();
-        long currentId = current != null ? current.account.getId() : -1;
+        Ledger.LedgerType[] filterTypes = null;
+        if (currentType == TransactionType.EXPENSE) {
+            if (isDebit) { // To (Debit)
+                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.EXPENSE};
+            } else { // From (Credit)
+                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET, Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY};
+            }
+        } else if (currentType == TransactionType.INCOME) {
+            if (isDebit) { // To (Debit)
+                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET};
+            } else { // From (Credit)
+                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.INCOME};
+            }
+        } else if (currentType == TransactionType.TRANSFER) {
+            if (isDebit) { // To (Debit)
+                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET, Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY};
+            } else { // From (Credit)
+                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET};
+            }
+        }
 
-        SelectAccountBottomSheet bottomSheet = SelectAccountBottomSheet.newInstance(accounts, currentId);
+        LedgerWithTranslation current = isDebit ? viewModel.getSelectedDebitLedger().getValue() : viewModel.getSelectedCreditLedger().getValue();
+        long currentId = current != null ? current.ledger.getId() : -1;
+
+        SelectLedgerBottomSheet bottomSheet = SelectLedgerBottomSheet.newInstance(ledgers, currentId, filterTypes);
         bottomSheet.setListener(awt -> {
-            if (isDebit) viewModel.selectDebitAccount(awt);
-            else viewModel.selectCreditAccount(awt);
+            if (isDebit) viewModel.selectDebitLedger(awt);
+            else viewModel.selectCreditLedger(awt);
         });
-        bottomSheet.show(getChildFragmentManager(), "SELECT_ACCOUNT");
+        bottomSheet.show(getChildFragmentManager(), "SELECT_LEDGER");
     }
 
     private void showDatePicker() {
@@ -252,17 +321,27 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     }
 
     private void showCategorySelection() {
-        List<Category> categories = viewModel.getCategoryList().getValue();
-        if (categories == null || categories.isEmpty()) {
+        List<CategoryWithTranslation> categories = viewModel.getCategoryList().getValue();
+        if (categories == null) {
             Toast.makeText(requireContext(), "Loading categories...", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        Category current = viewModel.getSelectedCategory().getValue();
-        long currentId = current != null ? current.getId() : -1;
+        CategoryWithTranslation current = viewModel.getSelectedCategory().getValue();
+        long currentId = current != null ? current.category.getId() : -1;
 
         SelectCategoryBottomSheet bottomSheet = SelectCategoryBottomSheet.newInstance(categories, currentId);
-        bottomSheet.setListener(viewModel::selectCategory);
+        bottomSheet.setListener(new SelectCategoryBottomSheet.OnCategorySelectedListener() {
+            @Override
+            public void onCategorySelected(CategoryWithTranslation category) {
+                viewModel.selectCategory(category);
+            }
+
+            @Override
+            public void onAddCategoryRequested(String name, String iconResName, Map<String, String> translations) {
+                viewModel.addNewCategory(name, iconResName, "#006b47", translations);
+            }
+        });
         bottomSheet.show(getChildFragmentManager(), "SELECT_CATEGORY");
     }
 
@@ -272,17 +351,26 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                 amountInput.setText(t.journalEntries.get(0).getAmount().toPlainString());
                 descriptionInput.setText(t.transaction.getDescription());
                 viewModel.selectDate(t.transaction.getDate());
-                
-                viewModel.getAccountList().observe(getViewLifecycleOwner(), accounts -> {
-                    if (accounts != null) {
+                if (t.transaction.getType() != null) {
+                    currentType = t.transaction.getType();
+                    int checkedId = R.id.btn_type_expense;
+                    if (currentType == TransactionType.INCOME) checkedId = R.id.btn_type_income;
+                    else if (currentType == TransactionType.TRANSFER)
+                        checkedId = R.id.btn_type_transfer;
+                    typeToggle.check(checkedId);
+                }
+
+                viewModel.getLedgerList().observe(getViewLifecycleOwner(), ledgers -> {
+                    if (ledgers != null) {
                         long debitId = -1, creditId = -1;
                         for (var je : t.journalEntries) {
-                            if (je.getType() == com.tdn.personalaccounting.repository.entity.JournalEntry.EntryType.DEBIT) debitId = je.getAccountId();
-                            else creditId = je.getAccountId();
+                            if (je.getType() == com.tdn.personalaccounting.repository.entity.JournalEntry.EntryType.DEBIT)
+                                debitId = je.getLedgerId();
+                            else creditId = je.getLedgerId();
                         }
-                        for (AccountWithTranslation awt : accounts) {
-                            if (awt.account.getId() == debitId) viewModel.selectDebitAccount(awt);
-                            if (awt.account.getId() == creditId) viewModel.selectCreditAccount(awt);
+                        for (LedgerWithTranslation awt : ledgers) {
+                            if (awt.ledger.getId() == debitId) viewModel.selectDebitLedger(awt);
+                            if (awt.ledger.getId() == creditId) viewModel.selectCreditLedger(awt);
                         }
                     }
                 });
@@ -290,9 +378,9 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                 if (t.transaction.getCategoryId() != null) {
                     viewModel.getCategoryList().observe(getViewLifecycleOwner(), categories -> {
                         if (categories != null) {
-                            for (Category cat : categories) {
-                                if (cat.getId() == t.transaction.getCategoryId()) {
-                                    viewModel.selectCategory(cat);
+                            for (CategoryWithTranslation cwt : categories) {
+                                if (cwt.category.getId() == t.transaction.getCategoryId()) {
+                                    viewModel.selectCategory(cwt);
                                     break;
                                 }
                             }
@@ -324,19 +412,22 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             return;
         }
 
-        if (viewModel.getSelectedDebitAccount().getValue() == null || viewModel.getSelectedCreditAccount().getValue() == null) {
-            Toast.makeText(requireContext(), "Please select both accounts", Toast.LENGTH_SHORT).show();
+        if (viewModel.getSelectedDebitLedger().getValue() == null || viewModel.getSelectedCreditLedger().getValue() == null) {
+            Toast.makeText(requireContext(), "Please select both ledgers", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        viewModel.saveTransaction(transactionId, desc, amountStr, date);
+        viewModel.saveTransaction(transactionId, desc, amountStr, date, currentType);
     }
 
-    private int getThemeColorForAccount(com.tdn.personalaccounting.repository.entity.Account.AccountType type) {
+    private int getThemeColorForLedger(Ledger.LedgerType type) {
         switch (type) {
-            case CURRENT_ASSET: case FIX_ASSET: case EQUITY:
+            case CURRENT_ASSET:
+            case FIX_ASSET:
+            case EQUITY:
                 return ContextCompat.getColor(requireContext(), R.color.color_assets);
-            case CURRENT_LIABILITY: case LONG_TERM_LIABILITY:
+            case CURRENT_LIABILITY:
+            case LONG_TERM_LIABILITY:
                 return ContextCompat.getColor(requireContext(), R.color.color_liabilities);
             case INCOME:
                 return ContextCompat.getColor(requireContext(), R.color.color_income);

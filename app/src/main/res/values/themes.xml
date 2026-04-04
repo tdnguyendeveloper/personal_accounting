@@ -28,12 +28,12 @@
         <item name="cardBackgroundColor">@color/surface_container_lowest</item>
         <item name="cardSecondaryBackgroundColor">@color/surface_container_low</item>
         <item name="textColor">@color/on_surface</item>
-        <item name="textSecondaryColor">#99191C1C</item> <!-- on_surface with 60% opacity for 4.5:1 contrast -->
+        <item name="textSecondaryColor">#99191C1E</item>
         <item name="iconColor">@color/on_surface</item>
         <item name="ledgerHeaderBackground">@color/surface_container_low</item>
         <item name="dividerColor">@color/outline_variant</item>
         <item name="surfaceVariant">@color/surface_container_highest</item>
-        
+
         <!-- Surface Tiers -->
         <item name="surface_container_low">@color/surface_container_low</item>
         <item name="surface_container_highest">@color/surface_container_highest</item>
@@ -61,6 +61,7 @@
     </style>
 
     <style name="AppModalStyle" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
         <item name="backgroundTint">@android:color/transparent</item>
         <item name="android:windowIsFloating">false</item>
     </style>
@@ -85,6 +86,7 @@
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="shapeAppearance">@style/ShapeAppearance.App.Dialog</item>
+        <item name="backgroundTint">@color/surface_container_low</item>
         <item name="buttonBarPositiveButtonStyle">@style/AppDialogButtonStyle</item>
         <item name="buttonBarNegativeButtonStyle">@style/AppDialogButtonStyle</item>
     </style>
@@ -125,8 +127,5 @@
 
     <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
     <style name="Theme.PersonalAccounting.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
-
-    <attr name="surface_container_low" format="color" />
-    <attr name="surface_container_highest" format="color" />
 
 </resources>

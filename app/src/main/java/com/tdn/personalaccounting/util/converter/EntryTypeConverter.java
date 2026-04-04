@@ -1,6 +1,7 @@
 package com.tdn.personalaccounting.util.converter;
 
 import androidx.room.TypeConverter;
+
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
 
 public class EntryTypeConverter {

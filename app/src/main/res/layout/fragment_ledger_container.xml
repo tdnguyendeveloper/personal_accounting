@@ -7,6 +7,90 @@
     android:fitsSystemWindows="true"
     android:background="?attr/android:windowBackground">
 
+    <!-- Global Accounting Period Selector -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/period_selector_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_6"
+        android:layout_marginTop="@dimen/spacing_6"
+        android:layout_marginBottom="@dimen/spacing_4"
+        app:cardCornerRadius="@dimen/card_corner_radius"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/cardBackgroundColor">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/spacing_4"
+            android:paddingVertical="@dimen/spacing_3">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="?attr/surface_container_highest">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_calendar_today"
+                    app:tint="?attr/colorPrimary"
+                    android:contentDescription="@string/select_period" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/spacing_3"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/select_period"
+                    android:textColor="?attr/textSecondaryColor"
+                    android:textSize="@dimen/text_label_md"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.05" />
+
+                <TextView
+                    android:id="@+id/selected_period_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="October 1 - October 31, 2023"
+                    android:textColor="?attr/textColor"
+                    android:textSize="@dimen/text_body_md"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_expand_more"
+                app:tint="?attr/textColor"
+                android:contentDescription="@null" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Tab Navigation with Folder Style -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/ledger_tab_layout"
+        style="@style/FolderTabStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_6"
+        app:tabIndicatorFullWidth="true"
+        app:tabMode="fixed"
+        app:tabGravity="fill" />
+
     <!-- Content Area with Illuminated Background -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
@@ -17,31 +101,10 @@
         app:strokeWidth="0dp"
         app:cardBackgroundColor="?attr/cardBackgroundColor">
 
-        <LinearLayout
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/ledger_view_pager"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
-
-            <com.google.android.material.tabs.TabLayout
-                android:id="@+id/ledger_tab_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:tabIndicatorFullWidth="false"
-                app:tabIndicatorHeight="3dp"
-                app:tabIndicatorColor="?attr/colorPrimary"
-                app:tabSelectedTextColor="?attr/colorPrimary"
-                app:tabTextColor="?attr/textSecondaryColor"
-                app:tabTextAppearance="@style/TextAppearance.MaterialComponents.Button"
-                app:tabRippleColor="@android:color/transparent"
-                app:tabBackground="@android:color/transparent"
-                app:tabMode="fixed"
-                app:tabGravity="fill" />
-
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/ledger_view_pager"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </LinearLayout>
+            android:layout_height="match_parent" />
     </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

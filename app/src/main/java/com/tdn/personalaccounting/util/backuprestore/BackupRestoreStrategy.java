@@ -5,5 +5,6 @@ package com.tdn.personalaccounting.util.backuprestore;
  */
 public interface BackupRestoreStrategy {
     void backup();
+
     void restore();
 }

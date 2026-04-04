@@ -45,22 +45,23 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
     @Override
     public void backup() {
         if (listener != null) listener.onProgress(context.getString(R.string.msg_uploading_drive));
-        
+
         CompletableFuture.runAsync(() -> {
             try {
                 CloudBackupHelper.checkpoint(context);
                 Drive driveService = GoogleDriveHelper.getDriveService(context, accountEmail);
                 java.io.File dbFile = context.getDatabasePath("PersonalAccounting");
-                
+
                 String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
                 String remoteName = String.format(context.getString(R.string.backup_filename), timeStamp);
-                
+
                 // We use 'root' instead of 'appDataFolder' so users can see their backups in Drive.
                 GoogleDriveHelper.uploadFile(driveService, dbFile, remoteName, "root");
-                
+
                 if (context instanceof Activity) {
                     ((Activity) context).runOnUiThread(() -> {
-                        if (listener != null) listener.onComplete(true, context.getString(R.string.msg_backup_success));
+                        if (listener != null)
+                            listener.onComplete(true, context.getString(R.string.msg_backup_success));
                     });
                 }
             } catch (IOException e) {
@@ -71,26 +72,27 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
 
     @Override
     public void restore() {
-        if (listener != null) listener.onProgress(context.getString(R.string.msg_searching_backups));
+        if (listener != null)
+            listener.onProgress(context.getString(R.string.msg_searching_backups));
 
         CompletableFuture.runAsync(() -> {
             try {
                 Drive driveService = GoogleDriveHelper.getDriveService(context, accountEmail);
-                
+
                 List<File> allFiles = new ArrayList<>();
-                
+
                 // Search 'root'
                 List<File> rootFiles = GoogleDriveHelper.listBackups(driveService, "root");
                 if (rootFiles != null) {
                     allFiles.addAll(rootFiles);
                 }
-                
+
                 // Search 'appDataFolder' for backwards compatibility
                 List<File> appDataFiles = GoogleDriveHelper.listBackups(driveService, "appDataFolder");
                 if (appDataFiles != null) {
                     allFiles.addAll(appDataFiles);
                 }
-                
+
                 // Sort by created time descending (newest first)
                 allFiles.sort((f1, f2) -> {
                     if (f1.getCreatedTime() == null || f2.getCreatedTime() == null) return 0;
@@ -100,7 +102,8 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
                 if (context instanceof Activity) {
                     ((Activity) context).runOnUiThread(() -> {
                         if (allFiles.isEmpty()) {
-                            if (listener != null) listener.onComplete(false, context.getString(R.string.msg_no_backups_found));
+                            if (listener != null)
+                                listener.onComplete(false, context.getString(R.string.msg_no_backups_found));
                         } else {
                             showCloudBackupList(allFiles);
                         }
@@ -117,7 +120,8 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
         if (context instanceof Activity) {
             ((Activity) context).runOnUiThread(() -> {
                 if (e instanceof UserRecoverableAuthIOException) {
-                    if (listener != null) listener.onRecoverableAuthException(((UserRecoverableAuthIOException) e).getIntent());
+                    if (listener != null)
+                        listener.onRecoverableAuthException(((UserRecoverableAuthIOException) e).getIntent());
                 } else if (e instanceof GoogleJsonResponseException) {
                     GoogleJsonResponseException gjre = (GoogleJsonResponseException) e;
                     String message = context.getString(R.string.msg_drive_error, (gjre.getDetails() != null ? gjre.getDetails().getMessage() : gjre.getMessage()));
@@ -127,7 +131,8 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
                         if (listener != null) listener.onComplete(false, message);
                     }
                 } else {
-                    if (listener != null) listener.onComplete(false, context.getString(R.string.msg_access_failed, e.getMessage()));
+                    if (listener != null)
+                        listener.onComplete(false, context.getString(R.string.msg_access_failed, e.getMessage()));
                 }
             });
         }
@@ -147,7 +152,7 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
         MaterialButton btnCancel = dialogView.findViewById(R.id.btn_restore_cancel);
         TextView titleText = dialogView.findViewById(R.id.restore_title);
         if (titleText != null) titleText.setText(R.string.msg_select_backup);
-        
+
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
 
         final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
@@ -240,6 +245,7 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
 
         static class ViewHolder extends RecyclerView.ViewHolder {
             TextView nameText, dateText;
+
             ViewHolder(View itemView) {
                 super(itemView);
                 nameText = itemView.findViewById(R.id.backup_name);

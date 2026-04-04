@@ -24,15 +24,19 @@
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o">false</item>
 
-        <!-- Custom Attributes for "Editorial Ledger" System -->
-        <item name="cardBackgroundColor">@color/surface_container_low</item>
-        <item name="cardSecondaryBackgroundColor">@color/surface_container_lowest</item>
+        <!-- Custom Attributes for "Sovereign Ledger" System (Dark) -->
+        <item name="cardBackgroundColor">@color/surface_container_low</item> <!-- Primary Container -->
+        <item name="cardSecondaryBackgroundColor">@color/surface_container_high</item> <!-- Nested Container -->
         <item name="textColor">@color/on_surface</item>
-        <item name="textSecondaryColor">#99E2E3E1</item> <!-- on_surface with 60% opacity -->
+        <item name="textSecondaryColor">#99dae2fd</item> <!-- on_surface with 60% opacity -->
         <item name="iconColor">@color/on_surface</item>
-        <item name="ledgerHeaderBackground">@color/surface_container_lowest</item>
+        <item name="ledgerHeaderBackground">@color/surface_container_low</item>
         <item name="dividerColor">@color/outline_variant</item>
         <item name="surfaceVariant">@color/surface_container_highest</item>
+
+        <!-- Surface Tiers -->
+        <item name="surface_container_low">@color/surface_container_low</item>
+        <item name="surface_container_highest">@color/surface_container_highest</item>
 
         <!-- Material Components Shape Overrides -->
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.App.Small</item>
@@ -41,6 +45,7 @@
 
         <!-- Material Alert Dialog Theme -->
         <item name="materialAlertDialogTheme">@style/AppMaterialAlertDialogTheme</item>
+        <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
     </style>
 
     <style name="AppMaterialAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
@@ -49,6 +54,7 @@
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="shapeAppearance">@style/ShapeAppearance.App.Dialog</item>
+        <item name="backgroundTint">@color/surface_container_low</item>
         <item name="buttonBarPositiveButtonStyle">@style/AppDialogButtonStyle</item>
         <item name="buttonBarNegativeButtonStyle">@style/AppDialogButtonStyle</item>
     </style>

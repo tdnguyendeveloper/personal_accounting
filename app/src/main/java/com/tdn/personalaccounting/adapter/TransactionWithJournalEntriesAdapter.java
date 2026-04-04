@@ -1,20 +1,29 @@
 package com.tdn.personalaccounting.adapter;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.model.AccountWithTranslation;
+import com.tdn.personalaccounting.model.LedgerWithTranslation;
+import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.TransactionStatus;
 import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
+
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -29,7 +38,7 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
     private static final int TYPE_ITEM = 1;
 
     private List<Object> displayList = new ArrayList<>();
-    private Map<Long, String> accountIdToNameMap;
+    private Map<Long, String> ledgerIdToNameMap;
     private final LayoutInflater inflater;
     private final Context context;
 
@@ -38,9 +47,9 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
         this.context = context;
     }
 
-    public void setAccounts(List<AccountWithTranslation> accounts) {
+    public void setLedgers(List<LedgerWithTranslation> accounts) {
         if (accounts != null) {
-            this.accountIdToNameMap = accounts.stream().collect(Collectors.toMap(awt -> awt.account.getId(), awt -> awt.translatedName));
+            this.ledgerIdToNameMap = accounts.stream().collect(Collectors.toMap(awt -> awt.ledger.getId(), awt -> awt.translatedName));
             notifyDataSetChanged();
         }
     }
@@ -49,17 +58,20 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
         displayList.clear();
         if (newTransactionList != null && !newTransactionList.isEmpty()) {
             Calendar cal = Calendar.getInstance();
+            int lastDay = -1;
             int lastMonth = -1;
             int lastYear = -1;
 
             for (TransactionWithJournalEntries transaction : newTransactionList) {
                 cal.setTime(transaction.transaction.getDate());
+                int currentDay = cal.get(Calendar.DAY_OF_MONTH);
                 int currentMonth = cal.get(Calendar.MONTH);
                 int currentYear = cal.get(Calendar.YEAR);
 
-                if (currentMonth != lastMonth || currentYear != lastYear) {
-                    SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
-                    displayList.add(sdf.format(transaction.transaction.getDate()));
+                if (currentDay != lastDay || currentMonth != lastMonth || currentYear != lastYear) {
+                    SimpleDateFormat sdf = new SimpleDateFormat("MMMM d, yyyy", Locale.getDefault());
+                    displayList.add(sdf.format(transaction.transaction.getDate()).toUpperCase());
+                    lastDay = currentDay;
                     lastMonth = currentMonth;
                     lastYear = currentYear;
                 }
@@ -96,48 +108,69 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         if (holder instanceof HeaderViewHolder) {
-            String monthHeader = (String) displayList.get(position);
-            ((HeaderViewHolder) holder).monthTextView.setText(monthHeader);
+            String dateHeader = (String) displayList.get(position);
+            ((HeaderViewHolder) holder).dateTextView.setText(dateHeader);
         } else if (holder instanceof TransactionViewHolder) {
-            if (accountIdToNameMap == null) {
-                return; // Accounts not set yet
-            }
-            TransactionWithJournalEntries transaction = (TransactionWithJournalEntries) displayList.get(position);
-            
-            SimpleDateFormat daySdf = new SimpleDateFormat("dd", Locale.getDefault());
-            SimpleDateFormat monthSdf = new SimpleDateFormat("MMM", Locale.getDefault());
-            
-            String dayStr = daySdf.format(transaction.transaction.getDate());
-            String monthStr = monthSdf.format(transaction.transaction.getDate()).toUpperCase();
-            
-            ((TransactionViewHolder) holder).date.setText(dayStr + "\n" + monthStr);
-            ((TransactionViewHolder) holder).description.setText(transaction.transaction.getDescription());
+            TransactionViewHolder vh = (TransactionViewHolder) holder;
+            TransactionWithJournalEntries twj = (TransactionWithJournalEntries) displayList.get(position);
 
-            ((TransactionViewHolder) holder).entriesContainer.removeAllViews();
+            vh.description.setText(twj.transaction.getDescription());
 
-            for (JournalEntry entry : transaction.journalEntries) {
-                View entryView = inflater.inflate(R.layout.item_journal_entry_detail, ((TransactionViewHolder) holder).entriesContainer, false);
-                TextView accountName = entryView.findViewById(R.id.entry_account_name);
-                TextView debitAmount = entryView.findViewById(R.id.entry_debit_amount);
-                TextView creditAmount = entryView.findViewById(R.id.entry_credit_amount);
-
-                accountName.setText(accountIdToNameMap.get(entry.getAccountId()));
-
-                if (entry.getType() == JournalEntry.EntryType.DEBIT) {
-                    debitAmount.setText(String.format(Locale.getDefault(), "$%.2f", entry.getAmount()));
-                    debitAmount.setTextColor(ContextCompat.getColor(context, R.color.debit_text_color));
-                    creditAmount.setText("");
+            Category category = twj.category;
+            if (category != null) {
+                vh.category.setText(category.getName());
+                int resId = context.getResources().getIdentifier(category.getIconResName(), "drawable", context.getPackageName());
+                if (resId != 0) {
+                    vh.icon.setImageResource(resId);
                 } else {
-                    debitAmount.setText("");
-                    creditAmount.setText(String.format(Locale.getDefault(), "$%.2f", entry.getAmount()));
-                    creditAmount.setTextColor(ContextCompat.getColor(context, R.color.credit_text_color));
+                    vh.icon.setImageResource(R.drawable.ic_dashboard_black_24dp);
                 }
-                ((TransactionViewHolder) holder).entriesContainer.addView(entryView);
+                if (category.getColor() != null) {
+                    vh.iconContainer.setCardBackgroundColor(Color.parseColor(category.getColor()));
+                    vh.icon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+                }
+            } else {
+                vh.category.setText(R.string.choose_category);
+                vh.icon.setImageResource(R.drawable.ic_assessment_black_24dp);
+                vh.iconContainer.setCardBackgroundColor(ContextCompat.getColor(context, R.color.surface_container_low));
+                vh.icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.on_surface)));
+            }
+
+            BigDecimal totalAmount = BigDecimal.ZERO;
+            for (JournalEntry entry : twj.journalEntries) {
+                if (entry.getType() == JournalEntry.EntryType.DEBIT) {
+                    totalAmount = totalAmount.add(entry.getAmount());
+                }
+            }
+            vh.amount.setText(String.format(Locale.getDefault(), "$%,.2f", totalAmount));
+
+            TransactionStatus status = twj.transaction.getStatus();
+            if (status == null) status = TransactionStatus.CLEARED;
+            vh.status.setText(status.name());
+
+            vh.entriesContainer.removeAllViews();
+            if (ledgerIdToNameMap != null) {
+                for (JournalEntry entry : twj.journalEntries) {
+                    View entryView = inflater.inflate(R.layout.item_journal_entry_detail, vh.entriesContainer, false);
+                    View indicator = entryView.findViewById(R.id.entry_indicator);
+                    TextView typeLabel = entryView.findViewById(R.id.entry_type_label);
+                    TextView accountName = entryView.findViewById(R.id.entry_account_name);
+                    TextView amount = entryView.findViewById(R.id.entry_amount);
+
+                    boolean isDebit = entry.getType() == JournalEntry.EntryType.DEBIT;
+                    indicator.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, isDebit ? R.color.color_income : R.color.color_expenses)));
+                    typeLabel.setText(isDebit ? "Debit (+):" : "Credit (-):");
+                    accountName.setText(ledgerIdToNameMap.getOrDefault(entry.getLedgerId(), "Unknown"));
+                    amount.setText(String.format(Locale.getDefault(), "$%,.2f", entry.getAmount()));
+                    amount.setTextColor(ContextCompat.getColor(context, isDebit ? R.color.color_income : R.color.color_expenses));
+
+                    vh.entriesContainer.addView(entryView);
+                }
             }
 
             holder.itemView.setOnClickListener(v -> {
                 if (context instanceof AppCompatActivity) {
-                    AddEditTransactionDialogFragment.newInstance(transaction.transaction.getId())
+                    AddEditTransactionDialogFragment.newInstance(twj.transaction.getId())
                             .show(((AppCompatActivity) context).getSupportFragmentManager(), "edit_transaction");
                 }
             });
@@ -150,24 +183,32 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
     }
 
     public static class TransactionViewHolder extends RecyclerView.ViewHolder {
-        private final TextView date;
         private final TextView description;
+        private final TextView category;
+        private final TextView amount;
+        private final TextView status;
+        private final ImageView icon;
+        private final com.google.android.material.card.MaterialCardView iconContainer;
         private final LinearLayout entriesContainer;
 
         public TransactionViewHolder(View view) {
             super(view);
-            date = view.findViewById(R.id.journal_date);
             description = view.findViewById(R.id.journal_description);
+            category = view.findViewById(R.id.journal_category);
+            amount = view.findViewById(R.id.journal_amount);
+            status = view.findViewById(R.id.journal_status);
+            icon = view.findViewById(R.id.journal_icon);
+            iconContainer = view.findViewById(R.id.journal_icon_container);
             entriesContainer = view.findViewById(R.id.journal_entries_container);
         }
     }
 
     public static class HeaderViewHolder extends RecyclerView.ViewHolder {
-        private final TextView monthTextView;
+        private final TextView dateTextView;
 
         public HeaderViewHolder(View view) {
             super(view);
-            monthTextView = (TextView) view;
+            dateTextView = view.findViewById(R.id.month_text_view);
         }
     }
 }

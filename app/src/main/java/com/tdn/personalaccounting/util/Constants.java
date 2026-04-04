@@ -8,7 +8,7 @@ public class Constants {
     public static final String LAST_CLOUD_ACCOUNT_EMAIL = "lastCloudAccountEmail";
     public static final String LOCAL_STORAGE_URI = "localStorageUri";
     public static final String PREFERRED_STORAGE_STRATEGY = "preferredStorageStrategy";
-    
+
     public static final String STRATEGY_LOCAL = "local";
     public static final String STRATEGY_CLOUD = "cloud";
 }

@@ -27,7 +27,7 @@ public class GoogleDriveHelper {
 
     public static Drive getDriveService(Context context, String accountEmail) {
         GoogleAccountCredential credential = GoogleAccountCredential.usingOAuth2(
-                context, 
+                context,
                 Arrays.asList(DriveScopes.DRIVE_FILE, DriveScopes.DRIVE_APPDATA));
         credential.setSelectedAccountName(accountEmail);
 
@@ -43,7 +43,7 @@ public class GoogleDriveHelper {
         File metadata = new File()
                 .setName(remoteName)
                 .setMimeType("application/x-sqlite3");
-        
+
         if (folderId != null && !folderId.isEmpty()) {
             metadata.setParents(Collections.singletonList(folderId));
         }
@@ -59,7 +59,7 @@ public class GoogleDriveHelper {
     public static List<File> listBackups(Drive service, String folderId) throws IOException {
         // Search for files containing our backup prefix
         String query = "name contains 'PersonalAccounting_Backup_' and trashed = false";
-        
+
         String spaces = "drive";
         if ("appDataFolder".equals(folderId)) {
             spaces = "appDataFolder";
@@ -68,7 +68,7 @@ public class GoogleDriveHelper {
         } else if (folderId != null && !"root".equals(folderId)) {
             query += " and '" + folderId + "' in parents";
         }
-        
+
         FileList result = service.files().list()
                 .setQ(query)
                 .setSpaces(spaces)

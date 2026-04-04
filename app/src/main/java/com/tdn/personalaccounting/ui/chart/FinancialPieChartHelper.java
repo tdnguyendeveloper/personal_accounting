@@ -45,7 +45,7 @@ public class FinancialPieChartHelper {
         chart.setHighlightPerTapEnabled(true);
         chart.getLegend().setEnabled(false);
 
-        // Enable entry labels (account names)
+        // Enable entry labels (ledger names)
         chart.setDrawEntryLabels(true);
 
         chart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
@@ -102,7 +102,7 @@ public class FinancialPieChartHelper {
 
         dataSet.setColors(colors);
 
-        // Styling for entry labels (account names)
+        // Styling for entry labels (ledger names)
         chart.setEntryLabelColor(textColor);
         chart.setEntryLabelTextSize(11f);
         chart.setEntryLabelTypeface(Typeface.DEFAULT_BOLD);

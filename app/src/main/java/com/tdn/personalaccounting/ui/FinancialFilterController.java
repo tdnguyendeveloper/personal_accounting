@@ -18,10 +18,10 @@ public class FinancialFilterController {
     private final GeneralLedgerSummaryViewModel glSummaryViewModel;
 
     public FinancialFilterController(Fragment fragment,
-                                    JournalViewModel journalViewModel,
-                                    ProfitLossViewModel profitLossViewModel,
-                                    BalanceSheetViewModel balanceSheetViewModel,
-                                    GeneralLedgerSummaryViewModel glSummaryViewModel) {
+                                     JournalViewModel journalViewModel,
+                                     ProfitLossViewModel profitLossViewModel,
+                                     BalanceSheetViewModel balanceSheetViewModel,
+                                     GeneralLedgerSummaryViewModel glSummaryViewModel) {
         this.fragment = fragment;
         this.journalViewModel = journalViewModel;
         this.profitLossViewModel = profitLossViewModel;
@@ -53,7 +53,7 @@ public class FinancialFilterController {
         if (balanceSheetViewModel.getSelectedPeriod().getValue() == null) {
             balanceSheetViewModel.selectPeriod(DateRangeUtil.PERIOD_CURRENT);
         }
-        
+
         String currentPeriod = journalViewModel.getSelectedPeriod().getValue();
         if (currentPeriod == null) {
             // Default to this month

@@ -1,6 +1,7 @@
 package com.tdn.personalaccounting.viewmodel;
 
 import android.app.Application;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
@@ -10,7 +11,7 @@ import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.CategorySummary;
 import com.tdn.personalaccounting.repository.DatabaseClient;
-import com.tdn.personalaccounting.repository.entity.Account;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 
 import java.math.BigDecimal;
@@ -36,16 +37,16 @@ public class ProfitLossViewModel extends AndroidViewModel {
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<String> selectedModeLabel = new MutableLiveData<>();
-    
+
     private final LiveData<ProfitLossData> profitLossData;
     private final LiveData<ProfitLossData> thisMonthProfitLossData;
     private final LiveData<ProfitLossData> lastMonthProfitLossData;
-    private final LiveData<List<CategorySummary>> incomeAccounts;
-    private final LiveData<List<CategorySummary>> expenseAccounts;
-    
+    private final LiveData<List<CategorySummary>> incomeLedgers;
+    private final LiveData<List<CategorySummary>> expenseLedgers;
+
     private final LiveData<BigDecimal> savingsRatio;
     private final LiveData<BigDecimal> netIncomeMargin;
-    
+
     private final Application application;
 
     public ProfitLossViewModel(@NonNull Application application) {
@@ -56,23 +57,23 @@ public class ProfitLossViewModel extends AndroidViewModel {
         profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
         thisMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH);
         lastMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH);
-        
-        incomeAccounts = Transformations.switchMap(selectedPeriod, p -> 
-            Transformations.switchMap(currentLocale, locale -> {
-                Date start = DateRangeUtil.getStartDate(application, p);
-                Date end = DateRangeUtil.getEndDate(application, p);
-                return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                    .getCategorySummaryBetween(start, end, Account.AccountType.INCOME, locale);
-            })
+
+        incomeLedgers = Transformations.switchMap(selectedPeriod, p ->
+                Transformations.switchMap(currentLocale, locale -> {
+                    Date start = DateRangeUtil.getStartDate(application, p);
+                    Date end = DateRangeUtil.getEndDate(application, p);
+                    return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                            .getCategorySummaryBetween(start, end, Ledger.LedgerType.INCOME, locale);
+                })
         );
-        
-        expenseAccounts = Transformations.switchMap(selectedPeriod, p -> 
-            Transformations.switchMap(currentLocale, locale -> {
-                Date start = DateRangeUtil.getStartDate(application, p);
-                Date end = DateRangeUtil.getEndDate(application, p);
-                return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                    .getCategorySummaryBetween(start, end, Account.AccountType.EXPENSE, locale);
-            })
+
+        expenseLedgers = Transformations.switchMap(selectedPeriod, p ->
+                Transformations.switchMap(currentLocale, locale -> {
+                    Date start = DateRangeUtil.getStartDate(application, p);
+                    Date end = DateRangeUtil.getEndDate(application, p);
+                    return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                            .getCategorySummaryBetween(start, end, Ledger.LedgerType.EXPENSE, locale);
+                })
         );
 
         // Savings Ratio: Net Profit / Total Income
@@ -101,7 +102,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
     public final LiveData<ProfitLossData> getProfitLossDataForPeriod(String p) {
         MediatorLiveData<ProfitLossData> mediator = new MediatorLiveData<>();
-        
+
         // Handle millisecond range format used by FinancialFilterController
         Date start, end;
         if (p != null && p.contains("-")) {
@@ -117,12 +118,12 @@ public class ProfitLossViewModel extends AndroidViewModel {
             start = DateRangeUtil.getStartDate(application, p);
             end = DateRangeUtil.getEndDate(application, p);
         }
-        
+
         LiveData<BigDecimal> incomeSource = DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getIncomeBetween(start, end, Account.AccountType.INCOME);
+                .getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
         LiveData<BigDecimal> expensesSource = DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getExpensesBetween(start, end, Account.AccountType.EXPENSE);
-                
+                .getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
+
         Runnable update = () -> {
             BigDecimal inc = incomeSource.getValue();
             BigDecimal exp = expensesSource.getValue();
@@ -131,7 +132,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
         mediator.addSource(incomeSource, v -> update.run());
         mediator.addSource(expensesSource, v -> update.run());
-        
+
         return mediator;
     }
 
@@ -140,13 +141,39 @@ public class ProfitLossViewModel extends AndroidViewModel {
         if (p != null && !p.equals(selectedPeriod.getValue())) selectedPeriod.setValue(p);
     }
 
-    public LiveData<String> getSelectedPeriod() { return selectedPeriod; }
-    public LiveData<String> getSelectedModeLabel() { return selectedModeLabel; }
-    public LiveData<ProfitLossData> getProfitLossData() { return profitLossData; }
-    public LiveData<ProfitLossData> getThisMonthProfitLossData() { return thisMonthProfitLossData; }
-    public LiveData<ProfitLossData> getLastMonthProfitLossData() { return lastMonthProfitLossData; }
-    public LiveData<List<CategorySummary>> getIncomeAccounts() { return incomeAccounts; }
-    public LiveData<List<CategorySummary>> getExpenseAccounts() { return expenseAccounts; }
-    public LiveData<BigDecimal> getSavingsRatio() { return savingsRatio; }
-    public LiveData<BigDecimal> getNetIncomeMargin() { return netIncomeMargin; }
+    public LiveData<String> getSelectedPeriod() {
+        return selectedPeriod;
+    }
+
+    public LiveData<String> getSelectedModeLabel() {
+        return selectedModeLabel;
+    }
+
+    public LiveData<ProfitLossData> getProfitLossData() {
+        return profitLossData;
+    }
+
+    public LiveData<ProfitLossData> getThisMonthProfitLossData() {
+        return thisMonthProfitLossData;
+    }
+
+    public LiveData<ProfitLossData> getLastMonthProfitLossData() {
+        return lastMonthProfitLossData;
+    }
+
+    public LiveData<List<CategorySummary>> getIncomeLedgers() {
+        return incomeLedgers;
+    }
+
+    public LiveData<List<CategorySummary>> getExpenseLedgers() {
+        return expenseLedgers;
+    }
+
+    public LiveData<BigDecimal> getSavingsRatio() {
+        return savingsRatio;
+    }
+
+    public LiveData<BigDecimal> getNetIncomeMargin() {
+        return netIncomeMargin;
+    }
 }

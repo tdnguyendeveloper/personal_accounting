@@ -14,4 +14,10 @@ public class TransactionWithJournalEntries {
             entityColumn = "transactionId"
     )
     public List<JournalEntry> journalEntries;
+
+    @Relation(
+            parentColumn = "categoryId",
+            entityColumn = "id"
+    )
+    public Category category;
 }

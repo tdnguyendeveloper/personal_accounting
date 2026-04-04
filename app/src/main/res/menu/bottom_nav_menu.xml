@@ -3,19 +3,15 @@
     <item
         android:id="@+id/navigation_overview"
         android:icon="@drawable/ic_dashboard_black_24dp"
-        android:title="DASHBOARD" />
+        android:title="SUMMARY" />
     <item
         android:id="@+id/navigation_ledger"
         android:icon="@drawable/ic_book_black_24dp"
-        android:title="LEDGER" />
+        android:title="JOURNAL" />
     <item
-        android:id="@+id/navigation_add"
-        android:icon="@android:color/transparent"
-        android:title="ADD" />
-    <item
-        android:id="@+id/navigation_reports"
+        android:id="@+id/navigation_analysis"
         android:icon="@drawable/ic_assessment_black_24dp"
-        android:title="BUDGET" />
+        android:title="ANALYSIS" />
     <item
         android:id="@+id/navigation_settings"
         android:icon="@drawable/ic_settings_black_24dp"

@@ -16,14 +16,14 @@
         android:padding="12dp">
 
         <ImageView
-            android:id="@+id/account_icon"
+            android:id="@+id/ledger_icon"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:src="@drawable/ic_account_balance"
+            android:src="@drawable/ic_ledger_balance"
             app:tint="@android:color/white" />
 
         <TextView
-            android:id="@+id/account_name"
+            android:id="@+id/ledger_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -33,7 +33,7 @@
             android:textColor="@android:color/white" />
 
         <TextView
-            android:id="@+id/account_balance"
+            android:id="@+id/ledger_balance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="$12.4k"

@@ -2,7 +2,6 @@ package com.tdn.personalaccounting.util.backuprestore.cloud;
 
 import android.content.Context;
 import android.net.Uri;
-import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
 import com.tdn.personalaccounting.R;
@@ -32,12 +31,16 @@ public class CloudBackupHelper {
         }
         try {
             checkpoint(context);
-            
+
             try (FileInputStream fis = new FileInputStream(dbFile);
-                 ParcelFileDescriptor pfd = context.getContentResolver().openFileDescriptor(uri, "w");
-                 FileOutputStream fos = new FileOutputStream(pfd.getFileDescriptor())) {
-                
-                copyStream(fis, fos);
+                 OutputStream os = getOutputStream(context, uri)) {
+
+                if (os == null) {
+                    callback.onComplete(false, context.getString(R.string.msg_backup_failed, "Could not open output stream"));
+                    return;
+                }
+
+                copyStream(fis, os);
                 callback.onComplete(true, context.getString(R.string.msg_backup_completed));
             }
         } catch (IOException e) {
@@ -49,7 +52,7 @@ public class CloudBackupHelper {
     public static void restoreDatabaseFromUri(Context context, Uri uri, BackupCallback callback) {
         File dbFile = context.getDatabasePath(DATABASE_NAME);
 
-        try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+        try (InputStream is = getInputStream(context, uri)) {
             if (is == null) {
                 callback.onComplete(false, context.getString(R.string.msg_restore_file_not_open));
                 return;
@@ -58,15 +61,36 @@ public class CloudBackupHelper {
             DatabaseClient.getInstance(context).getAppDatabase().close();
 
             deleteAncillaryFiles(context);
-            
+
             try (FileOutputStream fos = new FileOutputStream(dbFile)) {
                 copyStream(is, fos);
             }
-            
+
             callback.onComplete(true, context.getString(R.string.msg_restore_success));
         } catch (IOException e) {
             Log.e(TAG, "Restore from URI failed", e);
             callback.onComplete(false, context.getString(R.string.msg_restore_failed, e.getMessage()));
+        }
+    }
+
+    private static OutputStream getOutputStream(Context context, Uri uri) throws IOException {
+        if ("file".equals(uri.getScheme())) {
+            File file = new File(uri.getPath());
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+            return new FileOutputStream(file);
+        } else {
+            return context.getContentResolver().openOutputStream(uri);
+        }
+    }
+
+    private static InputStream getInputStream(Context context, Uri uri) throws IOException {
+        if ("file".equals(uri.getScheme())) {
+            return new FileInputStream(new File(uri.getPath()));
+        } else {
+            return context.getContentResolver().openInputStream(uri);
         }
     }
 
@@ -79,17 +103,15 @@ public class CloudBackupHelper {
         File dbFile = context.getDatabasePath(DATABASE_NAME);
 
         try {
-            // Close the database to release file locks
             DatabaseClient.getInstance(context).getAppDatabase().close();
-            
-            // Delete existing -shm and -wal files if they exist to prevent corruption
+
             deleteAncillaryFiles(context);
-            
+
             try (FileInputStream fis = new FileInputStream(sourceFile);
                  FileOutputStream fos = new FileOutputStream(dbFile)) {
                 copyStream(fis, fos);
             }
-            
+
             callback.onComplete(true, context.getString(R.string.msg_restore_success));
         } catch (IOException e) {
             Log.e(TAG, "Restore failed", e);

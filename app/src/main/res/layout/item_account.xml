@@ -26,7 +26,7 @@
             app:strokeWidth="0dp"
             app:cardBackgroundColor="?attr/surfaceVariant">
             <ImageView
-                android:id="@+id/account_icon"
+                android:id="@+id/ledger_icon"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:padding="8dp"
@@ -35,7 +35,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            android:id="@+id/account_name"
+            android:id="@+id/ledger_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface">
+    android:background="?attr/android:windowBackground">
 
     <!-- General Ledger Summary Container -->
     <LinearLayout
@@ -42,11 +43,12 @@
                     android:layout_height="48dp"
                     android:padding="12dp"
                     android:src="@drawable/ic_arrow_back"
-                    app:tint="@color/on_surface"
+                    app:tint="?attr/textColor"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent" />
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:contentDescription="@string/confirm" />
 
                 <!-- Account Title (Start-Aligned, Circle Removed) -->
                 <TextView
@@ -55,8 +57,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_2"
                     android:layout_marginEnd="@dimen/spacing_4"
-                    android:text="Account Name"
-                    android:textColor="@color/primary"
+                    tools:text="Account Name"
+                    android:textColor="?attr/colorPrimary"
                     android:textSize="22sp"
                     android:textStyle="bold"
                     android:gravity="start|center_vertical"
@@ -74,21 +76,22 @@
                     android:layout_height="32dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent" />
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:contentDescription="@null" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <!-- Accounting Period Card -->
+            <!-- Accounting Period Selector -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/detail_period_selector_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/spacing_6"
                 android:layout_marginTop="@dimen/spacing_4"
-                app:cardCornerRadius="16dp"
+                android:layout_marginBottom="@dimen/spacing_2"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/outline_variant"
-                app:cardBackgroundColor="@color/primary_fixed">
+                app:strokeWidth="0dp"
+                app:cardBackgroundColor="?attr/cardBackgroundColor">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -98,34 +101,46 @@
                     android:paddingHorizontal="@dimen/spacing_4"
                     android:paddingVertical="@dimen/spacing_3">
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginEnd="@dimen/spacing_3"
-                        android:src="@drawable/ic_calendar_today"
-                        app:tint="@color/primary" />
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="?attr/surface_container_highest">
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_calendar_today"
+                            app:tint="?attr/colorPrimary"
+                            android:contentDescription="@string/select_period" />
+                    </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:layout_marginStart="@dimen/spacing_3"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ACCOUNTING PERIOD"
-                            android:textColor="@color/on_primary_fixed_variant"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/select_period"
+                            android:textColor="?attr/textSecondaryColor"
+                            android:textSize="@dimen/text_label_md"
+                            android:textStyle="bold"
+                            android:textAllCaps="true"
+                            android:letterSpacing="0.05" />
 
                         <TextView
-                            android:id="@+id/detail_selected_period_text"
+                            android:id="@+id/detail_period_range_display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Oct 1 - Oct 31, 2023"
+                            tools:text="October 1 - October 31, 2023"
                             android:textColor="?attr/textColor"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_body_md"
+                            android:fontFamily="sans-serif-medium"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -133,7 +148,8 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/ic_expand_more"
-                        app:tint="?attr/textColor" />
+                        app:tint="?attr/textColor"
+                        android:contentDescription="@null" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -142,9 +158,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/spacing_6"
-                android:layout_marginTop="@dimen/spacing_6"
-                app:cardCornerRadius="24dp"
+                android:layout_marginTop="@dimen/spacing_2"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
+                app:strokeWidth="0dp"
                 app:cardBackgroundColor="?attr/cardBackgroundColor">
 
                 <LinearLayout
@@ -158,9 +175,10 @@
                         android:layout_height="wrap_content"
                         android:text="LEDGER BALANCE"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textSize="10sp"
+                        android:textSize="11sp"
                         android:textStyle="bold"
-                        android:letterSpacing="0.1" />
+                        android:letterSpacing="0.1"
+                        tools:ignore="SmallSp" />
 
                     <GridLayout
                         android:layout_width="match_parent"
@@ -177,14 +195,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Opening Balance"
+                                android:text="@string/opening_balance"
                                 android:textColor="?attr/textSecondaryColor"
                                 android:textSize="12sp" />
                             <TextView
                                 android:id="@+id/detail_opening_balance"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="$240,500"
+                                tools:text="$240,500"
                                 android:textColor="?attr/textColor"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
@@ -206,8 +224,8 @@
                                 android:id="@+id/detail_closing_balance"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="$248,700"
-                                android:textColor="@color/primary"
+                                tools:text="$248,700"
+                                android:textColor="?attr/colorPrimary"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -235,14 +253,15 @@
                                     android:layout_width="16dp"
                                     android:layout_height="16dp"
                                     android:src="@drawable/ic_trending_up"
-                                    app:tint="@color/primary"
-                                    android:layout_marginEnd="4dp" />
+                                    app:tint="?attr/colorPrimary"
+                                    android:layout_marginEnd="4dp"
+                                    android:contentDescription="@null" />
                                 <TextView
                                     android:id="@+id/detail_total_debits"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="+$8,200"
-                                    android:textColor="@color/primary"
+                                    tools:text="+$8,200"
+                                    android:textColor="?attr/colorPrimary"
                                     android:textSize="18sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
@@ -273,12 +292,13 @@
                                     android:src="@drawable/ic_trending_up"
                                     android:rotation="180"
                                     app:tint="@color/tertiary"
-                                    android:layout_marginEnd="4dp" />
+                                    android:layout_marginEnd="4dp"
+                                    android:contentDescription="@null" />
                                 <TextView
                                     android:id="@+id/detail_total_credits"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="-$0"
+                                    tools:text="-$0"
                                     android:textColor="@color/tertiary"
                                     android:textSize="18sp"
                                     android:textStyle="bold" />
@@ -314,10 +334,9 @@
                 android:layout_marginHorizontal="@dimen/spacing_6"
                 android:layout_marginTop="@dimen/spacing_4"
                 android:visibility="gone"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/outline_variant"
+                app:strokeWidth="0dp"
                 app:cardBackgroundColor="?attr/cardBackgroundColor">
                 
                 <LinearLayout
@@ -331,7 +350,8 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:src="@drawable/ic_assessment_black_24dp"
-                        android:alpha="0.2" />
+                        android:alpha="0.2"
+                        android:contentDescription="@null" />
                     
                     <TextView
                         android:id="@+id/empty_state_text"
