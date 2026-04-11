@@ -1,0 +1,32 @@
+package com.tdn.personalaccounting.adapter.pager;
+
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+
+import com.tdn.personalaccounting.ui.settings.CategoryListFragment;
+
+public class CategoryPagerAdapter extends FragmentStateAdapter {
+    
+    public enum CategoryGroup {
+        INCOME,
+        EXPENSE,
+        TRANSFER
+    }
+
+    public CategoryPagerAdapter(@NonNull FragmentActivity activity) {
+        super(activity);
+    }
+
+    @NonNull
+    @Override
+    public Fragment createFragment(int position) {
+        return CategoryListFragment.newInstance(CategoryGroup.values()[position].name());
+    }
+
+    @Override
+    public int getItemCount() {
+        return CategoryGroup.values().length;
+    }
+}

@@ -24,11 +24,11 @@
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o">false</item>
 
-        <!-- Custom Attributes for "Sovereign Ledger" System (Dark) -->
-        <item name="cardBackgroundColor">@color/surface_container_low</item> <!-- Primary Container -->
-        <item name="cardSecondaryBackgroundColor">@color/surface_container_high</item> <!-- Nested Container -->
+        <!-- Custom Attributes for "Digital Vault" System (Dark per Design_dark.md) -->
+        <item name="cardBackgroundColor">@color/surface_container</item> <!-- Content Card -->
+        <item name="cardSecondaryBackgroundColor">@color/surface_container_low</item> <!-- Sub-Section -->
         <item name="textColor">@color/on_surface</item>
-        <item name="textSecondaryColor">#99dae2fd</item> <!-- on_surface with 60% opacity -->
+        <item name="textSecondaryColor">@color/on_surface_variant</item> <!-- Metadata per spec -->
         <item name="iconColor">@color/on_surface</item>
         <item name="ledgerHeaderBackground">@color/surface_container_low</item>
         <item name="dividerColor">@color/outline_variant</item>
@@ -50,7 +50,7 @@
 
     <style name="AppMaterialAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorSurface">@color/surface_container_low</item>
+        <item name="colorSurface">@color/surface_container</item>
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="shapeAppearance">@style/ShapeAppearance.App.Dialog</item>

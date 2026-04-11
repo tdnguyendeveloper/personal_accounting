@@ -11,7 +11,7 @@
     <string name="tab_income">Incomes</string>
     <string name="tab_expenses">Expenses</string>
     <string name="tab_analysis">Analysis</string>
-    <string name="all_accounts">All Accounts</string>
+    <string name="all_accounts">All Ledgers</string>
     <string name="select_date_range">Select Date Range</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
@@ -218,7 +218,8 @@
     <string name="date_format_full">MMM d, yyyy</string>
 
     <!-- Account Management -->
-    <string name="manage_ledgers">Manage Accounts</string>
+    <string name="manage_ledgers">Manage Ledgers</string>
+    <string name="manage_categories">Manage Categories</string>
     <string name="add_account">Add Account</string>
     <string name="edit_account">Edit Account</string>
     <string name="delete_ledger">Delete Account</string>
@@ -329,12 +330,14 @@
 
     <!-- Category Modal -->
     <string name="new_category">New Category</string>
+    <string name="edit_category">Edit Category</string>
     <string name="select_category">Select Category</string>
     <string name="add_new_category">+ Add New Category</string>
     <string name="category_name_default">Category Name (Default)</string>
     <string name="category_name_vi">Vietnamese Translation (Optional)</string>
     <string name="select_icon">Select Icon</string>
     <string name="name_required">Name is required</string>
+    <string name="category_type_hint">Category Type</string>
 
     <!-- Transaction Types & Dynamic Labels -->
     <string name="type_expense">Expense</string>
@@ -369,4 +372,8 @@
     <string name="biometrics_enabled">BIOMETRICS ENABLED</string>
     <string name="sign_out">Sign Out</string>
     <string name="user_name_default">Alexander Vance</string>
+    <string name="system_settings">System Settings</string>
+    <string name="english_name_hint">English Name</string>
+    <string name="vietnamese_name_hint">Vietnamese Name</string>
+    <string name="select_icon_label">Select Icon</string>
 </resources>

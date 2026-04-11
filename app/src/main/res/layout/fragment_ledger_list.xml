@@ -3,5 +3,7 @@
     android:id="@+id/ledgers_recycler_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="8dp"
+    android:paddingHorizontal="@dimen/spacing_6"
+    android:paddingTop="@dimen/spacing_6"
+    android:paddingBottom="120dp"
     android:clipToPadding="false" />

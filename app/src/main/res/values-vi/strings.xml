@@ -11,10 +11,11 @@
     <string name="tab_income">Thu nhập</string>
     <string name="tab_expenses">Chi phí</string>
     <string name="tab_analysis">Phân tích</string>
-    <string name="all_accounts">Tất cả tài khoản</string>
+    <string name="all_accounts">Tất cả sổ cái</string>
     <string name="select_date_range">Chọn khoảng ngày</string>
     <string name="ok">Đồng ý</string>
     <string name="cancel">Hủy</string>
+    <string name="confirm">Xác nhận</string>
     <string name="income_label">Thu nhập</string>
     <string name="expenses_label">Chi phí</string>
     <string name="tab_net_worth">Tài sản ròng</string>
@@ -165,8 +166,8 @@
     <string name="analysis">Phân tích</string>
     <string name="overview">Tổng quan</string>
     <string name="net_income">Thu nhập ròng</string>
-    <string name="total_income">Tổng thu nhập</string>
-    <string name="total_expenses">Tổng chi phí</string>
+    <string name="total_income_label">Tổng thu nhập</string>
+    <string name="total_expenses_label">Tổng chi phí</string>
     <string name="income_sources">Nguồn thu nhập</string>
     <string name="expense_categories">Danh mục chi phí</string>
     <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động</string>
@@ -181,8 +182,8 @@
     <string name="assets_distribution">Phân bổ tài sản</string>
     <string name="liabilities_distribution">Phân bổ nợ</string>
     <string name="balance_sheet_details">Chi tiết bảng cân đối</string>
-    <string name="total_assets">Tổng tài sản</string>
-    <string name="total_liabilities">Tổng nợ phải trả</string>
+    <string name="total_assets_label">Tổng tài sản</string>
+    <string name="total_liabilities_label">Tổng nợ phải trả</string>
     <string name="equity">Vốn chủ sở hữu</string>
     
     <string name="current_assets">Tài sản ngắn hạn</string>
@@ -192,6 +193,11 @@
 
     <string name="expenses_and_net_income">Chi phí &amp; Thu nhập ròng</string>
 
+    <string name="total_assets">Tổng tài sản</string>
+    <string name="total_expenses">Tổng chi phí</string>
+    <string name="total_income">Tổng thu nhập</string>
+    <string name="total_liabilities">Tổng nợ phải trả</string>
+
     <!-- Formatting -->
     <string name="currency_format">%.2f đ</string>
     <string name="date_format_month_year">\u0027Tháng\u0027 MM yyyy</string>
@@ -200,7 +206,8 @@
     <string name="date_format_full">dd/MM/yyyy</string>
 
     <!-- Account Management -->
-    <string name="manage_ledgers">Quản lý tài khoản</string>
+    <string name="manage_ledgers">Quản lý sổ cái</string>
+    <string name="manage_categories">Quản lý danh mục</string>
     <string name="add_account">Thêm tài khoản</string>
     <string name="edit_account">Sửa tài khoản</string>
     <string name="delete_ledger">Xóa tài khoản</string>
@@ -241,7 +248,7 @@
     <string name="balance_label">Số dư</string>
     <string name="desc_acc_label">Mô Tả/TK</string>
     <string name="debit_label">Nợ</string>
-    <string name="credit_label">Có</string>
+    <string name="metric_label">Có</string>
     <string name="general_ledger">Sổ cái Tổng hợp</string>
     <string name="notifications">Thông báo</string>
     <string name="expenses">Chi phí</string>
@@ -266,4 +273,87 @@
     <string name="ledger_report_expenses">Chi phí</string>
     <string name="multiple_accounts">Nhiều tài khoản</string>
     <string name="opening_balance">Số dư đầu kỳ</string>
+
+    <!-- Dashboard -->
+    <string name="financial_snapshot">Ảnh chụp tài chính</string>
+    <string name="net_worth_label_caps">TÀI SẢN RÒNG</string>
+    <string name="net_savings_label_caps">TIẾT KIỆM RÒNG</string>
+    <string name="monthly_flow_label">DÒNG TIỀM HÀNG THÁNG</string>
+    <string name="monthly_income_label">Thu nhập hàng tháng</string>
+    <string name="outflow_savings_label">Chi tiêu &amp; Tiết kiệm</string>
+    <string name="income_minus_expenses_label">Thu nhập - Chi phí = Tiết kiệm ròng</string>
+    <string name="capital_allocation_label">PHÂN BỔ VỐN</string>
+    <string name="liabilities_net_worth_label">Nợ &amp; Tài sản ròng</string>
+    <string name="accounting_identity_label">Đẳng thức kế toán: Tài sản = Nợ + Tài sản ròng</string>
+
+    <string name="income_and_savings">Thu nhập &amp; Tiết kiệm</string>
+    <string name="expenses_and_savings">Chi phí &amp; Tiết kiệm</string>
+
+    <!-- Dynamic Percent Labels -->
+    <string name="label_total_income_percent">TỔNG THU NHẬP (100%)</string>
+    <string name="label_exp_percent">CHI PHÍ (%d%%)</string>
+    <string name="label_savings_percent">TIẾT KIỆM (%d%%)</string>
+    <string name="label_total_assets_percent">TỔNG TÀI SẢN (100%)</string>
+    <string name="label_liab_percent">NỢ (%d%%)</string>
+    <string name="label_net_worth_percent">TÀI SẢN RÒNG (%d%%)</string>
+
+    <!-- Transaction Modal -->
+    <string name="new_transaction">Giao dịch mới</string>
+    <string name="edit_transaction">Sửa giao dịch</string>
+    <string name="enter_amount">NHẬP SỐ TIỀN</string>
+    <string name="debit_account_caps">TÀI KHOẢN NỢ</string>
+    <string name="credit_account_caps">TÀI KHOẢN CÓ</string>
+    <string name="choose_ledger">Chọn tài khoản</string>
+    <string name="choose_category">Chọn danh mục</string>
+    <string name="optional_note">GHI CHÚ (TÙY CHỌN)</string>
+    <string name="note_hint">Giao dịch này cho việc gì?</string>
+
+    <!-- Category Modal -->
+    <string name="new_category">Danh mục mới</string>
+    <string name="edit_category">Sửa danh mục</string>
+    <string name="select_category">Chọn danh mục</string>
+    <string name="add_new_category">+ Thêm danh mục mới</string>
+    <string name="category_name_default">Tên danh mục (Mặc định)</string>
+    <string name="category_name_vi">Tên tiếng Việt (Tùy chọn)</string>
+    <string name="select_icon">Chọn biểu tượng</string>
+    <string name="name_required">Vui lòng nhập tên</string>
+    <string name="category_type_hint">Loại danh mục</string>
+
+    <!-- Transaction Types & Dynamic Labels -->
+    <string name="type_expense">Chi phí</string>
+    <string name="type_income">Thu nhập</string>
+    <string name="type_transfer">Chuyển khoản</string>
+    <string name="label_from_ledger">TÀI KHOẢN TỪ</string>
+    <string name="label_to_account">TÀI KHOẢN ĐẾN</string>
+    <string name="label_from_income_source">TỪ (NGUỒN THU NHẬP)</string>
+    <string name="label_to_asset_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN)</string>
+    <string name="label_from_asset_liab_ledger">TỪ (TÀI KHOẢN TÀI SẢN / NỢ)</string>
+    <string name="label_to_asset_liab_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN / NỢ)</string>
+    <string name="label_to_expense_category">ĐẾN (DANH MỤC CHI PHÍ)</string>
+
+    <!-- Journal Summary -->
+    <string name="total_inflow_label">TỔNG THU VÀO</string>
+    <string name="total_outflow_label">TỔNG CHI RA</string>
+    <string name="label_uncategorized">Chưa phân loại</string>
+    <string name="label_debit_prefix">Nợ (+):</string>
+    <string name="label_credit_prefix">Có (-):</string>
+
+    <!-- Settings Redesign -->
+    <string name="account_preferences">Tùy chỉnh tài khoản</string>
+    <string name="currency">Tiền tệ</string>
+    <string name="currency_usd">VNĐ</string>
+    <string name="timezone">Múi giờ</string>
+    <string name="timezone_est">GMT+7 (ICT)</string>
+    <string name="language_en">Tiếng Anh (Mỹ)</string>
+    <string name="appearance">Giao diện</string>
+    <string name="current_mode_light">HIỆN TẠI: SÁNG</string>
+    <string name="current_mode_dark">HIỆN TẠI: TỐI</string>
+    <string name="privacy_security">Riêng tư &amp; Bảo mật</string>
+    <string name="biometrics_enabled">VÂN TAY ĐANG BẬT</string>
+    <string name="sign_out">Đăng xuất</string>
+    <string name="user_name_default">Alexander Vance</string>
+    <string name="system_settings">Cài đặt hệ thống</string>
+    <string name="english_name_hint">Tên tiếng Anh</string>
+    <string name="vietnamese_name_hint">Tên tiếng Việt</string>
+    <string name="select_icon_label">Chọn biểu tượng</string>
 </resources>

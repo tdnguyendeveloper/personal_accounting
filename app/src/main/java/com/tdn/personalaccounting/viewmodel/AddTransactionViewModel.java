@@ -28,6 +28,7 @@ import java.util.concurrent.CompletableFuture;
 public class AddTransactionViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
+    private final MutableLiveData<TransactionType> currentTransactionType = new MutableLiveData<>(TransactionType.EXPENSE);
     private final LiveData<List<LedgerWithTranslation>> ledgerList;
     private final LiveData<List<CategoryWithTranslation>> categoryList;
     private final MutableLiveData<Boolean> transactionSaved = new MutableLiveData<>();
@@ -45,7 +46,25 @@ public class AddTransactionViewModel extends AndroidViewModel {
                 DatabaseClient.getInstance(application).getAppDatabase().ledgerDao().getAllWithTranslation(locale));
 
         categoryList = Transformations.switchMap(currentLocale, locale ->
-                DatabaseClient.getInstance(application).getAppDatabase().categoryDao().getAllWithTranslation(locale));
+                Transformations.switchMap(currentTransactionType, type -> {
+                    Category.CategoryType categoryType = mapTransactionTypeToCategoryType(type);
+                    return DatabaseClient.getInstance(application).getAppDatabase().categoryDao().getByTypeWithTranslation(locale, categoryType);
+                }));
+    }
+
+    private Category.CategoryType mapTransactionTypeToCategoryType(TransactionType type) {
+        if (type == TransactionType.INCOME) return Category.CategoryType.INCOME;
+        if (type == TransactionType.TRANSFER) return Category.CategoryType.TRANSFER;
+        return Category.CategoryType.EXPENSE;
+    }
+
+    public void setTransactionType(TransactionType type) {
+        currentTransactionType.setValue(type);
+        // Clear selected category if it doesn't match new type
+        CategoryWithTranslation current = selectedCategory.getValue();
+        if (current != null && current.category.getType() != mapTransactionTypeToCategoryType(type)) {
+            selectedCategory.setValue(null);
+        }
     }
 
     public LiveData<List<LedgerWithTranslation>> getLedgerList() {
@@ -121,7 +140,9 @@ public class AddTransactionViewModel extends AndroidViewModel {
 
     public void addNewCategory(String defaultName, String iconResName, String colorHex, Map<String, String> translations) {
         CompletableFuture.runAsync(() -> {
-            Category category = new Category(defaultName, iconResName, colorHex);
+            TransactionType currentType = currentTransactionType.getValue();
+            Category.CategoryType categoryType = mapTransactionTypeToCategoryType(currentType != null ? currentType : TransactionType.EXPENSE);
+            Category category = new Category(defaultName, iconResName, colorHex, categoryType);
             long id = DatabaseClient.getInstance(getApplication()).getAppDatabase().categoryDao().insert(category);
 
             for (Map.Entry<String, String> entry : translations.entrySet()) {
@@ -130,7 +151,6 @@ public class AddTransactionViewModel extends AndroidViewModel {
                     DatabaseClient.getInstance(getApplication()).getAppDatabase().categoryTranslationDao().insert(translation);
                 }
             }
-            // Always ensure at least the default language has a translation if not provided in map
             String locale = currentLocale.getValue();
             if (locale != null && !translations.containsKey(locale)) {
                 CategoryTranslation translation = new CategoryTranslation(id, locale, defaultName);

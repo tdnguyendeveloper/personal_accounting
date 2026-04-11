@@ -10,13 +10,12 @@ import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
@@ -25,7 +24,6 @@ import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.LedgerIcon;
 import com.tdn.personalaccounting.repository.entity.LedgerTranslation;
-import com.tdn.personalaccounting.util.IconUtils;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -34,10 +32,9 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
 
     private EditText nameEditText, nameEnEditText, nameViEditText;
     private AutoCompleteTextView typeAutocomplete;
-    private ImageView selectedIconView;
-    private Button selectIconButton;
-    private LedgerIcon selectedIcon;
-
+    private RecyclerView iconGrid;
+    private IconAdapter iconAdapter;
+    
     private Button saveButton;
     private Button cancelButton;
     private long ledgerId = -1;
@@ -68,8 +65,7 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
         nameEnEditText = view.findViewById(R.id.ledger_name_en_edit_text);
         nameViEditText = view.findViewById(R.id.ledger_name_vi_edit_text);
         typeAutocomplete = view.findViewById(R.id.ledger_type_autocomplete);
-        selectedIconView = view.findViewById(R.id.selected_icon_view);
-        selectIconButton = view.findViewById(R.id.select_icon_button);
+        iconGrid = view.findViewById(R.id.icon_grid);
         saveButton = view.findViewById(R.id.save_button);
         cancelButton = view.findViewById(R.id.cancel_button);
 
@@ -77,12 +73,15 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
                 android.R.layout.simple_dropdown_item_1line, Ledger.LedgerType.values());
         typeAutocomplete.setAdapter(adapter);
 
-        selectIconButton.setOnClickListener(v -> showIconPickerDialog());
+        iconGrid.setLayoutManager(new GridLayoutManager(requireContext(), 5));
 
         CompletableFuture.runAsync(() -> {
             iconList = DatabaseClient.getInstance(getContext()).getAppDatabase().ledgerIconDao().getAll();
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
+                    iconAdapter = new IconAdapter(requireContext(), iconList, icon -> {});
+                    iconGrid.setAdapter(iconAdapter);
+
                     if (getArguments() != null) {
                         ledgerId = getArguments().getLong("ledger_id", -1);
                         defaultTypeStr = getArguments().getString("default_ledger_type");
@@ -91,9 +90,6 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
                     if (ledgerId != -1) {
                         loadLedgerData();
                     } else {
-                        if (iconList != null && !iconList.isEmpty()) {
-                            updateSelectedIcon(iconList.get(0));
-                        }
                         if (defaultTypeStr != null) {
                             try {
                                 Ledger.LedgerType defaultType = Ledger.LedgerType.valueOf(defaultTypeStr);
@@ -108,33 +104,6 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
 
         saveButton.setOnClickListener(v -> saveLedger());
         cancelButton.setOnClickListener(v -> dismiss());
-    }
-
-    private void showIconPickerDialog() {
-        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_icon_picker, null);
-        RecyclerView recyclerView = dialogView.findViewById(R.id.icons_grid);
-
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                .setView(dialogView)
-                .create();
-
-        IconAdapter iconAdapter = new IconAdapter(requireContext(), iconList, icon -> {
-            if (icon instanceof LedgerIcon) {
-                updateSelectedIcon((LedgerIcon) icon);
-            }
-            dialog.dismiss();
-        });
-        if (selectedIcon != null) iconAdapter.setSelectedIcon(selectedIcon.getName());
-
-        recyclerView.setAdapter(iconAdapter);
-        dialogView.findViewById(R.id.close_button).setOnClickListener(v -> dialog.dismiss());
-
-        dialog.show();
-    }
-
-    private void updateSelectedIcon(LedgerIcon icon) {
-        selectedIcon = icon;
-        selectedIconView.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), icon.getSvgPath(), icon.getResId()));
     }
 
     @Override
@@ -163,10 +132,8 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
                     if (viName != null) nameViEditText.setText(viName);
                     typeAutocomplete.setText(ledger.getType().name(), false);
 
-                    if (icon != null) {
-                        updateSelectedIcon(icon);
-                    } else if (iconList != null && !iconList.isEmpty()) {
-                        updateSelectedIcon(iconList.get(0));
+                    if (icon != null && iconAdapter != null) {
+                        iconAdapter.setSelectedIcon(icon.getName());
                     }
                 });
             }
@@ -187,7 +154,8 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
             return;
         }
 
-        long iconId = selectedIcon != null ? selectedIcon.getId() : 0;
+        Object selectedItem = iconAdapter != null ? iconAdapter.getSelectedItem() : null;
+        long iconId = (selectedItem instanceof LedgerIcon) ? ((LedgerIcon) selectedItem).getId() : 0;
 
         if (name.isEmpty()) {
             Toast.makeText(requireContext(), R.string.please_fill_all_fields, Toast.LENGTH_SHORT).show();

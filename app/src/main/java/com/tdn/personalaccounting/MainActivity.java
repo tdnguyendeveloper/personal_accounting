@@ -47,16 +47,16 @@ public class MainActivity extends BaseActivity {
             Fragment selectedFragment = null;
             if (itemId == R.id.navigation_overview) {
                 selectedFragment = new OverviewFragment();
-                mFab.show();
+                setFabVisibility(false);
             } else if (itemId == R.id.navigation_ledger) {
                 selectedFragment = new LedgerContainerFragment();
-                mFab.show();
+                // Internal sub-tabs will manage FAB visibility
             } else if (itemId == R.id.navigation_analysis) {
                 selectedFragment = new AnalysisFragment();
-                mFab.hide();
+                setFabVisibility(false);
             } else if (itemId == R.id.navigation_settings) {
                 selectedFragment = new SettingsFragment();
-                mFab.hide();
+                setFabVisibility(false);
             }
 
             if (selectedFragment != null) {
@@ -72,10 +72,22 @@ public class MainActivity extends BaseActivity {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, new OverviewFragment())
                     .commit();
-            mFab.show();
+            setFabVisibility(false);
         }
 
         DataHelper.initData(this);
+    }
+
+    /**
+     * Controls the visibility of the primary transaction FAB.
+     */
+    public void setFabVisibility(boolean visible) {
+        if (mFab == null) return;
+        if (visible) {
+            mFab.show();
+        } else {
+            mFab.hide();
+        }
     }
 
     private void showAddTransactionDialog() {

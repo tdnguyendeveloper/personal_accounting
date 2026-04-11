@@ -1,13 +1,13 @@
 package com.tdn.personalaccounting.ui;
 
 import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -17,8 +17,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -65,12 +63,6 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         return fragment;
     }
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setStyle(DialogFragment.STYLE_NORMAL, R.style.FullScreenDialog);
-    }
-
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -80,13 +72,6 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        // Fix collision with status bar by applying top padding equal to status bar height
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-            v.setPadding(0, statusBarHeight, 0, 0);
-            return insets;
-        });
 
         viewModel = new ViewModelProvider(this).get(AddTransactionViewModel.class);
 
@@ -99,6 +84,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             if (transactionId != -1) {
                 dialogTitle.setText(R.string.edit_transaction);
                 loadTransactionData();
+            } else {
+                viewModel.setTransactionType(currentType);
             }
         }
     }
@@ -106,20 +93,12 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     @Override
     public void onStart() {
         super.onStart();
-        Window window = getDialog() != null ? getDialog().getWindow() : null;
-        if (window != null) {
-            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
-
-            // Ensure content doesn't collide with status bar
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-
-            View decorView = window.getDecorView();
-            int flags = decorView.getSystemUiVisibility();
-            flags |= View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
-            // Dark icons for status bar
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            decorView.setSystemUiVisibility(flags);
+        Dialog dialog = getDialog();
+        if (dialog != null) {
+            int width = WindowManager.LayoutParams.MATCH_PARENT;
+            int height = WindowManager.LayoutParams.WRAP_CONTENT;
+            dialog.getWindow().setLayout(width, height);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
     }
 
@@ -149,26 +128,12 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         creditIconContainer = view.findViewById(R.id.credit_icon_container);
         typeToggle = view.findViewById(R.id.transaction_type_toggle);
 
-        // Remove placeholder/hint on focus
-        View.OnFocusChangeListener focusListener = (v, hasFocus) -> {
-            EditText et = (EditText) v;
-            if (hasFocus) {
-                et.setTag(et.getHint());
-                et.setHint("");
-            } else {
-                Object hint = et.getTag();
-                if (hint != null) et.setHint(hint.toString());
-            }
-        };
-        amountInput.setOnFocusChangeListener(focusListener);
-        descriptionInput.setOnFocusChangeListener(focusListener);
-
         typeToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
                 if (checkedId == R.id.btn_type_expense) currentType = TransactionType.EXPENSE;
                 else if (checkedId == R.id.btn_type_income) currentType = TransactionType.INCOME;
-                else if (checkedId == R.id.btn_type_transfer)
-                    currentType = TransactionType.TRANSFER;
+                else if (checkedId == R.id.btn_type_transfer) currentType = TransactionType.TRANSFER;
+                viewModel.setTransactionType(currentType);
                 updateTypeUI();
             }
         });
@@ -200,10 +165,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
 
     private void setupObservers() {
         // Observe lists to keep LiveData active, allowing getValue() to work on clicks
-        viewModel.getLedgerList().observe(getViewLifecycleOwner(), ledgers -> {
-        });
-        viewModel.getCategoryList().observe(getViewLifecycleOwner(), categories -> {
-        });
+        viewModel.getLedgerList().observe(getViewLifecycleOwner(), ledgers -> {});
+        viewModel.getCategoryList().observe(getViewLifecycleOwner(), categories -> {});
 
         viewModel.getSelectedDebitLedger().observe(getViewLifecycleOwner(), this::updateDebitLedgerUI);
         viewModel.getSelectedCreditLedger().observe(getViewLifecycleOwner(), this::updateCreditLedgerUI);
@@ -278,21 +241,21 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
 
         Ledger.LedgerType[] filterTypes = null;
         if (currentType == TransactionType.EXPENSE) {
-            if (isDebit) { // To (Debit)
+            if (isDebit) {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.EXPENSE};
-            } else { // From (Credit)
+            } else {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET, Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY};
             }
         } else if (currentType == TransactionType.INCOME) {
-            if (isDebit) { // To (Debit)
+            if (isDebit) {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET};
-            } else { // From (Credit)
+            } else {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.INCOME};
             }
         } else if (currentType == TransactionType.TRANSFER) {
-            if (isDebit) { // To (Debit)
+            if (isDebit) {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET, Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY};
-            } else { // From (Credit)
+            } else {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET};
             }
         }
@@ -355,9 +318,9 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                     currentType = t.transaction.getType();
                     int checkedId = R.id.btn_type_expense;
                     if (currentType == TransactionType.INCOME) checkedId = R.id.btn_type_income;
-                    else if (currentType == TransactionType.TRANSFER)
-                        checkedId = R.id.btn_type_transfer;
+                    else if (currentType == TransactionType.TRANSFER) checkedId = R.id.btn_type_transfer;
                     typeToggle.check(checkedId);
+                    viewModel.setTransactionType(currentType);
                 }
 
                 viewModel.getLedgerList().observe(getViewLifecycleOwner(), ledgers -> {

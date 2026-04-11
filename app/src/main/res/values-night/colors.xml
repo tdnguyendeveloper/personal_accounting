@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary Palette: Vibrant Emerald (Dark Optimized) -->
-    <color name="primary">#4edea3</color>
-    <color name="primary_container">#10b981</color>
+    <!-- Primary Palette: Vibrant Emerald (Dark Optimized per Design_dark.md) -->
+    <color name="primary">#71dba6</color>
+    <color name="primary_container">#00875a</color>
     <color name="on_primary">#0b1326</color>
     <color name="on_primary_container">#0b1326</color>
     
     <!-- Secondary Palette: Assets (Dark Optimized) -->
     <color name="secondary">#ffb86c</color>
-    <color name="secondary_container">#4d3100</color>
+    <color name="secondary_container">#d97707</color>
     <color name="on_secondary">#0b1326</color>
     <color name="on_secondary_container">#dae2fd</color>
 
     <!-- Tertiary Palette: Expenses/Alerts (Dark Optimized) -->
-    <color name="tertiary">#ffb4ab</color>
+    <color name="tertiary">#ba5855</color>
     <color name="tertiary_container">#690005</color>
     <color name="on_tertiary">#690005</color>
     <color name="on_tertiary_container">#ffdad6</color>
@@ -25,37 +25,37 @@
     <color name="error">#ffb4ab</color>
     <color name="on_error">#690005</color>
 
-    <!-- Neutral Palette: Deep Obsidian (Architectural Stack) -->
+    <!-- Neutral Palette: Deep Obsidian (Architectural Stack per Design_dark.md) -->
     <color name="surface">#0b1326</color>
     <color name="on_surface">#dae2fd</color>
     <color name="on_surface_variant">#bdcac0</color>
-    <color name="surface_container_low">#171f33</color>
-    <color name="surface_container_lowest">#0b1326</color>
+    <color name="surface_container_low">#131b2e</color>
+    <color name="surface_container">#171f33</color>
     <color name="surface_container_high">#222a3d</color>
     <color name="surface_container_highest">#31394d</color>
     
     <!-- Ghost Border / Outline -->
-    <color name="outline_variant">#26bdcac0</color> <!-- 15% opacity -->
+    <color name="outline_variant">#3e4142</color>
     
     <!-- Glassmorphism (Dark) -->
-    <color name="bottom_nav_glass">#CC31394D</color> <!-- surface_container_highest at 80% -->
+    <color name="bottom_nav_glass">#CC171F33</color> <!-- surface_container at 80% -->
 
     <!-- Financial Chips (Trends) -->
     <color name="primary_fixed">#102219</color>
-    <color name="on_primary_fixed_variant">#4edea3</color>
+    <color name="on_primary_fixed_variant">#71dba6</color>
     <color name="tertiary_fixed">#690005</color>
     <color name="on_tertiary_fixed_variant">#ffb4ab</color>
 
     <!-- Semantic Mappings -->
     <color name="color_assets">#ffb86c</color>
     <color name="color_liabilities">#a3b3cc</color>
-    <color name="color_income">#4edea3</color>
-    <color name="color_expenses">#ffb4ab</color>
-    <color name="color_net_income">#4edea3</color>
+    <color name="color_income">#71dba6</color>
+    <color name="color_expenses">#ba5855</color>
+    <color name="color_net_income">#71dba6</color>
 
     <!-- Chart Palette -->
     <color name="chart_text_color">#dae2fd</color>
-    <color name="chart_emerald">#4edea3</color>
+    <color name="chart_emerald">#71dba6</color>
     <color name="chart_orange">#ffb86c</color>
     <color name="chart_dark_blue">#a3b3cc</color>
     <color name="chart_sage">#31394d</color>

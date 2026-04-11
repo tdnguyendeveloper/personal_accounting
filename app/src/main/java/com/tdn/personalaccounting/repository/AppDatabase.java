@@ -24,9 +24,10 @@ import com.tdn.personalaccounting.util.converter.DateConverter;
 import com.tdn.personalaccounting.util.converter.EntryTypeConverter;
 import com.tdn.personalaccounting.util.converter.TransactionStatusConverter;
 import com.tdn.personalaccounting.util.converter.TransactionTypeConverter;
+import com.tdn.personalaccounting.util.converter.CategoryTypeConverter;
 
-@Database(entities = {Ledger.class, Transaction.class, JournalEntry.class, LedgerTranslation.class, LedgerIcon.class, Category.class, CategoryTranslation.class}, version = 15, exportSchema = false)
-@TypeConverters({BigDecimalConverter.class, DateConverter.class, LedgerTypeConverter.class, EntryTypeConverter.class, TransactionTypeConverter.class, TransactionStatusConverter.class})
+@Database(entities = {Ledger.class, Transaction.class, JournalEntry.class, LedgerTranslation.class, LedgerIcon.class, Category.class, CategoryTranslation.class}, version = 16, exportSchema = false)
+@TypeConverters({BigDecimalConverter.class, DateConverter.class, LedgerTypeConverter.class, EntryTypeConverter.class, TransactionTypeConverter.class, TransactionStatusConverter.class, CategoryTypeConverter.class})
 public abstract class AppDatabase extends RoomDatabase {
     public abstract LedgerDao ledgerDao();
 

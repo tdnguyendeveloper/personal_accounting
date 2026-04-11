@@ -1,53 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/surface"
-    android:fitsSystemWindows="true">
+    android:layout_height="wrap_content"
+    android:background="@android:color/transparent">
 
-    <!-- Custom Toolbar -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/toolbar"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:paddingHorizontal="@dimen/spacing_4"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:id="@+id/dialog_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/new_transaction"
-            android:textColor="@color/on_primary_fixed_variant"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintTop_toBottomOf="@id/toolbar"
-        app:layout_constraintBottom_toTopOf="@id/button_container">
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/spacing_4"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="12dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/surface_container_low">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/spacing_8">
+            android:padding="@dimen/spacing_6">
+
+            <TextView
+                android:id="@+id/dialog_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/new_transaction"
+                android:textColor="?attr/textColor"
+                android:textSize="24sp"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:layout_marginBottom="@dimen/spacing_6" />
 
             <!-- Transaction Type Selector -->
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/transaction_type_toggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_6"
                 android:layout_marginBottom="@dimen/spacing_4"
                 app:singleSelection="true"
                 app:selectionRequired="true"
@@ -82,75 +71,75 @@
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <!-- Amount Section -->
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingVertical="@dimen/spacing_4">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/enter_amount"
-                    android:textColor="?attr/textSecondaryColor"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.1"
-                    android:textStyle="bold" />
-
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="?attr/cardBackgroundColor"
+                android:layout_marginBottom="@dimen/spacing_4">
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_4"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_4">
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="$"
-                        android:textColor="@color/on_primary_fixed_variant"
-                        android:textSize="32sp"
+                        android:text="@string/enter_amount"
+                        android:textColor="?attr/textSecondaryColor"
+                        android:textSize="10sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="@dimen/spacing_4" />
-
-                    <EditText
-                        android:id="@+id/amount_input"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.05" />
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@android:color/transparent"
-                        android:hint="0.00"
-                        android:inputType="numberDecimal"
-                        android:textColor="?attr/textColor"
-                        android:textSize="64sp"
-                        android:textStyle="bold"
-                        android:minWidth="100dp"
-                        android:gravity="center"
-                        android:textColorHint="?attr/surfaceVariant" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="$"
+                            android:textColor="?attr/colorPrimary"
+                            android:textSize="24sp"
+                            android:textStyle="bold"
+                            android:layout_marginEnd="@dimen/spacing_2" />
+                        <EditText
+                            android:id="@+id/amount_input"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            android:hint="0.00"
+                            android:inputType="numberDecimal"
+                            android:textColor="?attr/textColor"
+                            android:textSize="48sp"
+                            android:textStyle="bold"
+                            android:minWidth="100dp"
+                            android:gravity="center"
+                            android:importantForAutofill="no" />
+                    </LinearLayout>
                 </LinearLayout>
-            </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Credit Account Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/credit_ledger_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_6"
                 android:layout_marginBottom="@dimen/spacing_3"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="24dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="?attr/cardBackgroundColor">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="@dimen/spacing_5"
-                    android:duplicateParentState="true">
-
+                    android:padding="@dimen/spacing_4">
                     <TextView
                         android:id="@+id/credit_ledger_label"
                         android:layout_width="wrap_content"
@@ -159,30 +148,27 @@
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="10sp"
                         android:textStyle="bold" />
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_3"
+                        android:layout_marginTop="@dimen/spacing_2"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/credit_icon_container"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            app:cardCornerRadius="24dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            app:cardCornerRadius="20dp"
                             app:cardElevation="0dp"
-                            app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
+                            app:cardBackgroundColor="?attr/surface_container_low">
                             <ImageView
                                 android:id="@+id/credit_icon"
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_payments"
                                 app:tint="?attr/textSecondaryColor" />
                         </com.google.android.material.card.MaterialCardView>
-
                         <TextView
                             android:id="@+id/credit_ledger_name"
                             android:layout_width="wrap_content"
@@ -190,30 +176,10 @@
                             android:layout_marginStart="@dimen/spacing_4"
                             android:text="@string/choose_ledger"
                             android:textColor="?attr/textColor"
-                            android:textSize="18sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Swap Indicator -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="-16dp"
-                android:layout_marginBottom="-16dp"
-                android:translationZ="2dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/on_primary_fixed_variant">
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_arrow_back"
-                    android:rotation="-90"
-                    app:tint="@color/white" />
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Debit Account Card -->
@@ -221,22 +187,18 @@
                 android:id="@+id/debit_ledger_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_6"
-                android:layout_marginTop="@dimen/spacing_3"
+                android:layout_marginBottom="@dimen/spacing_4"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="24dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="?attr/cardBackgroundColor">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="@dimen/spacing_5"
-                    android:duplicateParentState="true">
-
+                    android:padding="@dimen/spacing_4">
                     <TextView
                         android:id="@+id/debit_ledger_label"
                         android:layout_width="wrap_content"
@@ -245,30 +207,27 @@
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="10sp"
                         android:textStyle="bold" />
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_3"
+                        android:layout_marginTop="@dimen/spacing_2"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/debit_icon_container"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            app:cardCornerRadius="24dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            app:cardCornerRadius="20dp"
                             app:cardElevation="0dp"
-                            app:cardBackgroundColor="@color/secondary_container">
+                            app:cardBackgroundColor="?attr/surface_container_low">
                             <ImageView
                                 android:id="@+id/debit_icon"
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_savings"
-                                app:tint="@color/secondary" />
+                                app:tint="?attr/textSecondaryColor" />
                         </com.google.android.material.card.MaterialCardView>
-
                         <TextView
                             android:id="@+id/debit_ledger_name"
                             android:layout_width="wrap_content"
@@ -276,7 +235,7 @@
                             android:layout_marginStart="@dimen/spacing_4"
                             android:text="@string/choose_ledger"
                             android:textColor="?attr/textColor"
-                            android:textSize="18sp"
+                            android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -286,10 +245,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_6"
-                android:layout_marginTop="@dimen/spacing_6"
+                android:layout_marginBottom="@dimen/spacing_4"
                 android:orientation="horizontal">
-
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/category_card"
                     android:layout_width="0dp"
@@ -306,8 +263,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_4"
-                        android:duplicateParentState="true">
+                        android:padding="@dimen/spacing_4">
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -327,7 +283,7 @@
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
                                 android:src="@drawable/ic_dashboard_black_24dp"
-                                app:tint="@color/on_primary_fixed_variant" />
+                                app:tint="?attr/colorPrimary" />
                             <TextView
                                 android:id="@+id/category_name"
                                 android:layout_width="wrap_content"
@@ -340,7 +296,6 @@
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/date_card"
                     android:layout_width="0dp"
@@ -357,8 +312,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_4"
-                        android:duplicateParentState="true">
+                        android:padding="@dimen/spacing_4">
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -377,7 +331,7 @@
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
                                 android:src="@drawable/ic_calendar_today"
-                                app:tint="@color/on_primary_fixed_variant" />
+                                app:tint="?attr/colorPrimary" />
                             <TextView
                                 android:id="@+id/date_text"
                                 android:layout_width="wrap_content"
@@ -396,11 +350,10 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/spacing_6"
-                android:layout_marginTop="@dimen/spacing_4"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor">
+                app:cardBackgroundColor="?attr/cardBackgroundColor"
+                android:layout_marginBottom="@dimen/spacing_6">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -423,48 +376,39 @@
                         android:textColor="?attr/textColor"
                         android:textColorHint="?attr/surfaceVariant"
                         android:textSize="14sp"
-                        android:inputType="textCapSentences" />
+                        android:inputType="textCapSentences"
+                        android:importantForAutofill="no" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Actions -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_cancel"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_3"
+                    android:text="@string/cancel"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    app:cornerRadius="@dimen/button_corner_radius" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_confirm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/confirm"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    android:paddingHorizontal="@dimen/spacing_6"
+                    android:background="@drawable/bg_primary_gradient"
+                    app:backgroundTint="@android:color/transparent"
+                    app:cornerRadius="@dimen/button_corner_radius" />
+            </LinearLayout>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-    <!-- Buttons Container -->
-    <LinearLayout
-        android:id="@+id/button_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="@dimen/spacing_6"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_cancel"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="0dp"
-            android:layout_height="64dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="@dimen/spacing_2"
-            android:text="@string/cancel"
-            android:textAllCaps="false"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="@color/tertiary"
-            app:cornerRadius="32dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_confirm"
-            android:layout_width="0dp"
-            android:layout_height="64dp"
-            android:layout_weight="1"
-            android:layout_marginStart="@dimen/spacing_2"
-            android:text="@string/confirm"
-            android:textAllCaps="false"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            app:cornerRadius="32dp"
-            android:backgroundTint="@color/on_primary_fixed_variant" />
-
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.card.MaterialCardView>
+</androidx.core.widget.NestedScrollView>

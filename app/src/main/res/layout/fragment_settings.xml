@@ -71,7 +71,7 @@
                 app:layout_constraintTop_toBottomOf="@id/profile_image_container" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- Account Preferences -->
+        <!-- Preferences Section -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -106,18 +106,22 @@
                     layout="@layout/item_settings_arrow" />
 
                 <include
-                    android:id="@+id/setting_language"
+                    android:id="@+id/setting_manage_ledgers"
+                    layout="@layout/item_settings_arrow" />
+
+                <include
+                    android:id="@+id/setting_manage_categories"
                     layout="@layout/item_settings_arrow" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Appearance -->
+        <!-- System Settings Section (Switches) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_2"
             android:letterSpacing="0.05"
-            android:text="@string/appearance"
+            android:text="SYSTEM SETTINGS"
             android:textAllCaps="true"
             android:textColor="?attr/textSecondaryColor"
             android:textSize="@dimen/text_label_md"
@@ -135,60 +139,19 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/spacing_4">
+                android:orientation="vertical">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    app:cardBackgroundColor="?attr/surface_container_low"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp">
+                <include
+                    android:id="@+id/setting_dark_mode"
+                    layout="@layout/item_settings_switch" />
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_calendar_today"
-                        android:rotation="135"
-                        app:tint="@color/primary"
-                        android:contentDescription="@null" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="@dimen/spacing_4"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/dark_mode"
-                        android:textColor="?attr/textColor"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/dark_mode_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="CURRENT: LIGHT"
-                        android:textColor="?attr/textSecondaryColor"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/dark_mode_switch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                <include
+                    android:id="@+id/setting_language"
+                    layout="@layout/item_settings_switch" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Privacy &amp; Security -->
+        <!-- Data Protection Section -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -255,7 +218,7 @@
                         android:id="@+id/data_protection_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/biometrics_enabled"
+                        android:text="LOCAL STORAGE"
                         android:textColor="@color/primary"
                         android:textSize="11sp"
                         android:textStyle="bold" />

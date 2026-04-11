@@ -24,11 +24,21 @@ public interface CategoryDao {
             "LEFT JOIN category_translations t ON c.id = t.categoryId AND t.locale = :locale")
     LiveData<List<CategoryWithTranslation>> getAllWithTranslation(String locale);
 
+    @Transaction
+    @Query("SELECT c.*, t.name as translatedName " +
+            "FROM categories c " +
+            "LEFT JOIN category_translations t ON c.id = t.categoryId AND t.locale = :locale " +
+            "WHERE c.type = :type")
+    LiveData<List<CategoryWithTranslation>> getByTypeWithTranslation(String locale, Category.CategoryType type);
+
     @Query("SELECT * FROM categories")
     List<Category> getAllSync();
 
     @Query("SELECT * FROM categories WHERE id = :id")
     LiveData<Category> getById(long id);
+
+    @Query("SELECT * FROM categories WHERE id = :id")
+    Category getByIdSync(long id);
 
     @Query("SELECT COUNT(*) FROM categories")
     int count();

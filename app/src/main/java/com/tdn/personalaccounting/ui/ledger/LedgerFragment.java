@@ -1,5 +1,6 @@
 package com.tdn.personalaccounting.ui.ledger;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
@@ -20,6 +21,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.tdn.personalaccounting.ManageLedgersActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.LedgerEntryAdapter;
 import com.tdn.personalaccounting.model.LedgerSummary;
@@ -176,6 +178,11 @@ public class LedgerFragment extends Fragment {
         setupSection(liabilityHeader, getString(R.string.ledger_report_liabilities).toUpperCase(), getString(R.string.balance_label).toUpperCase(), ContextCompat.getColor(requireContext(), R.color.color_liabilities), liabilityContainer);
         setupSection(incomeHeader, getString(R.string.ledger_report_incomes).toUpperCase(), "MONTHLY REVENUE", ContextCompat.getColor(requireContext(), R.color.color_income), incomeContainer);
         setupSection(expenseHeader, getString(R.string.ledger_report_expenses).toUpperCase(), "MONTHLY SPEND", ContextCompat.getColor(requireContext(), R.color.color_expenses), expenseContainer);
+
+        view.findViewById(R.id.btn_manage_ledgers).setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), ManageLedgersActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void setupSection(View headerView, String title, String balanceLabel, int color, View content) {

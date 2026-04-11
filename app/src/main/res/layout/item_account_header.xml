@@ -5,27 +5,29 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="20dp"
-    android:paddingBottom="8dp"
-    android:background="?attr/android:windowBackground">
+    android:paddingHorizontal="@dimen/spacing_6"
+    android:paddingTop="@dimen/spacing_8"
+    android:paddingBottom="@dimen/spacing_2"
+    android:background="@android:color/transparent">
 
     <TextView
         android:id="@+id/header_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textSize="13sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         android:textAllCaps="true"
-        android:letterSpacing="0.08"
+        android:letterSpacing="0.1"
+        android:fontFamily="sans-serif-medium"
         android:textColor="?attr/colorPrimary" />
 
     <ImageView
         android:id="@+id/expand_icon"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
         android:src="@drawable/ic_expand_more"
-        app:tint="?attr/colorPrimary" />
+        app:tint="?attr/colorPrimary"
+        android:contentDescription="@null" />
 
 </LinearLayout>

@@ -29,6 +29,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Helper class to manage directory picking using an app-overlay modal.
+ * Adheres to "Editorial Ledger" design system.
+ */
 public class DirectoryPickerHelper {
 
     public interface OnDirectorySelectedListener {
@@ -42,7 +46,9 @@ public class DirectoryPickerHelper {
 
         final Object[] currentRoot = {internalDir};
         final Object[] currentPos = {internalDir};
+        final String[] rootLabel = {context.getString(R.string.label_internal)};
 
+        // Attempt to restore last used position
         if (localUriStr != null) {
             Uri uri = Uri.parse(localUriStr);
             if ("content".equals(uri.getScheme())) {
@@ -50,12 +56,24 @@ public class DirectoryPickerHelper {
                 if (doc != null && doc.exists()) {
                     currentRoot[0] = doc;
                     currentPos[0] = doc;
+                    rootLabel[0] = context.getString(R.string.label_external);
                 }
             } else if ("file".equals(uri.getScheme())) {
                 File f = new File(uri.getPath());
-                if (f.exists() && f.getAbsolutePath().startsWith(internalDir.getAbsolutePath())) {
-                    currentRoot[0] = internalDir;
-                    currentPos[0] = f;
+                if (f.exists()) {
+                    StorageManager sm = (StorageManager) context.getSystemService(Context.STORAGE_SERVICE);
+                    StorageVolume vol = sm.getStorageVolume(f);
+                    if (vol != null) {
+                        File[] externalDirs = context.getExternalFilesDirs(null);
+                        for (File ed : externalDirs) {
+                            if (ed != null && f.getAbsolutePath().startsWith(ed.getAbsolutePath())) {
+                                currentRoot[0] = ed;
+                                currentPos[0] = f;
+                                rootLabel[0] = vol.getDescription(context);
+                                break;
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -84,14 +102,17 @@ public class DirectoryPickerHelper {
 
         Runnable refreshList = () -> {
             List<FileItem> items = new ArrayList<>();
+            String displayPath;
+            boolean isInternal = (currentRoot[0] instanceof File) && ((File) currentRoot[0]).equals(internalDir);
+
             if (currentPos[0] instanceof File) {
                 File f = (File) currentPos[0];
                 String path = f.getAbsolutePath();
-                String internalPath = internalDir.getAbsolutePath();
-                String displayPath = path.equals(internalPath) ? "/" : path.substring(internalPath.length());
-                pathText.setText(context.getString(R.string.path_internal_prefix, displayPath));
+                File root = (File) currentRoot[0];
+                String rootPath = root.getAbsolutePath();
+                displayPath = path.equals(rootPath) ? "/" : path.substring(rootPath.length());
                 
-                File[] files = f.listFiles();
+                File[] files = f.listFiles(File::isDirectory);
                 if (files != null) {
                     for (File child : files) items.add(new FileItem(child));
                 }
@@ -100,37 +121,29 @@ public class DirectoryPickerHelper {
                 DocumentFile doc = (DocumentFile) currentPos[0];
                 String rootUri = ((DocumentFile) currentRoot[0]).getUri().toString();
                 String currentUri = doc.getUri().toString();
-                String displayPath = "/";
+                displayPath = "/";
                 if (currentUri.startsWith(rootUri) && currentUri.length() > rootUri.length()) {
                     displayPath = Uri.decode(currentUri.substring(rootUri.length()));
                 }
-                pathText.setText(context.getString(R.string.path_external_prefix, displayPath));
                 
                 for (DocumentFile child : doc.listFiles()) {
-                    items.add(new FileItem(child));
+                    if (child.isDirectory()) items.add(new FileItem(child));
                 }
                 backBtn.setEnabled(!doc.getUri().equals(((DocumentFile) currentRoot[0]).getUri()));
             }
-            items.sort((a, b) -> {
-                if (a.isDirectory() != b.isDirectory()) return a.isDirectory() ? -1 : 1;
-                return a.getName().compareToIgnoreCase(b.getName());
-            });
+
+            pathText.setText(String.format("%s: %s", rootLabel[0], displayPath));
+            items.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
             adapter.setItems(items);
             backBtn.setAlpha(backBtn.isEnabled() ? 1.0f : 0.5f);
 
-            boolean isInternal = false;
-            if (currentRoot[0] instanceof File) {
-                isInternal = ((File) currentRoot[0]).equals(internalDir);
-            }
             internalBtn.setStrokeWidth(isInternal ? 4 : 1);
             externalBtn.setStrokeWidth(!isInternal ? 4 : 1);
         };
 
         adapter.setOnItemClickListener(item -> {
-            if (item.isDirectory()) {
-                currentPos[0] = item.isDocument ? item.documentFile : item.file;
-                refreshList.run();
-            }
+            currentPos[0] = item.isDocument ? item.documentFile : item.file;
+            refreshList.run();
         });
 
         adapter.setOnItemLongClickListener(item -> {
@@ -161,21 +174,12 @@ public class DirectoryPickerHelper {
         internalBtn.setOnClickListener(v -> {
             currentRoot[0] = internalDir;
             currentPos[0] = internalDir;
+            rootLabel[0] = context.getString(R.string.label_internal);
             refreshList.run();
         });
 
         externalBtn.setOnClickListener(v -> {
-            String savedUri = prefs.getString(Constants.LOCAL_STORAGE_URI, null);
-            if (savedUri != null && savedUri.startsWith("content://")) {
-                DocumentFile doc = DocumentFile.fromTreeUri(context, Uri.parse(savedUri));
-                if (doc != null && doc.exists()) {
-                    currentRoot[0] = doc;
-                    currentPos[0] = doc;
-                    refreshList.run();
-                    return;
-                }
-            }
-            showExternalStoragePicker(context, currentRoot, currentPos, refreshList, externalFolderLauncher);
+            showExternalStoragePicker(context, currentRoot, currentPos, rootLabel, refreshList);
         });
 
         externalBtn.setOnLongClickListener(v -> {
@@ -221,7 +225,7 @@ public class DirectoryPickerHelper {
         dialog.show();
     }
 
-    private static void showExternalStoragePicker(Context context, Object[] currentRoot, Object[] currentPos, Runnable refreshList, ActivityResultLauncher<Intent> externalFolderLauncher) {
+    private static void showExternalStoragePicker(Context context, Object[] currentRoot, Object[] currentPos, String[] rootLabel, Runnable refreshList) {
         StorageManager sm = (StorageManager) context.getSystemService(Context.STORAGE_SERVICE);
         File[] externalDirs = context.getExternalFilesDirs(null);
         List<File> validDirs = new ArrayList<>();
@@ -237,7 +241,7 @@ public class DirectoryPickerHelper {
         }
 
         if (validDirs.isEmpty()) {
-            Toast.makeText(context, "No external storage found", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, "No app-specific external storage found", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -247,6 +251,7 @@ public class DirectoryPickerHelper {
                     File selectedDir = validDirs.get(which);
                     currentRoot[0] = selectedDir;
                     currentPos[0] = selectedDir;
+                    rootLabel[0] = names.get(which);
                     refreshList.run();
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -262,11 +267,8 @@ public class DirectoryPickerHelper {
                 .setPositiveButton(R.string.ok, (d, w) -> {
                     String newName = input.getText().toString().trim();
                     if (!newName.isEmpty() && !newName.equals(item.getName())) {
-                        if (item.isDocument) {
-                            if (item.documentFile.renameTo(newName)) onDone.run();
-                        } else {
-                            if (item.file.renameTo(new File(item.file.getParentFile(), newName))) onDone.run();
-                        }
+                        boolean success = item.isDocument ? item.documentFile.renameTo(newName) : item.file.renameTo(new File(item.file.getParentFile(), newName));
+                        if (success) onDone.run();
                     }
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -278,12 +280,7 @@ public class DirectoryPickerHelper {
                 .setTitle(R.string.action_delete)
                 .setMessage(context.getString(R.string.msg_confirm_delete, item.getName()))
                 .setPositiveButton(R.string.yes, (d, w) -> {
-                    boolean success;
-                    if (item.isDocument) {
-                        success = item.documentFile.delete();
-                    } else {
-                        success = deleteRecursive(item.file);
-                    }
+                    boolean success = item.isDocument ? item.documentFile.delete() : deleteRecursive(item.file);
                     if (success) onDone.run();
                     else Toast.makeText(context, R.string.msg_failed_delete, Toast.LENGTH_SHORT).show();
                 })

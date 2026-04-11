@@ -43,16 +43,17 @@
 
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Elevated Transaction Command (25% Overlap) -->
+    <!-- Elevated Transaction Command (Asymmetric Overlap per DESIGN.md) -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/add_transaction_fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="80dp"
-        android:src="@drawable/ic_add"
-        app:tint="@color/on_primary"
+        android:visibility="gone"
+        app:srcCompat="@drawable/ic_add"
         app:backgroundTint="@color/primary"
+        app:tint="@color/on_primary"
         app:elevation="8dp"
         app:maxImageSize="32dp"
         app:fabCustomSize="64dp"

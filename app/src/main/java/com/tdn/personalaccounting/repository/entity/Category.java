@@ -11,15 +11,23 @@ public class Category {
     private String name;
     private String iconResName; // Resource name for the icon
     private String color; // Hex color code
+    private CategoryType type;
+
+    public enum CategoryType {
+        INCOME,
+        EXPENSE,
+        TRANSFER
+    }
 
     public Category() {
     }
 
     @Ignore
-    public Category(String name, String iconResName, String color) {
+    public Category(String name, String iconResName, String color, CategoryType type) {
         this.name = name;
         this.iconResName = iconResName;
         this.color = color;
+        this.type = type;
     }
 
     public long getId() {
@@ -52,5 +60,13 @@ public class Category {
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public CategoryType getType() {
+        return type;
+    }
+
+    public void setType(CategoryType type) {
+        this.type = type;
     }
 }

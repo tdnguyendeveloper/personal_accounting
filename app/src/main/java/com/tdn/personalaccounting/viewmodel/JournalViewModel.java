@@ -39,6 +39,9 @@ public class JournalViewModel extends AndroidViewModel {
         super(application);
         currentLocale.setValue(Locale.getDefault().getLanguage());
 
+        // Set default period to Current Month
+        selectedPeriod.setValue(DateRangeUtil.PERIOD_THIS_MONTH);
+
         ledgers = Transformations.switchMap(currentLocale, locale ->
                 DatabaseClient.getInstance(application).getAppDatabase().ledgerDao().getAllWithTranslation(locale));
 

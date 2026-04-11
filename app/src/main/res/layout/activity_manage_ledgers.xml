@@ -23,41 +23,53 @@
             app:titleTextAppearance="@style/TextAppearance.MaterialComponents.Headline6"
             app:titleTextColor="?attr/textColor" />
 
+        <!-- Editorial Folder Tabs (Consistent with Analysis Screen) -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
+            style="@style/FolderTabStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:tabMode="scrollable"
-            app:tabGravity="fill"
-            app:tabIndicatorFullWidth="false"
-            app:tabIndicatorHeight="3dp"
-            app:tabIndicatorColor="?attr/colorPrimary"
-            app:tabSelectedTextColor="?attr/colorPrimary"
-            app:tabTextColor="?attr/textSecondaryColor"
-            app:tabTextAppearance="@style/TextAppearance.MaterialComponents.Button"
-            android:background="?attr/android:windowBackground"
-            app:tabRippleColor="@android:color/transparent" />
+            android:layout_marginHorizontal="@dimen/spacing_6"
+            android:layout_marginTop="@dimen/spacing_4"
+            android:layout_marginBottom="@dimen/spacing_4"
+            app:tabIndicatorFullWidth="true"
+            app:tabMode="fixed"
+            app:tabGravity="fill" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/view_pager"
+    <!-- Content Area with Illuminated Background (Matches Analysis Screen) -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        android:layout_marginHorizontal="@dimen/spacing_2"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="?attr/cardBackgroundColor"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/view_pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Signature Command FAB (Centered, Consistent circular design) -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/add_ledger_fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/spacing_6"
-        app:srcCompat="@android:drawable/ic_input_add"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="32dp"
+        app:srcCompat="@drawable/ic_add"
+        app:backgroundTint="@color/primary"
         app:tint="@color/on_primary"
-        android:backgroundTint="@android:color/transparent"
-        android:background="@drawable/bg_primary_gradient"
         app:elevation="8dp"
-        app:fabSize="normal"
-        app:borderWidth="0dp" />
+        app:maxImageSize="32dp"
+        app:fabCustomSize="64dp"
+        app:borderWidth="0dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Pill" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

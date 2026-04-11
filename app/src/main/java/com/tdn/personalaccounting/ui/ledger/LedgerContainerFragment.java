@@ -15,6 +15,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.tdn.personalaccounting.MainActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
 import com.tdn.personalaccounting.util.DateRangeUtil;
@@ -25,6 +26,7 @@ public class LedgerContainerFragment extends Fragment {
     private JournalViewModel journalViewModel;
     private TextView selectedPeriodText;
     private View periodSelectorCard;
+    private ViewPager2 viewPager;
 
     @Nullable
     @Override
@@ -63,12 +65,11 @@ public class LedgerContainerFragment extends Fragment {
     }
 
     private void setupViewPager(View view) {
-        ViewPager2 viewPager = view.findViewById(R.id.ledger_view_pager);
+        viewPager = view.findViewById(R.id.ledger_view_pager);
         viewPager.setAdapter(new FragmentStateAdapter(this) {
             @NonNull
             @Override
             public Fragment createFragment(int position) {
-                // Switched: 0 is now Journal (TransactionList), 1 is Ledger
                 return position == 0 ? new TransactionListFragment() : new LedgerFragment();
             }
 
@@ -78,10 +79,31 @@ public class LedgerContainerFragment extends Fragment {
             }
         });
 
+        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                super.onPageSelected(position);
+                updateFabVisibility(position);
+            }
+        });
+
         TabLayout tabLayout = view.findViewById(R.id.ledger_tab_layout);
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            // Switched titles accordingly
             tab.setText(position == 0 ? R.string.tab_journal : R.string.tab_ledger);
         }).attach();
+    }
+
+    private void updateFabVisibility(int position) {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).setFabVisibility(position == 0);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (viewPager != null) {
+            updateFabVisibility(viewPager.getCurrentItem());
+        }
     }
 }

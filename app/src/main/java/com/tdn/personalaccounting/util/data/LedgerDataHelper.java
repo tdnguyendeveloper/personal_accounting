@@ -103,9 +103,17 @@ public class LedgerDataHelper {
         String[] names = {"Household", "Food & Drinks", "Transport", "Personal", "Income", "Transfer"};
         String[] icons = {"ic_home", "ic_restaurant", "ic_directions_car", "ic_account_circle", "ic_trending_up", "ic_compare_arrows"};
         String[] colors = {"#006b47", "#D97706", "#334155", "#ba5855", "#006b47", "#334155"};
+        Category.CategoryType[] types = {
+            Category.CategoryType.EXPENSE, 
+            Category.CategoryType.EXPENSE, 
+            Category.CategoryType.EXPENSE, 
+            Category.CategoryType.EXPENSE, 
+            Category.CategoryType.INCOME, 
+            Category.CategoryType.TRANSFER
+        };
 
         for (int i = 0; i < names.length; i++) {
-            long id = categoryDao.insert(new Category(names[i], icons[i], colors[i]));
+            long id = categoryDao.insert(new Category(names[i], icons[i], colors[i], types[i]));
             if (ids != null) {
                 ids.categoryIds.put(names[i], id);
             }

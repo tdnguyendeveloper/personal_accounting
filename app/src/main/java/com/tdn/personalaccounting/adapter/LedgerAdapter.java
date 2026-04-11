@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -117,16 +118,44 @@ public class LedgerAdapter extends ListAdapter<LedgerAdapter.AccountListItem, Re
             AccountViewHolder avh = (AccountViewHolder) holder;
             avh.nameTextView.setText(awt.translatedName);
             
+            int themeColor = getThemeColorForLedger(avh.itemView.getContext(), awt.ledger.getType());
+            if (avh.accentBar != null) {
+                avh.accentBar.setBackgroundColor(themeColor);
+            }
+
             String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
             int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_account_circle;
 
             avh.iconView.setImageDrawable(IconUtils.getLedgerIcon(avh.itemView.getContext(),
                     svgPath,
                     resId,
-                    awt.ledger.getType()));
+                    themeColor));
             
             avh.itemView.setOnClickListener(v -> listener.onLedgerClick(awt));
         }
+    }
+
+    private int getThemeColorForLedger(android.content.Context context, Ledger.LedgerType type) {
+        int colorRes;
+        switch (type) {
+            case CURRENT_ASSET:
+            case FIX_ASSET:
+            case EQUITY:
+                colorRes = R.color.color_assets;
+                break;
+            case CURRENT_LIABILITY:
+            case LONG_TERM_LIABILITY:
+                colorRes = R.color.color_liabilities;
+                break;
+            case INCOME:
+                colorRes = R.color.color_income;
+                break;
+            case EXPENSE:
+            default:
+                colorRes = R.color.color_expenses;
+                break;
+        }
+        return ContextCompat.getColor(context, colorRes);
     }
 
     public static class HeaderViewHolder extends RecyclerView.ViewHolder {
@@ -143,11 +172,13 @@ public class LedgerAdapter extends ListAdapter<LedgerAdapter.AccountListItem, Re
     public static class AccountViewHolder extends RecyclerView.ViewHolder {
         final TextView nameTextView;
         final ImageView iconView;
+        final View accentBar;
 
         public AccountViewHolder(@NonNull View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.ledger_name);
             iconView = itemView.findViewById(R.id.ledger_icon);
+            accentBar = itemView.findViewById(R.id.ledger_type_accent);
         }
     }
 
