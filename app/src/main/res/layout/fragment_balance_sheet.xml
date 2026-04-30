@@ -345,18 +345,6 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent" />
-            <TextView
-                android:id="@+id/btn_export_pdf"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="EXPORT PDF"
-                android:textSize="@dimen/text_label_md"
-                android:textStyle="bold"
-                android:textColor="?attr/colorPrimary"
-                android:letterSpacing="0.05"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <!-- Detailed breakdown containers -->

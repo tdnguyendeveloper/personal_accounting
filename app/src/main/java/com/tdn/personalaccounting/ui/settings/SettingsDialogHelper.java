@@ -89,15 +89,18 @@ public class SettingsDialogHelper {
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
         for (int i = 0; i < labels.size(); i++) {
-            final int index = i;
+            int action = actions.get(i);
+            boolean isPrimary = action == 10 || action == 11; // Backup or Restore
+
             MaterialButton button = (MaterialButton) LayoutInflater.from(context)
-                    .inflate(R.layout.layout_settings_dialog_button, optionsContainer, false);
+                    .inflate(isPrimary ? R.layout.layout_settings_dialog_button_primary : R.layout.layout_settings_dialog_button, 
+                            optionsContainer, false);
 
             button.setText(labels.get(i));
-            button.setIconResource(icons.get(index));
+            button.setIconResource(icons.get(i));
             button.setOnClickListener(v -> {
                 dialog.dismiss();
-                handleDialogAction(context, actions.get(index), viewModel, handler);
+                handleDialogAction(context, action, viewModel, handler);
             });
             optionsContainer.addView(button);
         }
@@ -116,8 +119,6 @@ public class SettingsDialogHelper {
                 handler.onSwitchToCloud();
                 break;
             case 2: // Configure Local Folder
-                DirectoryPickerHelper.showDirectoryPicker(context, uri -> viewModel.setLocalUri(uri.toString()), null); // null for externalFolderLauncher, will use internal browsing if possible
-                // Better: pass the launcher if we want to support changing SD card root from this dialog
                 handler.onExternalFolderPickerRequested();
                 break;
             case 4: // Disconnect

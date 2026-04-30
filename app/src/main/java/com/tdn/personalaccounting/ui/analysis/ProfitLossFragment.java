@@ -31,8 +31,11 @@ import com.tdn.personalaccounting.model.CategorySummary;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.CurrencyUtils;
+import com.tdn.personalaccounting.util.ChartColorUtils;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
+import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -44,6 +47,7 @@ public class ProfitLossFragment extends Fragment {
 
     private ProfitLossViewModel viewModel;
     private JournalViewModel journalViewModel;
+    private SettingsViewModel settingsViewModel;
     private PieChart incomePieChart, expensesPieChart;
     private TextView totalNetIncomeValue, savingsRatioValue, savingsRatioDescription, selectedPeriodText;
     private LinearLayout incomeLegend, expensesLegend, detailsContainer;
@@ -59,6 +63,7 @@ public class ProfitLossFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(ProfitLossViewModel.class);
         journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
+        settingsViewModel = new ViewModelProvider(requireActivity()).get(SettingsViewModel.class);
 
         initViews(view);
         setupCharts();
@@ -112,11 +117,17 @@ public class ProfitLossFragment extends Fragment {
         viewModel.getProfitLossData().observe(getViewLifecycleOwner(), data -> {
             if (data != null) {
                 totalNetIncomeValue.setText(formatLargeCurrency(data.netProfit));
+                totalNetIncomeValue.setTextColor(data.netProfit.compareTo(BigDecimal.ZERO) >= 0 ? 
+                        ContextCompat.getColor(requireContext(), R.color.color_income) : 
+                        ContextCompat.getColor(requireContext(), R.color.color_expenses));
                 
                 if (data.income.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal ratio = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 1, RoundingMode.HALF_UP);
                     savingsRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", ratio.floatValue()));
                     savingsRatioDescription.setText("Your savings ratio is " + (ratio.floatValue() > 20 ? "healthy." : "lower than average."));
+                } else {
+                    savingsRatioValue.setText("0.0%");
+                    savingsRatioDescription.setText("No income recorded for this period.");
                 }
                 
                 refreshDetailedBreakdown();
@@ -133,6 +144,16 @@ public class ProfitLossFragment extends Fragment {
             refreshDetailedBreakdown();
         });
 
+        settingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
+            ProfitLossViewModel.ProfitLossData data = viewModel.getProfitLossData().getValue();
+            if (data != null) {
+                totalNetIncomeValue.setText(formatLargeCurrency(data.netProfit));
+                refreshDetailedBreakdown();
+                updateAllocationSection(incomePieChart, incomeLegend, viewModel.getIncomeLedgers().getValue(), true);
+                updateAllocationSection(expensesPieChart, expensesLegend, viewModel.getExpenseLedgers().getValue(), false);
+            }
+        });
+
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
             if (selectedPeriodText != null) {
                 selectedPeriodText.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period));
@@ -147,15 +168,12 @@ public class ProfitLossFragment extends Fragment {
 
         detailsContainer.removeAllViews();
         
-        // Income Section
         addBreakdownCategory(getString(R.string.incomes), "Primary Revenue Sources", 
             data.income, viewModel.getIncomeLedgers().getValue(), R.drawable.ic_trending_up, R.color.primary, R.color.primary_fixed);
         
-        // Expense Section - Following DESIGN.md with tertiary color
         addBreakdownCategory(getString(R.string.expenses_label), "Operational Spend", 
             data.expenses, viewModel.getExpenseLedgers().getValue(), R.drawable.ic_trending_down, R.color.tertiary, R.color.tertiary_fixed);
 
-        // Net Income Completion Card
         addNetIncomeSummaryCard(data.netProfit);
     }
 
@@ -176,10 +194,8 @@ public class ProfitLossFragment extends Fragment {
         icon.setColorFilter(color);
         ((MaterialCardView) cardView.findViewById(R.id.icon_container)).setCardBackgroundColor(bgColor);
         
-        // Net Income doesn't have children list
         cardView.findViewById(R.id.expand_icon).setVisibility(View.GONE);
         
-        // Style total specifically for the completion card
         TextView totalText = cardView.findViewById(R.id.group_total);
         totalText.setTextColor(color);
         totalText.setTextSize(18);
@@ -191,24 +207,36 @@ public class ProfitLossFragment extends Fragment {
         List<PieEntry> entries = new ArrayList<>();
         legend.removeAllViews();
         
-        BigDecimal total = BigDecimal.ZERO;
-        if (list != null) {
-            for (CategorySummary summary : list) total = total.add(summary.getTotalAmount().abs());
+        if (list == null) {
+            chart.clear();
+            chart.setCenterText("");
+            return;
         }
 
-        if (list != null && total.compareTo(BigDecimal.ZERO) > 0) {
-            int[] colors = isIncome ? getIncomeColors() : getExpenseColors();
+        BigDecimal total = BigDecimal.ZERO;
+        List<CategorySummary> activeItems = new ArrayList<>();
+        for (CategorySummary summary : list) {
+            if (summary.getTotalAmount().abs().compareTo(BigDecimal.ZERO) > 0) {
+                total = total.add(summary.getTotalAmount().abs());
+                activeItems.add(summary);
+            }
+        }
+
+        if (!activeItems.isEmpty() && total.compareTo(BigDecimal.ZERO) > 0) {
+            int baseColor = ContextCompat.getColor(requireContext(), isIncome ? R.color.color_income : R.color.color_expenses);
+            boolean isDarkMode = (requireContext().getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) 
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            
+            int[] colors = ChartColorUtils.generateMonochromaticPalette(baseColor, activeItems.size(), isDarkMode);
             int colorIndex = 0;
 
-            for (CategorySummary summary : list) {
+            for (CategorySummary summary : activeItems) {
                 float val = summary.getTotalAmount().abs().floatValue();
-                if (val > 0) {
-                    entries.add(new PieEntry(val, summary.getCategoryName()));
-                    
-                    float pct = (val / total.floatValue()) * 100;
-                    addLegendItem(legend, summary.getCategoryName(), String.format(Locale.getDefault(), "%.0f%%", pct), colors[colorIndex % colors.length]);
-                    colorIndex++;
-                }
+                entries.add(new PieEntry(val, summary.getCategoryName()));
+                
+                float pct = (val / total.floatValue()) * 100;
+                addLegendItem(legend, summary.getCategoryName(), String.format(Locale.getDefault(), "%.0f%%", pct), colors[colorIndex]);
+                colorIndex++;
             }
 
             PieDataSet dataSet = new PieDataSet(entries, "");
@@ -220,6 +248,9 @@ public class ProfitLossFragment extends Fragment {
             chart.setData(data);
             chart.setCenterText(generateCenterSpannable(total));
             chart.invalidate();
+        } else {
+            chart.clear();
+            chart.setCenterText("");
         }
     }
 
@@ -287,41 +318,27 @@ public class ProfitLossFragment extends Fragment {
         detailsContainer.addView(cardView);
     }
 
-    private int[] getIncomeColors() {
-        return new int[]{
-            Color.parseColor("#006b47"), // Emerald
-            Color.parseColor("#4edea3"), // Dark optimized emerald
-            Color.parseColor("#00875a"), // Emerald variant
-            Color.parseColor("#99c4b5")  // Sage
-        };
-    }
-
-    private int[] getExpenseColors() {
-        return new int[]{
-            Color.parseColor("#ba5855"), // Ruby
-            Color.parseColor("#ffb4ab"), // Dark optimized ruby
-            Color.parseColor("#9b403e"), // Deep ruby
-            Color.parseColor("#f9dedc")
-        };
-    }
-
     private String formatLargeCurrency(BigDecimal amount) {
-        if (amount == null) return "$0.00";
-        return String.format(Locale.getDefault(), "$%,.2f", amount.abs());
+        BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        String code = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+        return CurrencyUtils.formatLargeAmount(val.multiply(rate), code);
     }
 
     private String formatCompactCurrency(BigDecimal amount) {
-        if (amount == null) return "$0";
-        if (amount.abs().compareTo(new BigDecimal(1000000)) >= 0) {
-            return String.format(Locale.getDefault(), "$%.1fM", amount.abs().divide(new BigDecimal(1000000), 1, RoundingMode.HALF_UP));
-        } else if (amount.abs().compareTo(new BigDecimal(1000)) >= 0) {
-            return String.format(Locale.getDefault(), "$%.0fK", amount.abs().divide(new BigDecimal(1000), 0, RoundingMode.HALF_UP));
-        }
-        return String.format(Locale.getDefault(), "$%.0f", amount.abs());
+        BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        String code = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+        return CurrencyUtils.formatCompactAmount(val.multiply(rate), code);
     }
 
     private String formatCurrency(BigDecimal amount) {
-        if (amount == null) return "$0.00";
-        return String.format(Locale.getDefault(), "$%,.2f", amount.abs());
+        BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        String code = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+        return CurrencyUtils.formatAmount(val.multiply(rate), code);
     }
 }

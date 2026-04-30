@@ -2,6 +2,8 @@ package com.tdn.personalaccounting.ui;
 
 import android.app.Dialog;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -79,7 +81,9 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
             iconList = DatabaseClient.getInstance(getContext()).getAppDatabase().ledgerIconDao().getAll();
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
-                    iconAdapter = new IconAdapter(requireContext(), iconList, icon -> {});
+                    iconAdapter = new IconAdapter(requireContext(), iconList, icon -> {
+                        updateSaveButtonState();
+                    });
                     iconGrid.setAdapter(iconAdapter);
 
                     if (getArguments() != null) {
@@ -98,12 +102,34 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
                             }
                         }
                     }
+                    updateSaveButtonState();
                 });
             }
         });
 
+        TextWatcher watcher = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                updateSaveButtonState();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        };
+        nameEditText.addTextChangedListener(watcher);
+        typeAutocomplete.addTextChangedListener(watcher);
+
         saveButton.setOnClickListener(v -> saveLedger());
         cancelButton.setOnClickListener(v -> dismiss());
+        updateSaveButtonState();
+    }
+
+    private void updateSaveButtonState() {
+        String name = nameEditText.getText().toString().trim();
+        String typeStr = typeAutocomplete.getText().toString();
+        Object selectedItem = iconAdapter != null ? iconAdapter.getSelectedItem() : null;
+        
+        boolean isValid = !name.isEmpty() && !typeStr.isEmpty() && selectedItem != null;
+        saveButton.setEnabled(isValid);
+        saveButton.setAlpha(isValid ? 1.0f : 0.5f);
     }
 
     @Override
@@ -135,6 +161,7 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
                     if (icon != null && iconAdapter != null) {
                         iconAdapter.setSelectedIcon(icon.getName());
                     }
+                    updateSaveButtonState();
                 });
             }
         });

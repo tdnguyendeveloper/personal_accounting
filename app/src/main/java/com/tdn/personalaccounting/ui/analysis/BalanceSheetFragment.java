@@ -31,8 +31,11 @@ import com.tdn.personalaccounting.model.LedgerWithBalance;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.CurrencyUtils;
+import com.tdn.personalaccounting.util.ChartColorUtils;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
+import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -45,6 +48,7 @@ public class BalanceSheetFragment extends Fragment {
 
     private BalanceSheetViewModel mViewModel;
     private JournalViewModel mJournalViewModel;
+    private SettingsViewModel mSettingsViewModel;
     private PieChart mAssetsPieChart, mLiabilitiesPieChart;
     private LinearLayout mAssetsLegend, mLiabilitiesLegend, mDetailsContainer;
     private TextView mTotalNetWorthValue, mNetWorthTrendText, mRatioValue, mRatioDescription, mSelectedPeriodText;
@@ -62,6 +66,7 @@ public class BalanceSheetFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         mViewModel = new ViewModelProvider(requireActivity()).get(BalanceSheetViewModel.class);
         mJournalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
+        mSettingsViewModel = new ViewModelProvider(requireActivity()).get(SettingsViewModel.class);
 
         initViews(view);
         setupCharts();
@@ -119,6 +124,17 @@ public class BalanceSheetFragment extends Fragment {
         mViewModel.getBalanceSheetData().observe(getViewLifecycleOwner(), data -> {
             if (data != null) {
                 mTotalNetWorthValue.setText(formatLargeCurrency(data.totalEquity));
+                
+                int color;
+                if (data.totalEquity.compareTo(BigDecimal.ZERO) > 0) {
+                    color = ContextCompat.getColor(requireContext(), R.color.color_assets);
+                } else if (data.totalEquity.compareTo(BigDecimal.ZERO) < 0) {
+                    color = ContextCompat.getColor(requireContext(), R.color.color_liabilities);
+                } else {
+                    color = ContextCompat.getColor(requireContext(), R.color.on_surface);
+                }
+                mTotalNetWorthValue.setTextColor(color);
+
                 updateNetWorthTrend();
                 updateDetailedBreakdown(data);
                 
@@ -145,6 +161,16 @@ public class BalanceSheetFragment extends Fragment {
                 String asOfDate = new java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(end);
                 mSelectedPeriodText.setText(getString(R.string.as_of, asOfDate));
                 mViewModel.setSnapshotDate(end);
+            }
+        });
+
+        mSettingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
+            BalanceSheetViewModel.BalanceSheetData data = mViewModel.getBalanceSheetData().getValue();
+            if (data != null) {
+                mTotalNetWorthValue.setText(formatLargeCurrency(data.totalEquity));
+                updateDetailedBreakdown(data);
+                updateAllocationSection(mAssetsPieChart, mAssetsLegend, data.assetLedgersForChart, true);
+                updateAllocationSection(mLiabilitiesPieChart, mLiabilitiesLegend, data.liabilityLedgersForChart, false);
             }
         });
     }
@@ -181,28 +207,39 @@ public class BalanceSheetFragment extends Fragment {
         List<PieEntry> entries = new ArrayList<>();
         legend.removeAllViews();
         
+        if (list == null) {
+            chart.clear();
+            chart.setCenterText("");
+            return;
+        }
+
         BigDecimal netTotal = BigDecimal.ZERO;
         BigDecimal magnitudeTotal = BigDecimal.ZERO;
-        if (list != null) {
-            for (LedgerWithBalance ledger : list) {
-                netTotal = netTotal.add(ledger.balance);
+        List<LedgerWithBalance> activeLedgers = new ArrayList<>();
+
+        for (LedgerWithBalance ledger : list) {
+            netTotal = netTotal.add(ledger.balance);
+            if (ledger.balance.compareTo(BigDecimal.ZERO) != 0) {
                 magnitudeTotal = magnitudeTotal.add(ledger.balance.abs());
+                activeLedgers.add(ledger);
             }
         }
 
-        if (list != null && magnitudeTotal.compareTo(BigDecimal.ZERO) > 0) {
-            int[] colors = isAsset ? getAssetColors() : getLiabilityColors();
+        if (!activeLedgers.isEmpty() && magnitudeTotal.compareTo(BigDecimal.ZERO) > 0) {
+            int baseColor = ContextCompat.getColor(requireContext(), isAsset ? R.color.color_assets : R.color.color_liabilities);
+            boolean isDarkMode = (requireContext().getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) 
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            
+            int[] colors = ChartColorUtils.generateMonochromaticPalette(baseColor, activeLedgers.size(), isDarkMode);
             int colorIndex = 0;
 
-            for (LedgerWithBalance ledger : list) {
-                if (ledger.balance.compareTo(BigDecimal.ZERO) != 0) {
-                    float val = ledger.balance.abs().floatValue();
-                    entries.add(new PieEntry(val, ledger.translatedName));
-                    
-                    float pct = (val / magnitudeTotal.floatValue()) * 100;
-                    addLegendItem(legend, ledger.translatedName, String.format(Locale.getDefault(), "%.0f%%", pct), colors[colorIndex % colors.length]);
-                    colorIndex++;
-                }
+            for (LedgerWithBalance ledger : activeLedgers) {
+                float val = ledger.balance.abs().floatValue();
+                entries.add(new PieEntry(val, ledger.translatedName));
+                
+                float pct = (val / magnitudeTotal.floatValue()) * 100;
+                addLegendItem(legend, ledger.translatedName, String.format(Locale.getDefault(), "%.0f%%", pct), colors[colorIndex]);
+                colorIndex++;
             }
 
             PieDataSet dataSet = new PieDataSet(entries, "");
@@ -244,7 +281,6 @@ public class BalanceSheetFragment extends Fragment {
     private void updateDetailedBreakdown(BalanceSheetViewModel.BalanceSheetData data) {
         mDetailsContainer.removeAllViews();
         
-        // Assets Section
         addBreakdownCategory(getString(R.string.current_assets), "Cash & Liquid Equivalents", 
             data.currentAssetsSubtotal, data.currentAssetLedgers,
             R.drawable.ic_ledger_balance, R.color.secondary, R.color.secondary_container);
@@ -253,19 +289,30 @@ public class BalanceSheetFragment extends Fragment {
             data.fixedAssetsSubtotal, data.fixedAssetLedgers,
             R.drawable.ic_assessment_black_24dp, R.color.secondary, R.color.secondary_container);
         
-        // Liabilities Section
         addBreakdownCategory(getString(R.string.current_liabilities), "Payable within 1 year", 
             data.currentLiabilitiesSubtotal, data.currentLiabilityLedgers,
-            R.drawable.ic_credit_card, R.color.color_liabilities_slate, R.color.surface_container_highest);
+            R.drawable.ic_credit_card, R.color.liabilities_slate, R.color.surface_container_highest);
         
         addBreakdownCategory(getString(R.string.long_term_liabilities), "Mortgages & Loans", 
             data.longTermLiabilitiesSubtotal, data.longTermLiabilityLedgers,
-            R.drawable.ic_ledger_balance, R.color.color_liabilities_slate, R.color.surface_container_highest);
+            R.drawable.ic_ledger_balance, R.color.liabilities_slate, R.color.surface_container_highest);
         
-        // Equity Section
+        int equityColor;
+        int equityBg;
+        if (data.totalEquity.compareTo(BigDecimal.ZERO) > 0) {
+            equityColor = R.color.secondary;
+            equityBg = R.color.secondary_container;
+        } else if (data.totalEquity.compareTo(BigDecimal.ZERO) < 0) {
+            equityColor = R.color.liabilities_slate;
+            equityBg = R.color.surface_container_highest;
+        } else {
+            equityColor = R.color.on_surface;
+            equityBg = R.color.surface_container_low;
+        }
+
         addBreakdownCategory(getString(R.string.equity), "Retained Earnings & Capital", 
             data.totalEquity, data.equityLedgers,
-            R.drawable.ic_assessment_black_24dp, R.color.primary, R.color.primary_fixed);
+            R.drawable.ic_assessment_black_24dp, equityColor, equityBg);
     }
 
     private void addBreakdownCategory(String title, String subtitle, BigDecimal amount, List<LedgerWithBalance> ledgers, int iconRes, int colorRes, int bgColorRes) {
@@ -294,7 +341,6 @@ public class BalanceSheetFragment extends Fragment {
                 ImageView ledgerIcon = ledgerItem.findViewById(R.id.ledger_icon);
                 if (ledgerIcon != null) {
                     ledgerIcon.setColorFilter(ContextCompat.getColor(requireContext(), colorRes));
-                    // Try to load custom icon if available
                     String svgPath = (ledger.icon != null) ? ledger.icon.getSvgPath() : null;
                     int resId = (ledger.icon != null) ? ledger.icon.getResId() : R.drawable.ic_account_circle;
                     ledgerIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, ContextCompat.getColor(requireContext(), colorRes)));
@@ -314,45 +360,27 @@ public class BalanceSheetFragment extends Fragment {
         mDetailsContainer.addView(cardView);
     }
 
-    private int[] getAssetColors() {
-        return new int[]{
-            Color.parseColor("#D97706"), // Amber (Base)
-            Color.parseColor("#ffb86c"), // Dark optimized amber
-            Color.parseColor("#B45309"), // Deep amber
-            Color.parseColor("#F59E0B")
-        };
-    }
-
-    private int[] getLiabilityColors() {
-        return new int[]{
-            Color.parseColor("#334155"), // Slate (Base)
-            Color.parseColor("#a3b3cc"), // Dark optimized slate
-            Color.parseColor("#1E293B"), // Deep slate
-            Color.parseColor("#475569")
-        };
-    }
-
     private String formatLargeCurrency(BigDecimal amount) {
-        if (amount == null) return "$0.00";
-        String sign = amount.compareTo(BigDecimal.ZERO) < 0 ? "-" : "";
-        return String.format(Locale.getDefault(), "%s$%,.2f", sign, amount.abs());
+        BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
+        String code = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+        return CurrencyUtils.formatLargeAmount(val.multiply(rate), code);
     }
 
     private String formatCompactCurrency(BigDecimal amount) {
-        if (amount == null) return "$0";
-        String sign = amount.compareTo(BigDecimal.ZERO) < 0 ? "-" : "";
-        BigDecimal absAmount = amount.abs();
-        if (absAmount.compareTo(new BigDecimal(1000000)) >= 0) {
-            return String.format(Locale.getDefault(), "%s$%.1fM", sign, absAmount.divide(new BigDecimal(1000000), 1, RoundingMode.HALF_UP));
-        } else if (absAmount.compareTo(new BigDecimal(1000)) >= 0) {
-            return String.format(Locale.getDefault(), "%s$%.0fK", sign, absAmount.divide(new BigDecimal(1000), 0, RoundingMode.HALF_UP));
-        }
-        return String.format(Locale.getDefault(), "%s$%.0f", sign, absAmount);
+        BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
+        String code = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+        return CurrencyUtils.formatCompactAmount(val.multiply(rate), code);
     }
 
     private String formatCurrency(BigDecimal amount) {
-        if (amount == null) return "$0.00";
-        String sign = amount.compareTo(BigDecimal.ZERO) < 0 ? "-" : "";
-        return String.format(Locale.getDefault(), "%s$%,.2f", sign, amount.abs());
+        BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
+        String code = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+        return CurrencyUtils.formatAmount(val.multiply(rate), code);
     }
 }

@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -34,7 +35,8 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
+        // Use activity scope to share VM state across fragments
+        mViewModel = new ViewModelProvider(requireActivity()).get(SettingsViewModel.class);
         mBackupRestoreManager = new BackupRestoreManager(requireContext(), new BackupRestoreHandler(requireContext(), this));
         setupActivityLaunchers();
     }
@@ -75,13 +77,18 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         
-        SettingsSectionHelper.setupAccountPreferences(view, mViewModel, getViewLifecycleOwner(), () -> {
-            Intent intent = new Intent(requireContext(), ManageLedgersActivity.class);
-            startActivity(intent);
-        }, () -> {
-            Intent intent = new Intent(requireContext(), ManageCategoriesActivity.class);
-            startActivity(intent);
-        });
+        SettingsSectionHelper.setupAccountPreferences(view, mViewModel, getViewLifecycleOwner(),
+            () -> {
+                Intent intent = new Intent(requireContext(), ManageLedgersActivity.class);
+                startActivity(intent);
+            }, 
+            () -> {
+                Intent intent = new Intent(requireContext(), ManageCategoriesActivity.class);
+                startActivity(intent);
+            }
+        );
+
+        setupProfileCard(view);
         
         SettingsSectionHelper.setupSystemSettings(view, mViewModel, getViewLifecycleOwner(), () -> {
             mViewModel.toggleLanguage();
@@ -93,8 +100,48 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
             v -> SettingsDialogHelper.showConfigureStorageDialog(requireContext(), mViewModel, this, mBackupRestoreManager),
             dataProtectionStatus);
 
-        view.findViewById(R.id.btn_edit_profile).setOnClickListener(v -> android.widget.Toast.makeText(requireContext(), "Edit Profile clicked", android.widget.Toast.LENGTH_SHORT).show());
         view.findViewById(R.id.btn_sign_out).setOnClickListener(v -> android.widget.Toast.makeText(requireContext(), R.string.sign_out, android.widget.Toast.LENGTH_SHORT).show());
+    }
+
+    private void setupProfileCard(View view) {
+        mViewModel.getCurrentProfile().observe(getViewLifecycleOwner(), name -> {
+            TextView nameTv = view.findViewById(R.id.user_name);
+            if (nameTv != null) nameTv.setText(name);
+        });
+
+        mViewModel.getProfileDescription().observe(getViewLifecycleOwner(), desc -> {
+            TextView descTv = view.findViewById(R.id.profile_tier);
+            if (descTv != null) descTv.setText(desc);
+        });
+
+        mViewModel.getProfileIcon().observe(getViewLifecycleOwner(), iconName -> {
+            ImageView iconIv = view.findViewById(R.id.profile_image);
+            if (iconIv != null && iconName != null) {
+                int resId = requireContext().getResources().getIdentifier(iconName, "drawable", requireContext().getPackageName());
+                if (resId != 0) {
+                    iconIv.setImageResource(resId);
+                } else {
+                    iconIv.setImageResource(R.drawable.ic_account_circle);
+                }
+            }
+        });
+
+        // Use the ID assigned in the <include> tag in fragment_settings.xml
+        View profileCard = view.findViewById(R.id.profile_card_header);
+        if (profileCard == null) {
+            // Fallback to internal ID if header ID is not used
+            profileCard = view.findViewById(R.id.profile_card);
+        }
+
+        if (profileCard != null) {
+            profileCard.setOnClickListener(v -> showProfileManagement());
+        }
+    }
+
+    private void showProfileManagement() {
+        ProfileManagementDialog dialog = ProfileManagementDialog.newInstance(true);
+        dialog.setViewModel(mViewModel);
+        dialog.show(getChildFragmentManager(), "PROFILE_MGMT");
     }
 
     @Override public void onSwitchToCloud() { navigateToCloudConfig(); }

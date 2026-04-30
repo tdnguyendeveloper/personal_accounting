@@ -23,16 +23,17 @@ import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
+import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public class TransactionListFragment extends Fragment {
 
     private JournalViewModel journalViewModel;
     private LedgerViewModel ledgerViewModel;
+    private SettingsViewModel settingsViewModel;
     private TransactionWithJournalEntriesAdapter adapter;
     
     private TextView totalInflowValue, totalOutflowValue;
@@ -50,6 +51,7 @@ public class TransactionListFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
+        settingsViewModel = new ViewModelProvider(requireActivity()).get(SettingsViewModel.class);
         ledgerViewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
 
         initViews(view);
@@ -104,6 +106,18 @@ public class TransactionListFragment extends Fragment {
 
         journalViewModel.getPrevIncome().observe(getViewLifecycleOwner(), prev -> updateInflowTrend());
         journalViewModel.getPrevExpenses().observe(getViewLifecycleOwner(), prev -> updateOutflowTrend());
+
+        settingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
+            if (adapter != null) {
+                adapter.setReportingContext(context.rate, context.currencyCode);
+            }
+            if (journalViewModel.getIncome().getValue() != null) {
+                totalInflowValue.setText(formatCurrency(journalViewModel.getIncome().getValue()));
+            }
+            if (journalViewModel.getExpenses().getValue() != null) {
+                totalOutflowValue.setText(formatCurrency(journalViewModel.getExpenses().getValue()));
+            }
+        });
     }
 
     private void updateInflowTrend() {
@@ -159,7 +173,11 @@ public class TransactionListFragment extends Fragment {
     }
 
     private String formatCurrency(BigDecimal amount) {
-        return String.format(Locale.getDefault(), "$%,.2f", amount);
+        BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        String code = context != null ? context.currencyCode : "USD";
+        BigDecimal repRate = context != null ? context.rate : BigDecimal.ONE;
+        return com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(val.multiply(repRate), code);
     }
 
     private void setupSwipeToDelete(RecyclerView recyclerView) {

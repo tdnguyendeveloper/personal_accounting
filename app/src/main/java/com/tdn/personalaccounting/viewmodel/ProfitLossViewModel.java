@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.util.DateRangeUtil;
@@ -37,6 +38,7 @@ public class ProfitLossViewModel extends AndroidViewModel {
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<String> selectedModeLabel = new MutableLiveData<>();
+    private final LiveData<AppDatabase> dbObservable;
 
     private final LiveData<ProfitLossData> profitLossData;
     private final LiveData<ProfitLossData> thisMonthProfitLossData;
@@ -52,28 +54,34 @@ public class ProfitLossViewModel extends AndroidViewModel {
     public ProfitLossViewModel(@NonNull Application application) {
         super(application);
         this.application = application;
+        dbObservable = DatabaseClient.getInstance(application).getDbObservable();
 
         currentLocale.setValue(Locale.getDefault().getLanguage());
+        
         profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
-        thisMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH);
-        lastMonthProfitLossData = getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH);
+        thisMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH));
+        lastMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH));
 
-        incomeLedgers = Transformations.switchMap(selectedPeriod, p ->
+        incomeLedgers = Transformations.switchMap(dbObservable, db -> 
+            Transformations.switchMap(selectedPeriod, p ->
                 Transformations.switchMap(currentLocale, locale -> {
                     Date start = DateRangeUtil.getStartDate(application, p);
                     Date end = DateRangeUtil.getEndDate(application, p);
-                    return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                    return db.transactionDao()
                             .getCategorySummaryBetween(start, end, Ledger.LedgerType.INCOME, locale);
                 })
+            )
         );
 
-        expenseLedgers = Transformations.switchMap(selectedPeriod, p ->
+        expenseLedgers = Transformations.switchMap(dbObservable, db ->
+            Transformations.switchMap(selectedPeriod, p ->
                 Transformations.switchMap(currentLocale, locale -> {
                     Date start = DateRangeUtil.getStartDate(application, p);
                     Date end = DateRangeUtil.getEndDate(application, p);
-                    return DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
+                    return db.transactionDao()
                             .getCategorySummaryBetween(start, end, Ledger.LedgerType.EXPENSE, locale);
                 })
+            )
         );
 
         // Savings Ratio: Net Profit / Total Income
@@ -101,39 +109,43 @@ public class ProfitLossViewModel extends AndroidViewModel {
     }
 
     public final LiveData<ProfitLossData> getProfitLossDataForPeriod(String p) {
-        MediatorLiveData<ProfitLossData> mediator = new MediatorLiveData<>();
+        return Transformations.switchMap(dbObservable, db -> {
+            MediatorLiveData<ProfitLossData> mediator = new MediatorLiveData<>();
+            // Immediately set zero to avoid showing stale data from previous DB
+            mediator.setValue(new ProfitLossData(BigDecimal.ZERO, BigDecimal.ZERO));
 
-        // Handle millisecond range format used by FinancialFilterController
-        Date start, end;
-        if (p != null && p.contains("-")) {
-            String[] dates = p.split("-");
-            try {
-                start = new Date(Long.parseLong(dates[0]));
-                end = new Date(Long.parseLong(dates[1]));
-            } catch (NumberFormatException e) {
+            // Handle millisecond range format used by FinancialFilterController
+            Date start, end;
+            if (p != null && p.contains("-")) {
+                String[] dates = p.split("-");
+                try {
+                    start = new Date(Long.parseLong(dates[0]));
+                    end = new Date(Long.parseLong(dates[1]));
+                } catch (NumberFormatException e) {
+                    start = DateRangeUtil.getStartDate(application, p);
+                    end = DateRangeUtil.getEndDate(application, p);
+                }
+            } else {
                 start = DateRangeUtil.getStartDate(application, p);
                 end = DateRangeUtil.getEndDate(application, p);
             }
-        } else {
-            start = DateRangeUtil.getStartDate(application, p);
-            end = DateRangeUtil.getEndDate(application, p);
-        }
 
-        LiveData<BigDecimal> incomeSource = DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
-        LiveData<BigDecimal> expensesSource = DatabaseClient.getInstance(application).getAppDatabase().transactionDao()
-                .getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
+            LiveData<BigDecimal> incomeSource = db.transactionDao()
+                    .getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
+            LiveData<BigDecimal> expensesSource = db.transactionDao()
+                    .getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
 
-        Runnable update = () -> {
-            BigDecimal inc = incomeSource.getValue();
-            BigDecimal exp = expensesSource.getValue();
-            mediator.setValue(new ProfitLossData(inc, exp));
-        };
+            Runnable update = () -> {
+                BigDecimal inc = incomeSource.getValue();
+                BigDecimal exp = expensesSource.getValue();
+                mediator.setValue(new ProfitLossData(inc, exp));
+            };
 
-        mediator.addSource(incomeSource, v -> update.run());
-        mediator.addSource(expensesSource, v -> update.run());
+            mediator.addSource(incomeSource, v -> update.run());
+            mediator.addSource(expensesSource, v -> update.run());
 
-        return mediator;
+            return mediator;
+        });
     }
 
     public void selectPeriod(String p, String modeLabel) {

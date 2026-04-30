@@ -10,6 +10,7 @@ import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.model.CategoryWithTranslation;
+import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.repository.entity.Category;
@@ -29,6 +30,7 @@ public class AddTransactionViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final MutableLiveData<TransactionType> currentTransactionType = new MutableLiveData<>(TransactionType.EXPENSE);
+    private final LiveData<AppDatabase> dbObservable;
     private final LiveData<List<LedgerWithTranslation>> ledgerList;
     private final LiveData<List<CategoryWithTranslation>> categoryList;
     private final MutableLiveData<Boolean> transactionSaved = new MutableLiveData<>();
@@ -37,19 +39,40 @@ public class AddTransactionViewModel extends AndroidViewModel {
     private final MutableLiveData<LedgerWithTranslation> selectedCreditLedger = new MutableLiveData<>();
     private final MutableLiveData<CategoryWithTranslation> selectedCategory = new MutableLiveData<>();
     private final MutableLiveData<Date> selectedDate = new MutableLiveData<>(new Date());
+    private final MutableLiveData<String> selectedCurrency = new MutableLiveData<>();
+    private final MutableLiveData<BigDecimal> exchangeRate = new MutableLiveData<>(BigDecimal.ONE);
 
     public AddTransactionViewModel(@NonNull Application application) {
         super(application);
+        dbObservable = DatabaseClient.getInstance(application).getDbObservable();
         currentLocale.setValue(Locale.getDefault().getLanguage());
 
-        ledgerList = Transformations.switchMap(currentLocale, locale ->
-                DatabaseClient.getInstance(application).getAppDatabase().ledgerDao().getAllWithTranslation(locale));
+        android.content.SharedPreferences prefs = application.getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
+        String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
+        selectedCurrency.setValue(displayCurrency);
 
-        categoryList = Transformations.switchMap(currentLocale, locale ->
+        ledgerList = Transformations.switchMap(dbObservable, db -> 
+            Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale))
+        );
+
+        categoryList = Transformations.switchMap(dbObservable, db ->
+            Transformations.switchMap(currentLocale, locale ->
                 Transformations.switchMap(currentTransactionType, type -> {
                     Category.CategoryType categoryType = mapTransactionTypeToCategoryType(type);
-                    return DatabaseClient.getInstance(application).getAppDatabase().categoryDao().getByTypeWithTranslation(locale, categoryType);
-                }));
+                    return db.categoryDao().getByTypeWithTranslation(locale, categoryType);
+                }))
+        );
+
+        // Fetch initial exchange rate when DB is ready
+        dbObservable.observeForever(new androidx.lifecycle.Observer<>() {
+            @Override
+            public void onChanged(AppDatabase db) {
+                if (db != null) {
+                    updateDefaultExchangeRate(selectedCurrency.getValue());
+                    dbObservable.removeObserver(this);
+                }
+            }
+        });
     }
 
     private Category.CategoryType mapTransactionTypeToCategoryType(TransactionType type) {
@@ -95,6 +118,14 @@ public class AddTransactionViewModel extends AndroidViewModel {
         return selectedDate;
     }
 
+    public MutableLiveData<String> getSelectedCurrency() {
+        return selectedCurrency;
+    }
+
+    public MutableLiveData<BigDecimal> getExchangeRate() {
+        return exchangeRate;
+    }
+
     public void selectDebitLedger(LedgerWithTranslation ledger) {
         selectedDebitLedger.setValue(ledger);
     }
@@ -111,50 +142,123 @@ public class AddTransactionViewModel extends AndroidViewModel {
         selectedDate.setValue(date);
     }
 
+    public void selectCurrency(String currency) {
+        selectedCurrency.setValue(currency);
+        // Ensure we have a DB before fetching rate
+        AppDatabase db = dbObservable.getValue();
+        if (db != null) {
+            updateDefaultExchangeRate(currency);
+        } else {
+            // Queue it for when DB is ready
+            dbObservable.observeForever(new androidx.lifecycle.Observer<AppDatabase>() {
+                @Override
+                public void onChanged(AppDatabase appDatabase) {
+                    if (appDatabase != null) {
+                        updateDefaultExchangeRate(currency);
+                        dbObservable.removeObserver(this);
+                    }
+                }
+            });
+        }
+    }
+
+    private void updateDefaultExchangeRate(String transactionCurrency) {
+        AppDatabase db = dbObservable.getValue();
+        if (db == null) return;
+        
+        android.content.SharedPreferences prefs = getApplication().getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
+        String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
+        
+        if (transactionCurrency.equals(displayCurrency)) {
+            exchangeRate.setValue(BigDecimal.ONE);
+        } else {
+            CompletableFuture.runAsync(() -> {
+                // Calculate rate: 1 Transaction = X Display
+                com.tdn.personalaccounting.repository.entity.ExchangeRate displayRateEntity = db.exchangeRateDao().getByCurrency(displayCurrency);
+                com.tdn.personalaccounting.repository.entity.ExchangeRate transRateEntity = db.exchangeRateDao().getByCurrency(transactionCurrency);
+                
+                BigDecimal fToD = (displayRateEntity != null) ? displayRateEntity.getRate() : BigDecimal.ONE;
+                BigDecimal fToT = (transRateEntity != null) ? transRateEntity.getRate() : BigDecimal.ONE;
+                
+                // Rate = fToD / fToT
+                BigDecimal rate = fToD.divide(fToT, 6, java.math.RoundingMode.HALF_UP);
+                exchangeRate.postValue(rate);
+            });
+        }
+    }
+
+    public void setExchangeRate(BigDecimal rate) {
+        exchangeRate.setValue(rate);
+    }
+
     public void saveTransaction(long transactionId, String description, String amount, Date date, TransactionType type) {
+        saveTransaction(transactionId, description, amount, date, type, selectedCurrency.getValue(), exchangeRate.getValue());
+    }
+
+    public void saveTransaction(long transactionId, String description, String amount, Date date, TransactionType type, String currency, BigDecimal uiRate) {
         LedgerWithTranslation debit = selectedDebitLedger.getValue();
         LedgerWithTranslation credit = selectedCreditLedger.getValue();
         CategoryWithTranslation category = selectedCategory.getValue();
+        AppDatabase db = dbObservable.getValue();
 
-        if (debit == null || credit == null || amount == null || amount.isEmpty()) {
+        if (debit == null || credit == null || amount == null || amount.isEmpty() || db == null) {
             return;
         }
 
         CompletableFuture.runAsync(() -> {
-            GeneralLedger generalLedger = new GeneralLedger(DatabaseClient.getInstance(getApplication()).getAppDatabase());
+            android.content.SharedPreferences prefs = getApplication().getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
+            String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
+            BigDecimal originalAmount = new BigDecimal(amount);
+            
+            // 1. Convert Original (Transaction Currency) to Display Currency
+            BigDecimal amountInDisplay = originalAmount.multiply(uiRate != null ? uiRate : BigDecimal.ONE);
+            
+            // 2. Convert Display Currency to Functional Currency
+            com.tdn.personalaccounting.repository.entity.ExchangeRate displayRateEntity = db.exchangeRateDao().getByCurrency(displayCurrency);
+            BigDecimal fToD = (displayRateEntity != null) ? displayRateEntity.getRate() : BigDecimal.ONE;
+            
+            BigDecimal baseAmount = amountInDisplay.divide(fToD, 4, java.math.RoundingMode.HALF_UP);
+            
+            // 3. Final effective rate (Functional / Transaction) for DB storage
+            BigDecimal effectiveRate = amountInDisplay.divide(originalAmount.compareTo(BigDecimal.ZERO) != 0 ? originalAmount : BigDecimal.ONE, 8, java.math.RoundingMode.HALF_UP)
+                                         .divide(fToD, 8, java.math.RoundingMode.HALF_UP);
+
+            GeneralLedger generalLedger = new GeneralLedger(db);
             ArrayList<JournalEntry> entries = new ArrayList<>();
-            BigDecimal val = new BigDecimal(amount);
-            entries.add(new JournalEntry(debit.ledger.getId(), 0, JournalEntry.EntryType.DEBIT, val));
-            entries.add(new JournalEntry(credit.ledger.getId(), 0, JournalEntry.EntryType.CREDIT, val));
+            entries.add(new JournalEntry(debit.ledger.getId(), 0, JournalEntry.EntryType.DEBIT, baseAmount));
+            entries.add(new JournalEntry(credit.ledger.getId(), 0, JournalEntry.EntryType.CREDIT, baseAmount));
 
             Long catId = (category != null) ? category.category.getId() : null;
 
             if (transactionId == -1) {
-                generalLedger.addTransaction(description, entries, date, catId, type);
+                generalLedger.addTransaction(description, entries, date, catId, type, com.tdn.personalaccounting.repository.entity.TransactionStatus.CLEARED, currency, effectiveRate, originalAmount);
             } else {
-                generalLedger.updateTransaction(transactionId, description, entries, date, catId, type);
+                generalLedger.updateTransaction(transactionId, description, entries, date, catId, type, com.tdn.personalaccounting.repository.entity.TransactionStatus.CLEARED, currency, effectiveRate, originalAmount);
             }
             transactionSaved.postValue(true);
         });
     }
 
     public void addNewCategory(String defaultName, String iconResName, String colorHex, Map<String, String> translations) {
+        AppDatabase db = dbObservable.getValue();
+        if (db == null) return;
+
         CompletableFuture.runAsync(() -> {
             TransactionType currentType = currentTransactionType.getValue();
             Category.CategoryType categoryType = mapTransactionTypeToCategoryType(currentType != null ? currentType : TransactionType.EXPENSE);
             Category category = new Category(defaultName, iconResName, colorHex, categoryType);
-            long id = DatabaseClient.getInstance(getApplication()).getAppDatabase().categoryDao().insert(category);
+            long id = db.categoryDao().insert(category);
 
             for (Map.Entry<String, String> entry : translations.entrySet()) {
                 if (entry.getValue() != null && !entry.getValue().trim().isEmpty()) {
                     CategoryTranslation translation = new CategoryTranslation(id, entry.getKey(), entry.getValue().trim());
-                    DatabaseClient.getInstance(getApplication()).getAppDatabase().categoryTranslationDao().insert(translation);
+                    db.categoryTranslationDao().insert(translation);
                 }
             }
             String locale = currentLocale.getValue();
             if (locale != null && !translations.containsKey(locale)) {
                 CategoryTranslation translation = new CategoryTranslation(id, locale, defaultName);
-                DatabaseClient.getInstance(getApplication()).getAppDatabase().categoryTranslationDao().insert(translation);
+                db.categoryTranslationDao().insert(translation);
             }
         });
     }

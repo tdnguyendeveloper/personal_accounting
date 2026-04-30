@@ -63,12 +63,15 @@ public class CategoryAdapter extends ListAdapter<CategoryWithTranslation, Catego
 
     private int getThemeColorForCategory(android.content.Context context, Category.CategoryType type) {
         int colorRes;
+        if (type == null) {
+            return ContextCompat.getColor(context, R.color.primary);
+        }
         switch (type) {
             case INCOME:
                 colorRes = R.color.color_income;
                 break;
             case TRANSFER:
-                colorRes = R.color.primary;
+                colorRes = R.color.color_assets;
                 break;
             case EXPENSE:
             default:

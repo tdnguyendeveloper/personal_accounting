@@ -4,7 +4,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LifecycleOwner;
 
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -15,11 +14,20 @@ import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 public class SettingsSectionHelper {
 
     public static void setupAccountPreferences(View root, SettingsViewModel viewModel, LifecycleOwner lifecycleOwner, Runnable onManageLedgersClicked, Runnable onManageCategoriesClicked) {
-        setupSettingItem(root.findViewById(R.id.setting_currency), R.drawable.ic_currency, R.string.currency, R.string.currency_usd);
-        setupSettingItem(root.findViewById(R.id.setting_timezone), R.drawable.ic_calendar_today, R.string.timezone, R.string.timezone_est);
+        View currencyView = root.findViewById(R.id.setting_currency);
+        setupSettingItem(currencyView, R.drawable.ic_currency, R.string.currency, "");
+        
+        viewModel.getDefaultCurrency().observe(lifecycleOwner, currency -> {
+            TextView valueView = currencyView.findViewById(R.id.item_value);
+            valueView.setText(currency);
+            valueView.setVisibility(View.VISIBLE);
+        });
+
+        currencyView.setOnClickListener(v -> showCurrencySelector(root.getContext(), viewModel));
 
         View manageLedgersView = root.findViewById(R.id.setting_manage_ledgers);
-        setupSettingItem(manageLedgersView, R.drawable.ic_book_black_24dp, R.string.manage_ledgers, R.string.all_accounts);
+        setupSettingItem(manageLedgersView, R.drawable.ic_book_black_24dp, R.string.manage_ledgers, "");
+        manageLedgersView.findViewById(R.id.item_value).setVisibility(View.GONE);
         manageLedgersView.setOnClickListener(v -> onManageLedgersClicked.run());
 
         View manageCategoriesView = root.findViewById(R.id.setting_manage_categories);
@@ -79,17 +87,10 @@ public class SettingsSectionHelper {
             String localUri = viewModel.getLocalUri().getValue();
             dataProtectionStatus.setText(localUri != null ? context.getString(R.string.label_custom_folder) : context.getString(R.string.label_default_folder));
         }
-        dataProtectionStatus.setTextColor(ContextCompat.getColor(context, R.color.primary));
-    }
-
-    private static void setupSettingItem(View itemView, int iconRes, int titleRes, int valueRes) {
-        if (itemView == null) return;
-        ((ImageView) itemView.findViewById(R.id.item_icon)).setImageResource(iconRes);
-        ((TextView) itemView.findViewById(R.id.item_title)).setText(titleRes);
-        if (valueRes != 0) {
-            ((TextView) itemView.findViewById(R.id.item_value)).setText(valueRes);
-        } else {
-            ((TextView) itemView.findViewById(R.id.item_value)).setText("");
+        
+        android.util.TypedValue typedValue = new android.util.TypedValue();
+        if (context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)) {
+            dataProtectionStatus.setTextColor(typedValue.data);
         }
     }
 
@@ -97,12 +98,60 @@ public class SettingsSectionHelper {
         if (itemView == null) return;
         ((ImageView) itemView.findViewById(R.id.item_icon)).setImageResource(iconRes);
         ((TextView) itemView.findViewById(R.id.item_title)).setText(titleRes);
-        ((TextView) itemView.findViewById(R.id.item_value)).setText(value);
+        TextView valueView = itemView.findViewById(R.id.item_value);
+        if (value != null && !value.isEmpty()) {
+            valueView.setText(value);
+            valueView.setVisibility(View.VISIBLE);
+        } else {
+            valueView.setVisibility(View.GONE);
+        }
     }
 
     private static void setupSwitchItem(View itemView, int iconRes, int titleRes) {
         if (itemView == null) return;
         ((ImageView) itemView.findViewById(R.id.item_icon)).setImageResource(iconRes);
         ((TextView) itemView.findViewById(R.id.item_title)).setText(titleRes);
+    }
+
+    private static void showCurrencySelector(android.content.Context context, SettingsViewModel viewModel) {
+        String currentCurrency = viewModel.getDefaultCurrency().getValue();
+        if (currentCurrency == null) currentCurrency = "USD";
+        
+        final String oldCurrency = currentCurrency;
+        SelectCurrencyBottomSheet bottomSheet = SelectCurrencyBottomSheet.newInstance(oldCurrency);
+        bottomSheet.setListener(newCurrency -> {
+            if (!newCurrency.equals(oldCurrency)) {
+                confirmCurrencyChange(context, viewModel, oldCurrency, newCurrency);
+            }
+        });
+
+        if (context instanceof androidx.fragment.app.FragmentActivity) {
+            bottomSheet.show(((androidx.fragment.app.FragmentActivity) context).getSupportFragmentManager(), "SELECT_CURRENCY");
+        }
+    }
+
+    private static void confirmCurrencyChange(android.content.Context context, SettingsViewModel viewModel, String oldCur, String newCur) {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.confirm)
+                .setMessage("Switch display currency to " + newCur + "? All reports and balances will be dynamically converted using the latest exchange rates. Your data in the database will remain in its functional base currency.")
+                .setPositiveButton(R.string.confirm, (dialog, which) -> {
+                    viewModel.changeDefaultCurrencyWithConversion(newCur, success -> {
+                        if (!success) {
+                            new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                                    .setTitle("Rate Required")
+                                    .setMessage("No exchange rate found for " + newCur + ". Please synchronize first.")
+                                    .setPositiveButton("Sync & Retry", (d, w) -> {
+                                        viewModel.syncExchangeRates();
+                                        android.widget.Toast.makeText(context, "Syncing... Please wait a moment and try again.", android.widget.Toast.LENGTH_LONG).show();
+                                    })
+                                    .setNegativeButton(R.string.cancel, null)
+                                    .show();
+                        } else {
+                            android.widget.Toast.makeText(context, "Display currency updated.", android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 }

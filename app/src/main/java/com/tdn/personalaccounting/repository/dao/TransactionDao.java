@@ -60,6 +60,10 @@ public interface TransactionDao {
     @Query("SELECT COALESCE(SUM(amount), 0) FROM journal_entries WHERE ledgerId IN (SELECT id FROM ledgers WHERE type = :expenseType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
     LiveData<BigDecimal> getExpensesBetween(Date startDate, Date endDate, Ledger.LedgerType expenseType);
 
+    @Query("SELECT * FROM transactions")
+    List<com.tdn.personalaccounting.repository.entity.Transaction> getAllSyncNonLive();
+
+    @Transaction
     @Query("SELECT ledgers.id as ledgerId, COALESCE(translations.name, ledgers.name) as categoryName, SUM(journal_entries.amount) as totalAmount, icons.resId as iconResId, icons.svgPath as svgPathData FROM journal_entries " +
            "JOIN ledgers ON journal_entries.ledgerId = ledgers.id " +
            "JOIN ledger_icons icons ON ledgers.iconId = icons.id " +

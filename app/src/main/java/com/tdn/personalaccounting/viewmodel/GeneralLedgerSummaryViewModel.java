@@ -11,6 +11,7 @@ import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.LedgerSummary;
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
+import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.repository.entity.Ledger;
@@ -27,9 +28,9 @@ import java.util.concurrent.CompletableFuture;
 public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
+    private final LiveData<AppDatabase> dbObservable;
     private final LiveData<List<LedgerWithTranslation>> allLedgers;
     private final LiveData<List<TransactionWithJournalEntries>> allTransactions;
-    private final GeneralLedger generalLedger;
 
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<String> searchQuery = new MutableLiveData<>("");
@@ -48,13 +49,15 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
 
     public GeneralLedgerSummaryViewModel(@NonNull Application application) {
         super(application);
-        generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
+        dbObservable = DatabaseClient.getInstance(application).getDbObservable();
 
         currentLocale.setValue(Locale.getDefault().getLanguage());
-        allLedgers = Transformations.switchMap(currentLocale, locale ->
-                DatabaseClient.getInstance(application).getAppDatabase().ledgerDao().getAllWithTranslation(locale));
+        
+        allLedgers = Transformations.switchMap(dbObservable, db -> 
+            Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale))
+        );
 
-        allTransactions = DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getAll();
+        allTransactions = Transformations.switchMap(dbObservable, db -> db.transactionDao().getAll());
 
         assetSummaries = Transformations.switchMap(selectedPeriod, p -> createSummaryListLiveData(new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET}, p));
         liabilitySummaries = Transformations.switchMap(selectedPeriod, p -> createSummaryListLiveData(new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY}, p));
@@ -88,28 +91,38 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
 
     private LiveData<List<LedgerSummary>> createSummaryListLiveData(Ledger.LedgerType[] types, String period) {
         MediatorLiveData<List<LedgerSummary>> mediator = new MediatorLiveData<>();
-        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
-            List<LedgerSummary> res = new ArrayList<>();
-            String locale = currentLocale.getValue();
-            if (locale == null) locale = Locale.getDefault().getLanguage();
-            String query = searchQuery.getValue();
+        Runnable update = () -> {
+            AppDatabase db = dbObservable.getValue();
+            if (db == null) return;
+            
+            CompletableFuture.supplyAsync(() -> {
+                List<LedgerSummary> res = new ArrayList<>();
+                String locale = currentLocale.getValue();
+                if (locale == null) locale = Locale.getDefault().getLanguage();
+                String query = searchQuery.getValue();
 
-            List<LedgerWithTranslation> ledgers = DatabaseClient.getInstance(getApplication()).getAppDatabase().ledgerDao().getAllWithTranslationSync(locale);
-            Date start = DateRangeUtil.getStartDate(getApplication(), period);
-            Date end = DateRangeUtil.getEndDate(getApplication(), period);
-            if (ledgers != null) for (LedgerWithTranslation awt : ledgers) {
-                if (query != null && !query.isEmpty() && !awt.translatedName.toLowerCase().contains(query.toLowerCase())) {
-                    continue;
-                }
-                Ledger a = awt.ledger;
-                for (Ledger.LedgerType t : types)
-                    if (a.getType() == t) {
-                        res.add(generalLedger.getLedgerSummary(a.getId(), awt.translatedName, start, end, awt.icon));
-                        break;
+                List<LedgerWithTranslation> ledgers = db.ledgerDao().getAllWithTranslationSync(locale);
+                Date start = DateRangeUtil.getStartDate(getApplication(), period);
+                Date end = DateRangeUtil.getEndDate(getApplication(), period);
+                
+                GeneralLedger gl = new GeneralLedger(db);
+                
+                if (ledgers != null) for (LedgerWithTranslation awt : ledgers) {
+                    if (query != null && !query.isEmpty() && !awt.translatedName.toLowerCase().contains(query.toLowerCase())) {
+                        continue;
                     }
-            }
-            return res;
-        }).thenAccept(mediator::postValue);
+                    Ledger a = awt.ledger;
+                    for (Ledger.LedgerType t : types)
+                        if (a.getType() == t) {
+                            res.add(gl.getLedgerSummary(a.getId(), awt.translatedName, start, end, awt.icon));
+                            break;
+                        }
+                }
+                return res;
+            }).thenAccept(mediator::postValue);
+        };
+        
+        mediator.addSource(dbObservable, db -> update.run());
         mediator.addSource(allLedgers, a -> update.run());
         mediator.addSource(allTransactions, t -> update.run());
         mediator.addSource(searchQuery, q -> update.run());

@@ -11,6 +11,7 @@ import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.LedgerWithBalance;
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
+import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.repository.entity.Ledger;
@@ -49,9 +50,9 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     }
 
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
+    private final LiveData<AppDatabase> dbObservable;
     private final LiveData<List<LedgerWithTranslation>> allLedgers;
     private final LiveData<List<TransactionWithJournalEntries>> allTransactions;
-    private final GeneralLedger generalLedger;
 
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<Date> snapshotDate = new MutableLiveData<>(new Date());
@@ -59,20 +60,25 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     private final MediatorLiveData<BalanceSheetData> balanceSheetData = new MediatorLiveData<>();
     private final LiveData<BigDecimal> prevMonthEquity;
     private final LiveData<BigDecimal> debtToAssetsRatio;
+    private final LiveData<BigDecimal> prevQuarterAssets;
+    private final LiveData<BigDecimal> prevQuarterLiabilities;
 
     public BalanceSheetViewModel(@NonNull Application application) {
         super(application);
-        generalLedger = new GeneralLedger(DatabaseClient.getInstance(application).getAppDatabase());
+        dbObservable = DatabaseClient.getInstance(application).getDbObservable();
 
         currentLocale.setValue(Locale.getDefault().getLanguage());
-        allLedgers = Transformations.switchMap(currentLocale, locale ->
-                DatabaseClient.getInstance(application).getAppDatabase().ledgerDao().getAllWithTranslation(locale));
+        allLedgers = Transformations.switchMap(dbObservable, db ->
+                Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale)));
 
-        allTransactions = DatabaseClient.getInstance(application).getAppDatabase().transactionDao().getAll();
+        allTransactions = Transformations.switchMap(dbObservable, db -> db.transactionDao().getAll());
 
         balanceSheetData.addSource(snapshotDate, date -> updateBalanceSheetData());
         balanceSheetData.addSource(allLedgers, ledgers -> updateBalanceSheetData());
         balanceSheetData.addSource(allTransactions, transactions -> updateBalanceSheetData());
+        
+        // Ensure immediate refresh when the database emits a new instance
+        balanceSheetData.addSource(dbObservable, db -> updateBalanceSheetData());
 
         prevMonthEquity = Transformations.switchMap(snapshotDate, date -> {
             Calendar cal = Calendar.getInstance();
@@ -87,18 +93,23 @@ public class BalanceSheetViewModel extends AndroidViewModel {
             }
             return BigDecimal.ZERO;
         });
+
+        prevQuarterAssets = createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(application, DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
+        prevQuarterLiabilities = createTotalLiabilitiesLiveDataAtDate(DateRangeUtil.getEndDate(application, DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
     }
 
     private void updateBalanceSheetData() {
         Date date = snapshotDate.getValue();
         List<LedgerWithTranslation> ledgers = allLedgers.getValue();
-        if (date == null || ledgers == null) return;
+        AppDatabase db = dbObservable.getValue();
+        if (date == null || ledgers == null || db == null) return;
 
         CompletableFuture.runAsync(() -> {
             BalanceSheetData data = new BalanceSheetData();
+            GeneralLedger gl = new GeneralLedger(db);
 
             for (LedgerWithTranslation awt : ledgers) {
-                BigDecimal balance = generalLedger.getBalanceForLedgerAtDate(awt.ledger.getId(), date);
+                BigDecimal balance = gl.getBalanceForLedgerAtDate(awt.ledger.getId(), date);
                 LedgerWithBalance awb = new LedgerWithBalance(awt.ledger, awt.translatedName, balance, awt.icon);
 
                 switch (awt.ledger.getType()) {
@@ -138,18 +149,21 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     }
 
     private LiveData<BigDecimal> createTotalEquityLiveDataAtDate(Date asOfDate) {
-        MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
-        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
-            BigDecimal assets = generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_ASSET, asOfDate)
-                    .add(generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.FIX_ASSET, asOfDate));
-            BigDecimal liabs = generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_LIABILITY, asOfDate)
-                    .add(generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.LONG_TERM_LIABILITY, asOfDate));
-            return assets.subtract(liabs);
-        }).thenAccept(mediator::postValue);
-        mediator.addSource(allLedgers, a -> update.run());
-        mediator.addSource(allTransactions, t -> update.run());
-        update.run();
-        return mediator;
+        return Transformations.switchMap(dbObservable, db -> {
+            MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
+            Runnable update = () -> CompletableFuture.supplyAsync(() -> {
+                GeneralLedger gl = new GeneralLedger(db);
+                BigDecimal assets = gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_ASSET, asOfDate)
+                        .add(gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.FIX_ASSET, asOfDate));
+                BigDecimal liabs = gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_LIABILITY, asOfDate)
+                        .add(gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.LONG_TERM_LIABILITY, asOfDate));
+                return assets.subtract(liabs);
+            }).thenAccept(mediator::postValue);
+            mediator.addSource(allLedgers, a -> update.run());
+            mediator.addSource(allTransactions, t -> update.run());
+            update.run();
+            return mediator;
+        });
     }
 
     public void refreshLocale() {
@@ -160,29 +174,35 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     }
 
     private LiveData<BigDecimal> createTotalAssetsLiveDataAtDate(Date asOfDate) {
-        MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
-        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
-            BigDecimal assets = generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_ASSET, asOfDate)
-                    .add(generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.FIX_ASSET, asOfDate));
-            return assets;
-        }).thenAccept(mediator::postValue);
-        mediator.addSource(allLedgers, a -> update.run());
-        mediator.addSource(allTransactions, t -> update.run());
-        update.run();
-        return mediator;
+        return Transformations.switchMap(dbObservable, db -> {
+            MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
+            Runnable update = () -> CompletableFuture.supplyAsync(() -> {
+                GeneralLedger gl = new GeneralLedger(db);
+                BigDecimal assets = gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_ASSET, asOfDate)
+                        .add(gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.FIX_ASSET, asOfDate));
+                return assets;
+            }).thenAccept(mediator::postValue);
+            mediator.addSource(allLedgers, a -> update.run());
+            mediator.addSource(allTransactions, t -> update.run());
+            update.run();
+            return mediator;
+        });
     }
 
     private LiveData<BigDecimal> createTotalLiabilitiesLiveDataAtDate(Date asOfDate) {
-        MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
-        Runnable update = () -> CompletableFuture.supplyAsync(() -> {
-            BigDecimal liabs = generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_LIABILITY, asOfDate)
-                    .add(generalLedger.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.LONG_TERM_LIABILITY, asOfDate));
-            return liabs;
-        }).thenAccept(mediator::postValue);
-        mediator.addSource(allLedgers, a -> update.run());
-        mediator.addSource(allTransactions, t -> update.run());
-        update.run();
-        return mediator;
+        return Transformations.switchMap(dbObservable, db -> {
+            MediatorLiveData<BigDecimal> mediator = new MediatorLiveData<>();
+            Runnable update = () -> CompletableFuture.supplyAsync(() -> {
+                GeneralLedger gl = new GeneralLedger(db);
+                BigDecimal liabs = gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.CURRENT_LIABILITY, asOfDate)
+                        .add(gl.getBalanceForLedgerTypeAtDate(Ledger.LedgerType.LONG_TERM_LIABILITY, asOfDate));
+                return liabs;
+            }).thenAccept(mediator::postValue);
+            mediator.addSource(allLedgers, a -> update.run());
+            mediator.addSource(allTransactions, t -> update.run());
+            update.run();
+            return mediator;
+        });
     }
 
     public void setSnapshotDate(Date date) {
@@ -227,10 +247,10 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     }
 
     public LiveData<BigDecimal> getPrevQuarterAssets() {
-        return createTotalAssetsLiveDataAtDate(DateRangeUtil.getEndDate(getApplication(), DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
+        return prevQuarterAssets;
     }
 
     public LiveData<BigDecimal> getPrevQuarterLiabilities() {
-        return createTotalLiabilitiesLiveDataAtDate(DateRangeUtil.getEndDate(getApplication(), DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END));
+        return prevQuarterLiabilities;
     }
 }

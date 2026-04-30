@@ -32,4 +32,7 @@ public interface JournalEntryDao {
 
     @Query("SELECT je.* FROM journal_entries je JOIN transactions t ON je.transactionId = t.id WHERE je.ledgerId = :ledgerId AND t.date BETWEEN :startDate AND :endDate")
     List<JournalEntry> getEntriesForLedgerBetweenDates(long ledgerId, Date startDate, Date endDate);
+
+    @Query("SELECT * FROM journal_entries")
+    List<JournalEntry> getAllSync();
 }

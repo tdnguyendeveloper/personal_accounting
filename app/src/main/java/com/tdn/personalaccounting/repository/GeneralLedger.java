@@ -29,10 +29,10 @@ public class GeneralLedger {
     }
 
     public void addTransaction(String description, List<JournalEntry> entries, Date date, Long categoryId, TransactionType type) {
-        addTransaction(description, entries, date, categoryId, type, TransactionStatus.CLEARED);
+        addTransaction(description, entries, date, categoryId, type, TransactionStatus.CLEARED, "USD", BigDecimal.ONE, BigDecimal.ZERO);
     }
 
-    public void addTransaction(String description, List<JournalEntry> entries, Date date, Long categoryId, TransactionType type, TransactionStatus status) {
+    public void addTransaction(String description, List<JournalEntry> entries, Date date, Long categoryId, TransactionType type, TransactionStatus status, String currency, BigDecimal exchangeRate, BigDecimal originalAmount) {
         BigDecimal totalDebits = BigDecimal.ZERO;
         BigDecimal totalCredits = BigDecimal.ZERO;
 
@@ -48,7 +48,7 @@ public class GeneralLedger {
             throw new IllegalArgumentException("Debits and credits do not balance");
         }
 
-        long transactionId = db.transactionDao().insert(new Transaction(0L, date, description, categoryId, type, status));
+        long transactionId = db.transactionDao().insert(new Transaction(0L, date, description, categoryId, type, status, currency, exchangeRate, originalAmount));
 
         for (JournalEntry entry : entries) {
             entry.setTransactionId(transactionId);
@@ -65,10 +65,10 @@ public class GeneralLedger {
     }
 
     public void updateTransaction(long transactionId, String description, List<JournalEntry> entries, Date date, Long categoryId, TransactionType type) {
-        updateTransaction(transactionId, description, entries, date, categoryId, type, TransactionStatus.CLEARED);
+        updateTransaction(transactionId, description, entries, date, categoryId, type, TransactionStatus.CLEARED, "USD", BigDecimal.ONE, BigDecimal.ZERO);
     }
 
-    public void updateTransaction(long transactionId, String description, List<JournalEntry> entries, Date date, Long categoryId, TransactionType type, TransactionStatus status) {
+    public void updateTransaction(long transactionId, String description, List<JournalEntry> entries, Date date, Long categoryId, TransactionType type, TransactionStatus status, String currency, BigDecimal exchangeRate, BigDecimal originalAmount) {
         BigDecimal totalDebits = BigDecimal.ZERO;
         BigDecimal totalCredits = BigDecimal.ZERO;
 
@@ -84,7 +84,7 @@ public class GeneralLedger {
             throw new IllegalArgumentException("Debits and credits do not balance");
         }
 
-        db.transactionDao().update(new Transaction(transactionId, date, description, categoryId, type, status));
+        db.transactionDao().update(new Transaction(transactionId, date, description, categoryId, type, status, currency, exchangeRate, originalAmount));
         db.journalEntryDao().deleteByTransactionId(transactionId);
 
         for (JournalEntry entry : entries) {

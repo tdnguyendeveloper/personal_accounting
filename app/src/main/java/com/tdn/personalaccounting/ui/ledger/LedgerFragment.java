@@ -31,9 +31,11 @@ import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.CurrencyUtils;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
+import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
 import java.math.BigDecimal;
 import java.util.Calendar;
@@ -45,6 +47,7 @@ public class LedgerFragment extends Fragment {
     private JournalViewModel journalViewModel;
     private LedgerViewModel ledgerViewModel;
     private GeneralLedgerSummaryViewModel glSummaryViewModel;
+    private SettingsViewModel settingsViewModel;
     private LedgerEntryAdapter adapter;
 
     private View detailedLedgerContent, glContainer;
@@ -84,6 +87,7 @@ public class LedgerFragment extends Fragment {
         ViewModelProvider activityProvider = new ViewModelProvider(requireActivity());
         journalViewModel = activityProvider.get(JournalViewModel.class);
         glSummaryViewModel = activityProvider.get(GeneralLedgerSummaryViewModel.class);
+        settingsViewModel = activityProvider.get(SettingsViewModel.class);
         ledgerViewModel = new ViewModelProvider(this).get(LedgerViewModel.class);
     }
 
@@ -231,6 +235,34 @@ public class LedgerFragment extends Fragment {
             }
         });
         ledgerViewModel.getLedgerSummary().observe(getViewLifecycleOwner(), this::updateDetailedSummaryUI);
+
+        settingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
+            LedgerViewModel.LedgerSummary summary = ledgerViewModel.getLedgerSummary().getValue();
+            if (summary != null) {
+                updateDetailedSummaryUI(summary);
+            }
+            if (getView() != null) {
+                // Refresh the general ledger view (headers and list items)
+                updateGeneralLedgerUI();
+            }
+            if (adapter != null) {
+                adapter.setReportingContext(context.rate, context.currencyCode);
+            }
+        });
+    }
+
+    private void updateGeneralLedgerUI() {
+        // Headers
+        updateSectionBalance(assetHeader, glSummaryViewModel.getTotalAssetsInPeriod().getValue());
+        updateSectionBalance(liabilityHeader, glSummaryViewModel.getTotalLiabilitiesInPeriod().getValue());
+        updateSectionBalance(incomeHeader, glSummaryViewModel.getTotalIncomeInPeriod().getValue());
+        updateSectionBalance(expenseHeader, glSummaryViewModel.getTotalExpensesInPeriod().getValue());
+
+        // Lists
+        populateSummaryList(assetContainer, glSummaryViewModel.getAssetSummaries().getValue(), ContextCompat.getColor(requireContext(), R.color.color_assets));
+        populateSummaryList(liabilityContainer, glSummaryViewModel.getLiabilitySummaries().getValue(), ContextCompat.getColor(requireContext(), R.color.color_liabilities));
+        populateSummaryList(incomeContainer, glSummaryViewModel.getIncomeSummaries().getValue(), ContextCompat.getColor(requireContext(), R.color.color_income));
+        populateSummaryList(expenseContainer, glSummaryViewModel.getExpenseSummaries().getValue(), ContextCompat.getColor(requireContext(), R.color.color_expenses));
     }
 
     private void showLedgerSelectionDialog() {
@@ -337,11 +369,20 @@ public class LedgerFragment extends Fragment {
     }
 
     private String formatCurrency(BigDecimal balance) {
-        if (balance == null) return "$0";
-        return String.format(Locale.getDefault(), "$%,.0f", balance.abs());
+        BigDecimal val = balance != null ? balance : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        String currencyCode = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+        
+        return CurrencyUtils.formatAmount(val.multiply(rate), currencyCode);
     }
     
     private String formatCurrencyNoDecimal(BigDecimal val) {
-        return String.format(Locale.getDefault(), "$%,d", val != null ? val.intValue() : 0);
+        BigDecimal amount = val != null ? val : BigDecimal.ZERO;
+        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        String currencyCode = context != null ? context.currencyCode : "USD";
+        BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
+
+        return CurrencyUtils.formatAmount(amount.multiply(rate), currencyCode);
     }
 }

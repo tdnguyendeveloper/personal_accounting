@@ -5,8 +5,10 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
+import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 
 import java.util.List;
@@ -22,7 +24,10 @@ public class MainViewModel extends AndroidViewModel {
 
     public MainViewModel(@NonNull Application application) {
         super(application);
-        allLedgers = DatabaseClient.getInstance(application).getAppDatabase().ledgerDao().getAllWithTranslation(getCurrentLocale());
+        LiveData<AppDatabase> dbObservable = DatabaseClient.getInstance(application).getDbObservable();
+        allLedgers = Transformations.switchMap(dbObservable, db -> 
+            db.ledgerDao().getAllWithTranslation(getCurrentLocale())
+        );
     }
 
     private String getCurrentLocale() {

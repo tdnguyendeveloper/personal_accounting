@@ -26,6 +26,7 @@ public class LedgerEntry {
     public BigDecimal creditAmount;
     public BigDecimal runningBalance;
     public long transactionId;
+    public String currency;
 
     public LedgerEntry(JournalEntry journalEntry, Date date, String description, long transactionId) {
         this.journalEntry = journalEntry;

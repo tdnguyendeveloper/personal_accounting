@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.LedgerEntry;
 import com.tdn.personalaccounting.repository.entity.Ledger;
+import com.tdn.personalaccounting.util.CurrencyUtils;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -30,9 +31,17 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     private List<LedgerEntry> items = new ArrayList<>();
     private final LayoutInflater inflater;
     private OnItemClickListener listener;
+    private BigDecimal reportingRate = BigDecimal.ONE;
+    private String displayCurrency = "USD";
 
     public LedgerEntryAdapter(Context context) {
         this.inflater = LayoutInflater.from(context);
+    }
+
+    public void setReportingContext(BigDecimal rate, String currency) {
+        this.reportingRate = rate != null ? rate : BigDecimal.ONE;
+        this.displayCurrency = currency != null ? currency : "USD";
+        notifyDataSetChanged();
     }
 
     public void setOnItemClickListener(OnItemClickListener listener) {
@@ -77,7 +86,8 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         vh.contraAccount.setText(String.format("%s • %s: %s", categoryText, contraPartyText, contraAccount != null && !contraAccount.isEmpty() ? contraAccount : "Unspecified"));
         
         // Use + or - based on financial impact (Increase = Green/+, Decrease = Red/-)
-        vh.amount.setText(String.format(Locale.getDefault(), "%s%s", isIncrease ? "+" : "-", formatValue(amount)));
+        BigDecimal displayAmount = amount.multiply(reportingRate);
+        vh.amount.setText(String.format(Locale.getDefault(), "%s%s", isIncrease ? "+" : "-", CurrencyUtils.formatAmount(displayAmount, displayCurrency)));
         vh.amount.setTextColor(ContextCompat.getColor(context, isIncrease ? R.color.primary : R.color.tertiary));
         
         // Sovereign Icon Logic
@@ -113,15 +123,6 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             default:
                 return party == LedgerEntry.PrimaryParty.DEBIT;
         }
-    }
-
-    private String formatValue(BigDecimal amount) {
-        if (amount == null) return "$0";
-        // Sovereign Editorial style: omit decimals if they are zero
-        if (amount.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) == 0) {
-            return String.format(Locale.getDefault(), "$%,d", amount.abs().intValue());
-        }
-        return String.format(Locale.getDefault(), "$%,.2f", amount.abs());
     }
 
     @Override

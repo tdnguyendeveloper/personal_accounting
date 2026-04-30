@@ -15,61 +15,10 @@
         android:paddingTop="@dimen/spacing_8"
         android:paddingBottom="@dimen/spacing_20">
 
-        <!-- Profile Header -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_8">
-
-            <FrameLayout
-                android:id="@+id/profile_image_container"
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/profile_image"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:padding="2dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_account_circle"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Pill"
-                    app:strokeColor="?attr/dividerColor"
-                    app:strokeWidth="1dp"
-                    android:contentDescription="@null" />
-
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/btn_edit_profile"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|end"
-                    app:backgroundTint="@color/primary"
-                    app:fabCustomSize="32dp"
-                    app:maxImageSize="16dp"
-                    app:srcCompat="@drawable/ic_edit"
-                    app:tint="@color/white"
-                    app:borderWidth="2dp"
-                    app:elevation="2dp"
-                    android:contentDescription="@string/edit_account" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/user_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/user_name_default"
-                android:textColor="?attr/textColor"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/profile_image_container" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- Profile Card Header -->
+        <include
+            android:id="@+id/profile_card_header"
+            layout="@layout/item_settings_profile_card" />
 
         <!-- Preferences Section -->
         <TextView
@@ -99,10 +48,6 @@
 
                 <include
                     android:id="@+id/setting_currency"
-                    layout="@layout/item_settings_arrow" />
-
-                <include
-                    android:id="@+id/setting_timezone"
                     layout="@layout/item_settings_arrow" />
 
                 <include
@@ -219,9 +164,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="LOCAL STORAGE"
-                        android:textColor="@color/primary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:textColor="?attr/colorPrimary"
+                        android:textSize="@dimen/text_label_sm"
+                        android:textStyle="bold"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.05" />
                 </LinearLayout>
 
                 <ImageView

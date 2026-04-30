@@ -41,10 +41,18 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
     private Map<Long, String> ledgerIdToNameMap;
     private final LayoutInflater inflater;
     private final Context context;
+    private BigDecimal reportingRate = BigDecimal.ONE;
+    private String displayCurrency = "USD";
 
     public TransactionWithJournalEntriesAdapter(Context context) {
         this.inflater = LayoutInflater.from(context);
         this.context = context;
+    }
+
+    public void setReportingContext(BigDecimal rate, String currency) {
+        this.reportingRate = rate != null ? rate : BigDecimal.ONE;
+        this.displayCurrency = currency != null ? currency : "USD";
+        notifyDataSetChanged();
     }
 
     public void setLedgers(List<LedgerWithTranslation> accounts) {
@@ -142,7 +150,10 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
                     totalAmount = totalAmount.add(entry.getAmount());
                 }
             }
-            vh.amount.setText(String.format(Locale.getDefault(), "$%,.2f", totalAmount));
+            
+            // Convert functional base amount to display currency
+            BigDecimal displayAmount = totalAmount.multiply(reportingRate);
+            vh.amount.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(displayAmount, displayCurrency));
 
             TransactionStatus status = twj.transaction.getStatus();
             if (status == null) status = TransactionStatus.CLEARED;
@@ -161,7 +172,10 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
                     indicator.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, isDebit ? R.color.color_income : R.color.color_expenses)));
                     typeLabel.setText(isDebit ? "Debit (+):" : "Credit (-):");
                     accountName.setText(ledgerIdToNameMap.getOrDefault(entry.getLedgerId(), "Unknown"));
-                    amount.setText(String.format(Locale.getDefault(), "$%,.2f", entry.getAmount()));
+                    
+                    BigDecimal entryDisplayAmount = entry.getAmount().multiply(reportingRate);
+                    amount.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(entryDisplayAmount, displayCurrency));
+
                     amount.setTextColor(ContextCompat.getColor(context, isDebit ? R.color.color_income : R.color.color_expenses));
 
                     vh.entriesContainer.addView(entryView);

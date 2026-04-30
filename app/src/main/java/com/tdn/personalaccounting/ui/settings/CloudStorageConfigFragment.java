@@ -16,12 +16,14 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.backuprestore.cloud.CloudConfigManager;
+import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
 public class CloudStorageConfigFragment extends Fragment {
 
@@ -30,10 +32,12 @@ public class CloudStorageConfigFragment extends Fragment {
     private View mAccountInfoContainer;
     private MaterialButton mBtnConnect;
     private MaterialButton mBtnDisconnect;
+    private SettingsViewModel mViewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mViewModel = new ViewModelProvider(requireActivity()).get(SettingsViewModel.class);
         setupActivityLaunchers();
     }
 
@@ -75,7 +79,7 @@ public class CloudStorageConfigFragment extends Fragment {
     }
 
     private void updateUI() {
-        String email = CloudConfigManager.getAccountEmail(requireContext());
+        String email = mViewModel.getCloudAccount().getValue();
         if (email != null) {
             mAccountEmailText.setText(email);
             mAccountInfoContainer.setVisibility(View.VISIBLE);
@@ -89,9 +93,7 @@ public class CloudStorageConfigFragment extends Fragment {
     }
 
     private void handleAccountSelected(String email) {
-        CloudConfigManager.saveAccountEmail(requireContext(), email);
-        SharedPreferences prefs = requireContext().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_CLOUD).apply();
+        mViewModel.saveCloudAccount(email);
         updateUI();
         Toast.makeText(requireContext(), getString(R.string.msg_drive_connected, email), Toast.LENGTH_SHORT).show();
     }
@@ -101,11 +103,7 @@ public class CloudStorageConfigFragment extends Fragment {
                 .setTitle(R.string.title_disconnect_drive)
                 .setMessage(R.string.msg_disconnect_drive_confirm)
                 .setPositiveButton(R.string.action_disconnect, (dialog, which) -> {
-                    CloudConfigManager.disconnect(requireContext());
-                    SharedPreferences prefs = requireContext().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
-                    if (Constants.STRATEGY_CLOUD.equals(prefs.getString(Constants.PREFERRED_STORAGE_STRATEGY, null))) {
-                        prefs.edit().putString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_LOCAL).apply();
-                    }
+                    mViewModel.disconnectCloudAccount();
                     updateUI();
                     Toast.makeText(requireContext(), R.string.msg_drive_disconnected, Toast.LENGTH_SHORT).show();
                 })

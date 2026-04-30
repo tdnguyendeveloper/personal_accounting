@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Disabled state: standard Material disabled text alpha (38%) -->
+    <item android:state_enabled="false" android:color="?attr/colorOnSurface" android:alpha="0.38" />
+    <!-- Enabled state: Use the semantic high-contrast color defined in the design system -->
+    <item android:color="@color/on_primary_container" />
+</selector>

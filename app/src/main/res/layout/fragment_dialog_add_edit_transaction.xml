@@ -70,6 +70,129 @@
                     android:textAllCaps="false" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
+            <!-- Currency Selection -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/currency_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_2"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="?attr/cardBackgroundColor">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/spacing_4">
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_currency"
+                        app:tint="?attr/colorPrimary" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/spacing_3"
+                        android:text="@string/currency"
+                        android:textColor="?attr/textSecondaryColor"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/currency_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="USD"
+                        android:textColor="?attr/colorPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Exchange Rate Section -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/exchange_rate_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_4"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="?attr/cardBackgroundColor"
+                tools:visibility="visible">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/spacing_4">
+                    <TextView
+                        android:id="@+id/exchange_rate_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="1 USD = ? VND"
+                        android:textColor="?attr/textSecondaryColor"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                    <EditText
+                        android:id="@+id/exchange_rate_input"
+                        android:layout_width="120dp"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        android:hint="1.0"
+                        android:inputType="numberDecimal"
+                        android:textColor="?attr/textColor"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:gravity="end"
+                        android:importantForAutofill="no" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Converted Amount Section (Conditional) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/converted_amount_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_4"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor"
+                tools:visibility="visible">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/spacing_4">
+                    <TextView
+                        android:id="@+id/converted_amount_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Converted to USD"
+                        android:textColor="?attr/textSecondaryColor"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.05" />
+                    <TextView
+                        android:id="@+id/converted_amount_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0.00"
+                        android:textColor="?attr/colorPrimary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Amount Section -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -99,6 +222,7 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <TextView
+                            android:id="@+id/currency_symbol"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="$"
@@ -405,8 +529,9 @@
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     android:paddingHorizontal="@dimen/spacing_6"
+                    android:textColor="@color/selector_primary_button_text"
                     android:background="@drawable/bg_primary_gradient"
-                    app:backgroundTint="@android:color/transparent"
+                    app:backgroundTint="@null"
                     app:cornerRadius="@dimen/button_corner_radius" />
             </LinearLayout>
         </LinearLayout>

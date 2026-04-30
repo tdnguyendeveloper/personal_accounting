@@ -1,55 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    
-    <!-- Person (Bookkeeper) Silhouette -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,20 a10,10 0 1,0 0,20 a10,10 0 1,0 0,-20" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,75 c0,-15 10,-25 20,-25 s20,10 20,25 v10 h-40 z" />
 
-    <!-- Desk surface -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M15,85 h78 v2 h-78 z" />
+        android:fillColor="@color/liabilities_slate"
+        android:pathData="M30,38C30,35.8 31.8,34 34,34H74C76.2,34 78,35.8 78,38V66C78,68.2 76.2,70 74,70H34C31.8,70 30,68.2 30,66V38Z" />
 
-    <!-- Open Ledger -->
-    <!-- Book Cover -->
     <path
-        android:fillColor="#E0E0E0"
-        android:pathData="M24,65 h60 v28 h-60 z" />
-    <!-- Left Page -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M26,67 h26 v24 h-26 z" />
-    <!-- Right Page -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M56,67 h26 v24 h-26 z" />
-    
-    <!-- Ledger Lines -->
-    <path
-        android:fillColor="#BDBDBD"
-        android:pathData="M30,72 h18 v1 h-18 z M30,77 h18 v1 h-18 z M30,82 h18 v1 h-18 z M30,87 h18 v1 h-18 z
-                          M60,72 h18 v1 h-18 z M60,77 h18 v1 h-18 z M60,82 h18 v1 h-18 z M60,87 h18 v1 h-18 z" />
+        android:fillColor="@color/primary"
+        android:pathData="M36,38C36,36.9 36.9,36 38,36H54C55.1,36 56,36.9 56,38V58C56,59.1 55.1,60 54,60H38C36.9,60 36,59.1 36,58V38Z" />
 
-    <!-- Gold Pen -->
     <path
-        android:fillColor="#FFD700"
-        android:pathData="M72,60 l12,12 l-3,3 l-12,-12 z" />
-    <path
-        android:fillColor="#FFD700"
-        android:pathData="M70,58 l4,4 l-2,2 l-4,-4 z" />
+        android:fillColor="@color/white"
+        android:pathData="M39,39h14v5h-14z" />
 
-    <!-- Gold Coins on desk -->
     <path
-        android:fillColor="#FFD700"
-        android:pathData="M18,80 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 
-                          M22,83 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0
-                          M84,80 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
-                          
+        android:fillColor="@color/white"
+        android:pathData="M39,46h3v3h-3z M44,46h3v3h-3z M49,46h3v3h-3z M39,51h3v3h-3z M44,51h3v3h-3z M49,51h3v3h-3z M39,56h3v2h-3z M44,56h8v2h-8z" />
+
+    <path
+        android:fillColor="@color/secondary"
+        android:pathData="M62,46H78V58H62C59.8,58 58,56.2 58,54V50C58,47.8 59.8,46 62,46Z" />
+
+    <path
+        android:fillColor="@color/tertiary"
+        android:pathData="M38,64h16v2h-16z" />
 </vector>

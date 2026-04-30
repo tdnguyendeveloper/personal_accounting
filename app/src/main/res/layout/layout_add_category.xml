@@ -224,8 +224,9 @@
                     android:textAllCaps="false"
                     android:textStyle="bold"
                     android:paddingHorizontal="@dimen/spacing_6"
+                    android:textColor="@color/selector_primary_button_text"
                     android:background="@drawable/bg_primary_gradient"
-                    app:backgroundTint="@android:color/transparent"
+                    app:backgroundTint="@null"
                     app:cornerRadius="@dimen/button_corner_radius" />
             </LinearLayout>
         </LinearLayout>

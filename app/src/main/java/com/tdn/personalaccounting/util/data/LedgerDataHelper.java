@@ -1,6 +1,11 @@
 package com.tdn.personalaccounting.util.data;
 
+import android.content.Context;
+
+import androidx.core.content.ContextCompat;
+
 import com.tdn.personalaccounting.DefaultLedgerIds;
+import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.dao.LedgerDao;
 import com.tdn.personalaccounting.repository.dao.LedgerIconDao;
@@ -19,7 +24,7 @@ import java.util.Map;
 
 public class LedgerDataHelper {
 
-    public static DefaultLedgerIds createLedgers(AppDatabase db) {
+    public static DefaultLedgerIds createLedgers(Context context, AppDatabase db) {
         LedgerDao ledgerDao = db.ledgerDao();
         LedgerTranslationDao translationDao = db.ledgerTranslationDao();
         LedgerIconDao iconDao = db.ledgerIconDao();
@@ -91,18 +96,27 @@ public class LedgerDataHelper {
         translationDao.insertAll(translations);
 
         // Seed Default Categories
-        seedDefaultCategories(db, ids);
+        seedDefaultCategories(context, db, ids);
 
         return ids;
     }
 
-    public static void seedDefaultCategories(AppDatabase db, DefaultLedgerIds ids) {
+    public static void seedDefaultCategories(Context context, AppDatabase db, DefaultLedgerIds ids) {
         CategoryDao categoryDao = db.categoryDao();
         if (categoryDao.count() > 0) return;
 
         String[] names = {"Household", "Food & Drinks", "Transport", "Personal", "Income", "Transfer"};
         String[] icons = {"ic_home", "ic_restaurant", "ic_directions_car", "ic_account_circle", "ic_trending_up", "ic_compare_arrows"};
-        String[] colors = {"#006b47", "#D97706", "#334155", "#ba5855", "#006b47", "#334155"};
+        
+        String[] colors = {
+            colorToHex(context, R.color.color_income),
+            colorToHex(context, R.color.color_assets),
+            colorToHex(context, R.color.color_liabilities),
+            colorToHex(context, R.color.color_expenses),
+            colorToHex(context, R.color.color_income),
+            colorToHex(context, R.color.color_liabilities)
+        };
+
         Category.CategoryType[] types = {
             Category.CategoryType.EXPENSE, 
             Category.CategoryType.EXPENSE, 
@@ -118,6 +132,11 @@ public class LedgerDataHelper {
                 ids.categoryIds.put(names[i], id);
             }
         }
+    }
+
+    private static String colorToHex(Context context, int colorRes) {
+        int color = ContextCompat.getColor(context, colorRes);
+        return String.format("#%06X", (0xFFFFFF & color));
     }
 
     private static Map<String, Long> seedIcons(LedgerIconDao iconDao) {

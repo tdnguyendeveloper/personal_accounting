@@ -2,6 +2,8 @@ package com.tdn.personalaccounting.ui;
 
 import android.app.Dialog;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,6 +38,7 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
     private RecyclerView iconGrid;
     private Button saveButton, cancelButton;
     private TextView dialogTitle;
+    private IconAdapter iconAdapter;
     
     private long categoryId = -1;
     private String defaultTypeStr = null;
@@ -86,20 +89,44 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         typeAutocomplete.setAdapter(adapter);
 
         iconGrid.setLayoutManager(new GridLayoutManager(requireContext(), 5));
-        IconAdapter iconAdapter = new IconAdapter(requireContext(), CATEGORY_ICONS, iconResName -> {});
+        iconAdapter = new IconAdapter(requireContext(), CATEGORY_ICONS, iconResName -> {
+            updateSaveButtonState();
+        });
         iconGrid.setAdapter(iconAdapter);
 
         if (categoryId != -1) {
-            loadCategoryData(iconAdapter);
+            loadCategoryData();
         } else if (defaultTypeStr != null) {
             typeAutocomplete.setText(defaultTypeStr, false);
         }
 
-        saveButton.setOnClickListener(v -> saveCategory(iconAdapter));
+        TextWatcher watcher = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                updateSaveButtonState();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        };
+        nameInput.addTextChangedListener(watcher);
+        typeAutocomplete.addTextChangedListener(watcher);
+
+        saveButton.setOnClickListener(v -> saveCategory());
         cancelButton.setOnClickListener(v -> dismiss());
+        updateSaveButtonState();
     }
 
-    private void loadCategoryData(IconAdapter iconAdapter) {
+    private void updateSaveButtonState() {
+        if (saveButton == null) return;
+        String name = nameInput.getText().toString().trim();
+        String typeStr = typeAutocomplete.getText().toString();
+        Object selectedIcon = iconAdapter != null ? iconAdapter.getSelectedItem() : null;
+        
+        boolean isValid = !name.isEmpty() && !typeStr.isEmpty() && selectedIcon != null;
+        saveButton.setEnabled(isValid);
+        saveButton.setAlpha(isValid ? 1.0f : 0.5f);
+    }
+
+    private void loadCategoryData() {
         CompletableFuture.runAsync(() -> {
             Category category = DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao().getByIdSync(categoryId);
             String enName = DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryTranslationDao().getTranslation(categoryId, "en");
@@ -112,12 +139,13 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
                     if (viName != null) nameViInput.setText(viName);
                     typeAutocomplete.setText(category.getType().name(), false);
                     iconAdapter.setSelectedIcon(category.getIconResName());
+                    updateSaveButtonState();
                 });
             }
         });
     }
 
-    private void saveCategory(IconAdapter iconAdapter) {
+    private void saveCategory() {
         String name = nameInput.getText().toString().trim();
         String enName = nameEnInput.getText().toString().trim();
         String viName = nameViInput.getText().toString().trim();
@@ -129,7 +157,13 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
             return;
         }
 
-        Category.CategoryType type = Category.CategoryType.valueOf(typeStr);
+        Category.CategoryType type;
+        try {
+            type = Category.CategoryType.valueOf(typeStr);
+        } catch (IllegalArgumentException e) {
+            Toast.makeText(requireContext(), "Invalid category type", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         CompletableFuture.runAsync(() -> {
             long id = categoryId;

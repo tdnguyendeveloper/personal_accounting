@@ -18,8 +18,8 @@
     <color name="on_tertiary">#690005</color>
     <color name="on_tertiary_container">#ffdad6</color>
     
-    <!-- Liabilities: Slate Blue (Dark Optimized) -->
-    <color name="color_liabilities_slate">#a3b3cc</color>
+    <!-- Liabilities: Slate (Dark Optimized) -->
+    <color name="liabilities_slate">#a8adb5</color>
     
     <!-- Alert/Error -->
     <color name="error">#ffb4ab</color>
@@ -48,7 +48,7 @@
 
     <!-- Semantic Mappings -->
     <color name="color_assets">#ffb86c</color>
-    <color name="color_liabilities">#a3b3cc</color>
+    <color name="color_liabilities">#a8adb5</color>
     <color name="color_income">#71dba6</color>
     <color name="color_expenses">#ba5855</color>
     <color name="color_net_income">#71dba6</color>
@@ -57,7 +57,7 @@
     <color name="chart_text_color">#dae2fd</color>
     <color name="chart_emerald">#71dba6</color>
     <color name="chart_orange">#ffb86c</color>
-    <color name="chart_dark_blue">#a3b3cc</color>
+    <color name="chart_slate">#a8adb5</color>
     <color name="chart_sage">#31394d</color>
     <color name="chart_warm_grey">#31394d</color>
 </resources>

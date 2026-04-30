@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
@@ -23,23 +24,10 @@
             android:gravity="center_vertical"
             android:layout_marginBottom="32dp">
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/profile_image"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:src="@drawable/ic_account_circle"
-                app:tint="@color/primary"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Pill"
-                android:background="@color/primary_fixed"
-                app:strokeColor="@color/outline_variant"
-                app:strokeWidth="1dp"
-                android:padding="2dp" />
-
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="16dp"
                 android:text="@string/financial_snapshot"
                 android:textSize="22sp"
                 android:fontFamily="sans-serif-medium"
@@ -47,12 +35,29 @@
                 android:textColor="?attr/textColor"
                 android:letterSpacing="-0.02" />
 
-            <ImageView
-                android:id="@+id/notifications_icon"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_assessment_black_24dp"
-                app:tint="@color/primary" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/profile_image_container"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="?attr/dividerColor"
+                app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
+
+                <ImageView
+                    android:id="@+id/profile_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_account_circle"
+                    app:tint="?attr/colorPrimary"
+                    android:contentDescription="@string/profile" />
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
         <!-- Summary Cards Row -->
@@ -415,6 +420,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
                     <TextView
+                        android:id="@+id/capital_assets_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/assets"
@@ -432,56 +438,48 @@
                         android:textColor="?attr/textColor" />
                 </RelativeLayout>
 
-                <FrameLayout
+                <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp">
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/total_assets_progress"
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/total_assets_percent_label"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        app:trackThickness="36dp"
-                        app:trackCornerRadius="18dp"
-                        app:indicatorColor="@color/color_assets"
-                        app:trackColor="?attr/cardSecondaryBackgroundColor"
-                        android:progress="0" />
+                        android:text="@string/label_total_assets_percent"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_assets"
+                        android:letterSpacing="0.05" />
+                    <TextView
+                        android:id="@+id/negative_net_worth_percent_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:text="NET WORTH (-0%)"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_liabilities"
+                        android:letterSpacing="0.05" />
+                </RelativeLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="16dp">
-
-                        <TextView
-                            android:id="@+id/total_assets_percent_label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/label_total_assets_percent"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/white"
-                            android:letterSpacing="0.05" />
-
-                        <TextView
-                            android:id="@+id/negative_net_worth_percent_label"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="NET WORTH (-0%)"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/error"
-                            android:letterSpacing="0.05" />
-                    </LinearLayout>
-                </FrameLayout>
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/total_assets_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:trackThickness="12dp"
+                    app:trackCornerRadius="6dp"
+                    app:indicatorColor="@color/color_assets"
+                    app:trackColor="?attr/cardSecondaryBackgroundColor"
+                    android:progress="0" />
 
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="32dp">
                     <TextView
+                        android:id="@+id/capital_liabilities_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/liabilities"
@@ -499,50 +497,41 @@
                         android:textColor="?attr/textColor" />
                 </RelativeLayout>
 
-                <FrameLayout
+                <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp">
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/liab_net_worth_progress"
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:id="@+id/liab_percent_label"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        app:trackThickness="36dp"
-                        app:trackCornerRadius="18dp"
-                        app:indicatorColor="@color/color_liabilities"
-                        app:trackColor="@color/primary_fixed"
-                        android:progress="0" />
+                        android:text="LIAB. (0%)"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_liabilities"
+                        android:letterSpacing="0.05" />
+                    <TextView
+                        android:id="@+id/net_worth_percent_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:text="NET WORTH (0%)"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_assets"
+                        android:letterSpacing="0.05" />
+                </RelativeLayout>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="16dp">
-
-                        <TextView
-                            android:id="@+id/liab_percent_label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="LIAB. (0%)"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/white"
-                            android:letterSpacing="0.05" />
-
-                        <TextView
-                            android:id="@+id/net_worth_percent_label"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="NET WORTH (0%)"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:textColor="?attr/textColor"
-                            android:letterSpacing="0.05" />
-                    </LinearLayout>
-                </FrameLayout>
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/liab_net_worth_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:trackThickness="12dp"
+                    app:trackCornerRadius="6dp"
+                    app:indicatorColor="@color/color_liabilities"
+                    app:trackColor="@color/primary_fixed"
+                    android:progress="0" />
 
                 <TextView
                     android:layout_width="wrap_content"

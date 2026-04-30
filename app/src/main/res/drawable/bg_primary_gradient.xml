@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient
-        android:angle="135"
-        android:endColor="@color/primary_container"
-        android:startColor="@color/primary"
-        android:type="linear" />
-    <corners android:radius="9999dp" />
-</shape>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- State Enabled: 135-degree Linear Gradient using foundations -->
+    <item android:state_enabled="true">
+        <shape>
+            <gradient
+                android:angle="135"
+                android:startColor="@color/primary"
+                android:endColor="@color/primary_container"
+                android:type="linear" />
+            <corners android:radius="@dimen/button_corner_radius" />
+        </shape>
+    </item>
+
+    <!-- State Disabled: Architectural Stack (Obsidian/Vellum Tier) -->
+    <item android:state_enabled="false">
+        <shape>
+            <solid android:color="@color/surface_container_highest" />
+            <corners android:radius="@dimen/button_corner_radius" />
+        </shape>
+    </item>
+</selector>

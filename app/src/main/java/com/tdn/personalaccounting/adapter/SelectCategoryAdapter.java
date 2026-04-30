@@ -3,6 +3,7 @@ package com.tdn.personalaccounting.adapter;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -59,15 +61,38 @@ public class SelectCategoryAdapter extends RecyclerView.Adapter<SelectCategoryAd
         holder.name.setText(displayName);
 
         boolean isSelected = category.getId() == selectedCategoryId;
-        int color = Color.parseColor(category.getColor() != null ? category.getColor() : "#006b47");
+        
+        int color;
+        if (category.getType() != null) {
+            switch (category.getType()) {
+                case INCOME:
+                    color = ContextCompat.getColor(context, R.color.color_income);
+                    break;
+                case EXPENSE:
+                    color = ContextCompat.getColor(context, R.color.color_expenses);
+                    break;
+                case TRANSFER:
+                    color = ContextCompat.getColor(context, R.color.color_assets);
+                    break;
+                default:
+                    color = Color.parseColor(category.getColor() != null ? category.getColor() : "#006b47");
+                    break;
+            }
+        } else {
+            color = Color.parseColor(category.getColor() != null ? category.getColor() : "#006b47");
+        }
 
         if (isSelected) {
             holder.card.setCardBackgroundColor(color);
-            holder.name.setTextColor(Color.WHITE);
-            holder.icon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+            holder.card.setStrokeColor(Color.TRANSPARENT);
+            holder.name.setTextColor(ContextCompat.getColor(context, R.color.white));
+            holder.icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.white)));
         } else {
-            holder.card.setCardBackgroundColor(Color.parseColor("#F2F4F6")); // surface-container-low
-            holder.name.setTextColor(Color.parseColor("#191c1e")); // on-surface
+            int surfaceLow = getThemeColor(R.attr.surface_container_low);
+            int textColor = getThemeColor(R.attr.textColor);
+            holder.card.setCardBackgroundColor(surfaceLow);
+            holder.card.setStrokeColor(Color.TRANSPARENT);
+            holder.name.setTextColor(textColor);
             holder.icon.setImageTintList(ColorStateList.valueOf(color));
         }
 
@@ -83,6 +108,14 @@ public class SelectCategoryAdapter extends RecyclerView.Adapter<SelectCategoryAd
         }
 
         holder.itemView.setOnClickListener(v -> listener.onCategorySelected(cwt));
+    }
+
+    private int getThemeColor(int attr) {
+        TypedValue typedValue = new TypedValue();
+        if (context.getTheme().resolveAttribute(attr, typedValue, true)) {
+            return typedValue.data;
+        }
+        return 0;
     }
 
     @Override

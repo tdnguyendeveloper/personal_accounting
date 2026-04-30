@@ -1,29 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App & General -->
     <string name="app_name">Kế toán Cá nhân</string>
     <string name="description">Mô tả</string>
-    <string name="debit_entry">Bút toán Nợ</string>
-    <string name="credit_entry">Bút toán Có</string>
     <string name="amount">Số tiền</string>
     <string name="save">Lưu</string>
     <string name="date">Ngày</string>
+    <string name="ok">Đồng ý</string>
+    <string name="cancel">Hủy</string>
+    <string name="confirm">Xác nhận</string>
+    <string name="yes">Có</string>
+    <string name="no">Không</string>
+
+    <!-- Navigation & Tabs -->
     <string name="tab_all">Tất cả</string>
     <string name="tab_income">Thu nhập</string>
     <string name="tab_expenses">Chi phí</string>
     <string name="tab_analysis">Phân tích</string>
-    <string name="all_accounts">Tất cả sổ cái</string>
-    <string name="select_date_range">Chọn khoảng ngày</string>
-    <string name="ok">Đồng ý</string>
-    <string name="cancel">Hủy</string>
-    <string name="confirm">Xác nhận</string>
-    <string name="income_label">Thu nhập</string>
-    <string name="expenses_label">Chi phí</string>
     <string name="tab_net_worth">Tài sản ròng</string>
     <string name="tab_net_income">Thu nhập ròng</string>
     <string name="tab_journal">Nhật ký</string>
     <string name="tab_ledger">Sổ cái</string>
+    <string name="menu_main">Tổng quan</string>
+    <string name="menu_analysis">Phân tích</string>
+    <string name="menu_settings">Cài đặt</string>
 
-    <!-- Period Options -->
+    <!-- Period Selection -->
+    <string name="select_period">Chọn khoảng thời gian</string>
+    <string name="select_date_range">Chọn khoảng ngày</string>
     <string name="period_this_month">Tháng này</string>
     <string name="period_last_month">Tháng trước</string>
     <string name="period_last_3_months">3 tháng qua</string>
@@ -32,8 +36,6 @@
     <string name="period_last_year">Năm trước</string>
     <string name="period_all_time">Tất cả thời gian</string>
     <string name="period_custom_range">Khoảng tùy chỉnh</string>
-    
-    <!-- Balance Sheet Specific Periods -->
     <string name="period_current">Hiện tại</string>
     <string name="period_previous_year">Cả năm (31/12)</string>
     <string name="period_q1">Quý 1 (31/03)</string>
@@ -45,184 +47,60 @@
     <string name="period_prev_q3">Quý 3 năm trước (30/09)</string>
     <string name="period_prev_q4">Quý 4 năm trước (31/12)</string>
     <string name="period_custom_to_date">Tùy chỉnh đến ngày</string>
-
-    <!-- Dashboard/Filter Labels -->
-    <string name="select_period">Chọn khoảng thời gian</string>
-    <string name="full_year">Cả năm</string>
-    <string name="as_of">Tính đến %s</string>
-    <string name="as_of_with_year">Tính đến %1$s, %2$d</string>
-    <string name="vs_label">so với %s</string>
-
-    <!-- New Period Selection -->
     <string name="weekly">Hàng tuần</string>
     <string name="monthly">Hàng tháng</string>
     <string name="quarterly">Hàng quý</string>
     <string name="yearly">Hàng năm</string>
-    <string name="all_time">Tất cả</string>
-    
     <string name="this_week">Tuần này</string>
     <string name="this_month">Tháng này</string>
     <string name="this_quarter">Quý này</string>
     <string name="this_year">Năm nay</string>
-    <string name="net_income_this_month">Thu nhập ròng tháng này</string>
+    <string name="full_year">Cả năm</string>
 
-    <!-- Transaction Toasts -->
-    <string name="transaction_saved">Đã lưu giao dịch</string>
-    <string name="error_saving_transaction">Lỗi khi lưu giao dịch</string>
-    <string name="please_fill_all_fields">Vui lòng điền đầy đủ thông tin</string>
-
-    <!-- Delete Dialog -->
-    <string name="delete_transaction_title">Xóa giao dịch</string>
-    <string name="delete_transaction_message">Bạn có chắc chắn muốn xóa giao dịch này không?</string>
-    <string name="yes">Có</string>
-    <string name="no">Không</string>
-
-    <!-- Settings -->
-    <string name="settings">Cài đặt</string>
-    <string name="dark_mode">Chế độ tối</string>
-    <string name="language">Ngôn ngữ</string>
-    <string name="vietnamese">Tiếng Việt</string>
-    <string name="english">Tiếng Anh</string>
-    <string name="backup_and_restore">Bảo vệ dữ liệu</string>
-    <string name="backup_data">Sao lưu...</string>
-    <string name="restore_data">Khôi phục...</string>
-    <string name="backup_to">Sao lưu đến…</string>
-    <string name="restore_from">Khôi phục từ…</string>
-    <string name="system_picker">Tệp / Lưu trữ Đám mây (Drive, v.v.)</string>
-    <string name="local_storage">Bộ nhớ cục bộ (Thiết bị)</string>
-    <string name="google_drive">Google Drive</string>
-    <string name="confirm_restore_title">Xác nhận khôi phục</string>
-    <string name="confirm_restore_message">Bạn có chắc chắn muốn khôi phục không? Hành động này sẽ ghi đè lên toàn bộ dữ liệu hiện tại của bạn.</string>
-    <string name="restore_success_restart">Khôi phục thành công. Ứng dụng sẽ đóng để áp dụng các thay đổi.</string>
-    <string name="backup_filename">PersonalAccounting_Backup_%s.db</string>
-    <string name="connected_as">Đã kết nối: %s</string>
-    <string name="cloud_not_configured">Chưa cấu hình lưu trữ đám mây</string>
-    <string name="configure_storage">Cấu hình lưu trữ</string>
-    <string name="configure_google_drive">Cấu hình Google Drive</string>
-    <string name="disconnect_google_drive">Ngắt kết nối Google Drive</string>
-
-    <!-- Storage Messages -->
-    <string name="msg_uploading_drive">Đang tải lên Google Drive...</string>
-    <string name="msg_backup_success">Sao lưu thành công!</string>
-    <string name="msg_searching_backups">Đang tìm kiếm bản sao lưu...</string>
-    <string name="msg_no_backups_found">Không tìm thấy bản sao lưu nào trên Google Drive.</string>
-    <string name="msg_drive_error">Lỗi Drive: %s</string>
-    <string name="msg_access_failed">Truy cập thất bại: %s</string>
-    <string name="msg_drive_access_error_title">Lỗi truy cập Google Drive</string>
-    <string name="msg_drive_403_error">Truy cập bị từ chối (403). Điều này thường có nghĩa là:\n\n1. Google Drive API chưa được bật cho dự án này.\n2. Mã vân tay SHA-1 của ứng dụng không khớp với mã trên Google Cloud Console.\n3. Bạn chưa thêm mình làm người dùng thử nghiệm trong màn hình đồng ý OAuth.</string>
-    <string name="msg_select_backup">Chọn bản sao lưu để khôi phục</string>
-    <string name="msg_downloading">Đang tải xuống...</string>
-    <string name="msg_db_not_found">Không tìm thấy tệp cơ sở dữ liệu</string>
-    <string name="msg_backup_completed">Sao lưu hoàn tất thành công</string>
-    <string name="msg_backup_failed">Sao lưu thất bại: %s</string>
-    <string name="msg_restore_file_not_open">Không thể mở tệp khôi phục</string>
-    <string name="msg_restore_success">Khôi phục hoàn tất thành công. Ứng dụng sẽ đóng để áp dụng thay đổi.</string>
-    <string name="msg_restore_failed">Khôi phục thất bại: %s</string>
-    <string name="msg_restore_file_not_found">Không tìm thấy tệp khôi phục</string>
-    
-    <string name="label_backup_drive">Sao lưu: Google Drive</string>
-    <string name="label_backup_local">Sao lưu: Bộ nhớ cục bộ</string>
-    <string name="label_signin_required">(Yêu cầu đăng nhập)</string>
-    <string name="label_custom_folder">(Thư mục tùy chỉnh)</string>
-    <string name="label_default_folder">(Thư mục mặc định)</string>
-    <string name="action_switch_drive">Chuyển sang Google Drive</string>
-    <string name="action_set_custom_folder">Đặt thư mục cục bộ tùy chỉnh</string>
-    <string name="action_change_local_folder">Thay đổi thư mục cục bộ</string>
-    <string name="action_reset_default_folder">Đặt lại về thư mục mặc định</string>
-    <string name="action_change_drive_account">Thay đổi tài khoản Google Drive</string>
-    <string name="action_disconnect_drive">Ngắt kết nối Google Drive</string>
-    <string name="action_reconnect_drive">Kết nối lại Google Drive</string>
-    <string name="action_switch_local">Chuyển sang bộ nhớ cục bộ</string>
-    <string name="msg_auth_granted">Đã cấp quyền truy cập. Vui lòng thử lại.</string>
-    <string name="msg_local_location_updated">Đã cập nhật vị trí lưu trữ cục bộ!</string>
-    <string name="msg_switched_local">Đã chuyển sang bộ nhớ cục bộ</string>
-    <string name="msg_switched_drive">Đã chuyển sang Google Drive</string>
-    <string name="msg_reset_default_folder">Đã đặt lại về thư mục ứng dụng mặc định</string>
-    <string name="msg_drive_connected">Đã kết nối Google Drive: %s</string>
-    <string name="title_select_backup_folder">Chọn thư mục sao lưu</string>
-    <string name="msg_select_folder_desc">Chọn một thư mục trên thiết bị của bạn nơi các bản sao lưu sẽ được lưu trữ.</string>
-    <string name="action_select">Chọn</string>
-    <string name="title_disconnect_drive">Ngắt kết nối Google Drive</string>
-    <string name="msg_disconnect_drive_confirm">Bạn có chắc chắn muốn xóa kết nối tài khoản hiện tại không? Bạn sẽ được yêu cầu chọn tài khoản và cấp quyền lại để thực hiện sao lưu đám mây.</string>
-    <string name="action_disconnect">Ngắt kết nối</string>
-    <string name="msg_drive_disconnected">Đã ngắt kết nối Google Drive.</string>
-    <string name="title_choose_location">Chọn vị trí</string>
-    <string name="label_internal">Bộ nhớ trong</string>
-    <string name="label_external">Bộ nhớ ngoài</string>
-    <string name="label_new">Mới</string>
-    <string name="title_new_folder">Thư mục mới</string>
-    <string name="action_create">Tạo</string>
-    <string name="msg_failed_create_folder">Không thể tạo thư mục</string>
-    <string name="msg_backup_folder_set">Đã thiết lập thư mục sao lưu!</string>
-    <string name="title_select_storage">Chọn bộ nhớ</string>
-    <string name="action_rename">Đổi tên</string>
-    <string name="action_delete">Xóa</string>
-    <string name="msg_confirm_delete">Bạn có chắc chắn muốn xóa \'%s\' không?</string>
-    <string name="path_internal_prefix">Bộ nhớ trong: %s</string>
-    <string name="path_external_prefix">Bộ nhớ ngoài: %s</string>
-    <string name="msg_failed_delete">Xóa thất bại</string>
-
-    <!-- Financial Analysis -->
-    <string name="analysis">Phân tích</string>
-    <string name="overview">Tổng quan</string>
-    <string name="net_income">Thu nhập ròng</string>
-    <string name="total_income_label">Tổng thu nhập</string>
-    <string name="total_expenses_label">Tổng chi phí</string>
-    <string name="income_sources">Nguồn thu nhập</string>
-    <string name="expense_categories">Danh mục chi phí</string>
-    <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động</string>
+    <!-- Financial Labels -->
+    <string name="income_label">Thu nhập</string>
+    <string name="expenses_label">Chi phí</string>
     <string name="incomes">Thu nhập</string>
-    <string name="performance_summary">Tổng quan hoạt động</string>
-    <string name="financial_status">Tình trạng tài chính</string>
-
-    <string name="current_net_worth">Tài sản ròng hiện tại</string>
+    <string name="expenses">Chi phí</string>
     <string name="assets">Tài sản</string>
     <string name="liabilities">Nợ phải trả</string>
-    <string name="liabilities_and_equity">Nợ phải trả và Vốn chủ sở hữu</string>
-    <string name="assets_distribution">Phân bổ tài sản</string>
-    <string name="liabilities_distribution">Phân bổ nợ</string>
-    <string name="balance_sheet_details">Chi tiết bảng cân đối</string>
-    <string name="total_assets_label">Tổng tài sản</string>
-    <string name="total_liabilities_label">Tổng nợ phải trả</string>
     <string name="equity">Vốn chủ sở hữu</string>
-    
-    <string name="current_assets">Tài sản ngắn hạn</string>
-    <string name="fixed_assets">Tài sản dài hạn</string>
-    <string name="current_liabilities">Nợ ngắn hạn</string>
-    <string name="long_term_liabilities">Nợ dài hạn</string>
-
-    <string name="expenses_and_net_income">Chi phí &amp; Thu nhập ròng</string>
-
+    <string name="net_income">Thu nhập ròng</string>
     <string name="total_assets">Tổng tài sản</string>
-    <string name="total_expenses">Tổng chi phí</string>
-    <string name="total_income">Tổng thu nhập</string>
     <string name="total_liabilities">Tổng nợ phải trả</string>
+    <string name="total_income">Tổng thu nhập</string>
+    <string name="total_expenses">Tổng chi phí</string>
+    <string name="net_worth_label_caps">TÀI SẢN RÒNG</string>
+    <string name="net_savings_label_caps">TIẾT KIỆM RÒNG</string>
+    <string name="monthly_flow_label">DÒNG TIỀN HÀNG THÁNG</string>
+    <string name="capital_allocation_label">PHÂN BỔ VỐN</string>
+    <string name="liabilities_net_worth_label">Nợ &amp; Tài sản ròng</string>
+    <string name="accounting_identity_label">Đẳng thức kế toán: Tài sản = Nợ + Tài sản ròng</string>
+    <string name="income_minus_expenses_label">Thu nhập - Chi phí = Tiết kiệm ròng</string>
+    <string name="opening">Đầu kỳ</string>
+    <string name="debits">Ghi Nợ (+)</string>
+    <string name="credits">Ghi Có (-)</string>
+    <string name="closing">Cuối kỳ</string>
+    <string name="opening_label">Đầu kỳ</string>
+    <string name="debits_label">Ghi Nợ (+)</string>
+    <string name="credits_label">Ghi Có (-)</string>
+    <string name="closing_label">Cuối kỳ</string>
+    <string name="balance_label">Số dư</string>
+    <string name="opening_balance">Số dư đầu kỳ</string>
+    <string name="multiple_accounts">Nhiều tài khoản</string>
+    <string name="ledger_report_assets">Tài sản</string>
+    <string name="ledger_report_liabilities">Nợ phải trả</string>
+    <string name="ledger_report_incomes">Thu nhập</string>
+    <string name="ledger_report_expenses">Chi phí</string>
+    <string name="total_inflow_label">TỔNG THU VÀO</string>
+    <string name="total_outflow_label">TỔNG CHI RA</string>
 
-    <!-- Formatting -->
-    <string name="currency_format">%.2f đ</string>
-    <string name="date_format_month_year">\u0027Tháng\u0027 MM yyyy</string>
-    <string name="date_format_short">dd/MM</string>
-    <string name="date_format_range">dd/MM</string>
-    <string name="date_format_full">dd/MM/yyyy</string>
-
-    <!-- Account Management -->
-    <string name="manage_ledgers">Quản lý sổ cái</string>
-    <string name="manage_categories">Quản lý danh mục</string>
-    <string name="add_account">Thêm tài khoản</string>
-    <string name="edit_account">Sửa tài khoản</string>
-    <string name="delete_ledger">Xóa tài khoản</string>
-    <string name="delete_ledger_message">Bạn có chắc chắn muốn xóa tài khoản này không? Điều này sẽ không xóa các giao dịch liên quan, nhưng có thể gây ra lỗi.</string>
-    <string name="account_name_hint">Tên tài khoản</string>
-    <string name="account_type_hint">Loại tài khoản</string>
-    <string name="opening_balance_hint">Số dư đầu kỳ</string>
-    <string name="invalid_opening_balance">Số dư đầu kỳ không hợp lệ</string>
-
-    <!-- Navigation -->
-    <string name="menu_main">Tổng quan</string>
-    <string name="menu_analysis">Phân tích</string>
-    <string name="menu_settings">Cài đặt</string>
-
-    <!-- Financial Ratios -->
+    <!-- Analysis & Ratios -->
+    <string name="analysis">Phân tích</string>
+    <string name="overview">Tổng quan</string>
+    <string name="financial_snapshot">Ảnh chụp tài chính</string>
+    <string name="performance_summary">Tổng quan hoạt động</string>
+    <string name="financial_status">Tình trạng tài chính</string>
     <string name="liquidity_ratios">Chỉ số thanh khoản</string>
     <string name="current_ratio">Hệ số thanh toán hiện hành</string>
     <string name="current_ratio_desc">Khả năng thanh toán các nghĩa vụ ngắn hạn.</string>
@@ -236,79 +114,64 @@
     <string name="savings_ratio_desc">Tỷ lệ phần trăm thu nhập được tiết kiệm.</string>
     <string name="net_income_margin">Tỷ suất thu nhập ròng</string>
     <string name="net_income_margin_desc">Khả năng sinh lời sau khi trừ tất cả chi phí.</string>
+    <string name="ratio_healthy">Lành mạnh</string>
+    <string name="ratio_caution">Cần lưu ý</string>
+    <string name="ratio_warning">Cảnh báo</string>
+    <string name="assets_distribution">Phân bổ tài sản</string>
+    <string name="liabilities_distribution">Phân bổ nợ</string>
+    <string name="balance_sheet_details">Chi tiết bảng cân đối</string>
+    <string name="income_sources">Nguồn thu nhập</string>
+    <string name="expense_categories">Danh mục chi phí</string>
+    <string name="profit_loss_statement">Báo cáo Kết quả Hoạt động</string>
 
-    <!-- Ledger Labels -->
-    <string name="opening_label">Đầu kỳ</string>
-    <string name="debits_label">Ghi Nợ (+)</string>
-    <string name="credits_label">Ghi Có (-)</string>
-    <string name="closing_label">Cuối kỳ</string>
-    <string name="zero_balance">0.00 đ</string>
+    <!-- Ledger & Account Management -->
+    <string name="manage_ledgers">Quản lý sổ cái</string>
+    <string name="manage_categories">Quản lý danh mục</string>
+    <string name="add_account">Thêm tài khoản</string>
+    <string name="edit_account">Sửa tài khoản</string>
+    <string name="delete_ledger">Xóa tài khoản</string>
+    <string name="delete_ledger_message">Bạn có chắc chắn muốn xóa tài khoản này không? Điều này sẽ không xóa các giao dịch liên quan, nhưng có thể gây ra lỗi.</string>
+    <string name="account_name_hint">Tên tài khoản</string>
+    <string name="account_type_hint">Loại tài khoản</string>
+    <string name="opening_balance_hint">Số dư đầu kỳ</string>
+    <string name="invalid_opening_balance">Số dư đầu kỳ không hợp lệ</string>
+    <string name="current_assets">Tài sản ngắn hạn</string>
+    <string name="fixed_assets">Tài sản dài hạn</string>
+    <string name="current_liabilities">Nợ ngắn hạn</string>
+    <string name="long_term_liabilities">Nợ dài hạn</string>
     <string name="ledger_title">Xem Sổ cái</string>
-    <string name="active_account_label">Tài khoản Hoạt động</string>
-    <string name="balance_label">Số dư</string>
-    <string name="desc_acc_label">Mô Tả/TK</string>
-    <string name="debit_label">Nợ</string>
-    <string name="metric_label">Có</string>
     <string name="general_ledger">Sổ cái Tổng hợp</string>
-    <string name="notifications">Thông báo</string>
-    <string name="expenses">Chi phí</string>
-    <string name="ratio_name">Tên chỉ số</string>
-    <string name="default_float">0.00</string>
-    <string name="description_of_the_ratio">Mô tả chỉ số</string>
+    <string name="choose_ledger">Chọn tài khoản</string>
     <string name="account_name">Tên tài khoản</string>
-    <string name="default_money_amount">0.00 đ</string>
-    <string name="cash_wallet">Tiền mặt - Ví</string>
-    <string name="opening">Đầu kỳ</string>
-    <string name="debits">Ghi Nợ (+)</string>
-    <string name="credits">Ghi Có (-)</string>
-    <string name="closing">Cuối kỳ</string>
-    <string name="category">Danh mục</string>
-    <string name="from">Từ</string>
-    <string name="to">Đến</string>
-    
-    <string name="ledger_report_general">Tổng hợp</string>
-    <string name="ledger_report_assets">Tài sản</string>
-    <string name="ledger_report_liabilities">Nợ phải trả</string>
-    <string name="ledger_report_incomes">Thu nhập</string>
-    <string name="ledger_report_expenses">Chi phí</string>
-    <string name="multiple_accounts">Nhiều tài khoản</string>
-    <string name="opening_balance">Số dư đầu kỳ</string>
-
-    <!-- Dashboard -->
-    <string name="financial_snapshot">Ảnh chụp tài chính</string>
-    <string name="net_worth_label_caps">TÀI SẢN RÒNG</string>
-    <string name="net_savings_label_caps">TIẾT KIỆM RÒNG</string>
-    <string name="monthly_flow_label">DÒNG TIỀM HÀNG THÁNG</string>
-    <string name="monthly_income_label">Thu nhập hàng tháng</string>
-    <string name="outflow_savings_label">Chi tiêu &amp; Tiết kiệm</string>
-    <string name="income_minus_expenses_label">Thu nhập - Chi phí = Tiết kiệm ròng</string>
-    <string name="capital_allocation_label">PHÂN BỔ VỐN</string>
-    <string name="liabilities_net_worth_label">Nợ &amp; Tài sản ròng</string>
-    <string name="accounting_identity_label">Đẳng thức kế toán: Tài sản = Nợ + Tài sản ròng</string>
-
-    <string name="income_and_savings">Thu nhập &amp; Tiết kiệm</string>
-    <string name="expenses_and_savings">Chi phí &amp; Tiết kiệm</string>
-
-    <!-- Dynamic Percent Labels -->
-    <string name="label_total_income_percent">TỔNG THU NHẬP (100%)</string>
-    <string name="label_exp_percent">CHI PHÍ (%d%%)</string>
-    <string name="label_savings_percent">TIẾT KIỆM (%d%%)</string>
-    <string name="label_total_assets_percent">TỔNG TÀI SẢN (100%)</string>
-    <string name="label_liab_percent">NỢ (%d%%)</string>
-    <string name="label_net_worth_percent">TÀI SẢN RÒNG (%d%%)</string>
+    <string name="default_money_amount">0,00 đ</string>
 
     <!-- Transaction Modal -->
     <string name="new_transaction">Giao dịch mới</string>
     <string name="edit_transaction">Sửa giao dịch</string>
+    <string name="type_expense">Chi phí</string>
+    <string name="type_income">Thu nhập</string>
+    <string name="type_transfer">Chuyển khoản</string>
     <string name="enter_amount">NHẬP SỐ TIỀN</string>
     <string name="debit_account_caps">TÀI KHOẢN NỢ</string>
     <string name="credit_account_caps">TÀI KHOẢN CÓ</string>
-    <string name="choose_ledger">Chọn tài khoản</string>
     <string name="choose_category">Chọn danh mục</string>
     <string name="optional_note">GHI CHÚ (TÙY CHỌN)</string>
     <string name="note_hint">Giao dịch này cho việc gì?</string>
+    <string name="label_from_ledger">TÀI KHOẢN TỪ</string>
+    <string name="label_to_account">TÀI KHOẢN ĐẾN</string>
+    <string name="label_from_income_source">TỪ (NGUỒN THU NHẬP)</string>
+    <string name="label_to_asset_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN)</string>
+    <string name="label_from_asset_liab_ledger">TỪ (TÀI KHOẢN TÀI SẢN / NỢ)</string>
+    <string name="label_to_asset_liab_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN / NỢ)</string>
+    <string name="label_to_expense_category">ĐẾN (DANH MỤC CHI PHÍ)</string>
+    <string name="transaction_saved">Đã lưu giao dịch</string>
+    <string name="error_saving_transaction">Lỗi khi lưu giao dịch</string>
+    <string name="please_fill_all_fields">Vui lòng điền đầy đủ thông tin</string>
+    <string name="delete_transaction_title">Xóa giao dịch</string>
+    <string name="delete_transaction_message">Bạn có chắc chắn muốn xóa giao dịch này không?</string>
+    <string name="category">Danh mục</string>
 
-    <!-- Category Modal -->
+    <!-- Category Management -->
     <string name="new_category">Danh mục mới</string>
     <string name="edit_category">Sửa danh mục</string>
     <string name="select_category">Chọn danh mục</string>
@@ -318,42 +181,139 @@
     <string name="select_icon">Chọn biểu tượng</string>
     <string name="name_required">Vui lòng nhập tên</string>
     <string name="category_type_hint">Loại danh mục</string>
+    <string name="english_name_hint">Tên tiếng Anh</string>
+    <string name="vietnamese_name_hint">Tên tiếng Việt</string>
+    <string name="select_icon_label">Chọn biểu tượng</string>
 
-    <!-- Transaction Types & Dynamic Labels -->
-    <string name="type_expense">Chi phí</string>
-    <string name="type_income">Thu nhập</string>
-    <string name="type_transfer">Chuyển khoản</string>
-    <string name="label_from_ledger">TÀI KHOẢN TỪ</string>
-    <string name="label_to_account">TÀI KHOẢN ĐẾN</string>
-    <string name="label_from_income_source">TỪ (NGUỒN THU NHẬP)</string>
-    <string name="label_to_asset_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN)</string>
-    <string name="label_from_asset_liab_ledger">TỪ (TÀI KHOẢN TÀI SẢN / NỢ)</string>
-    <string name="label_to_asset_liab_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN / NỢ)</string>
-    <string name="label_to_expense_category">ĐẾN (DANH MỤC CHI PHÍ)</string>
+    <!-- Data Protection & Storage -->
+    <string name="backup_and_restore">Bảo vệ dữ liệu</string>
+    <string name="backup_data">Sao lưu dữ liệu</string>
+    <string name="restore_data">Khôi phục dữ liệu</string>
+    <string name="backup_to">Sao lưu đến…</string>
+    <string name="restore_from">Khôi phục từ…</string>
+    <string name="local_storage">Bộ nhớ cục bộ (Thiết bị)</string>
+    <string name="google_drive">Google Drive</string>
+    <string name="configure_storage">Cấu hình lưu trữ</string>
+    <string name="configure_google_drive">Cấu hình Google Drive</string>
+    <string name="confirm_restore_title">Xác nhận khôi phục</string>
+    <string name="confirm_restore_message">Bạn có chắc chắn muốn khôi phục không? Hành động này sẽ ghi đè lên toàn bộ dữ liệu hiện tại của bạn.</string>
+    <string name="restore_success_restart">Khôi phục thành công. Ứng dụng sẽ đóng để áp dụng các thay đổi.</string>
+    <string name="msg_backup_success">Sao lưu thành công!</string>
+    <string name="msg_backup_failed">Sao lưu thất bại: %s</string>
+    <string name="msg_restore_success">Khôi phục hoàn tất thành công. Ứng dụng sẽ đóng để áp dụng thay đổi.</string>
+    <string name="msg_restore_failed">Khôi phục thất bại: %s</string>
+    <string name="label_signin_required">(Yêu cầu đăng nhập)</string>
+    <string name="label_custom_folder">(Thư mục tùy chỉnh)</string>
+    <string name="label_default_folder">(Thư mục mặc định)</string>
+    <string name="action_switch_drive">Chuyển sang Google Drive</string>
+    <string name="action_set_custom_folder">Đặt thư mục cục bộ tùy chỉnh</string>
+    <string name="action_change_local_folder">Thay đổi thư mục cục bộ</string>
+    <string name="action_reset_default_folder">Đặt lại về thư mục mặc định</string>
+    <string name="action_change_drive_account">Thay đổi tài khoản Google Drive</string>
+    <string name="action_disconnect_drive">Ngắt kết nối Google Drive</string>
+    <string name="action_switch_local">Chuyển sang bộ nhớ cục bộ</string>
+    <string name="title_disconnect_drive">Ngắt kết nối Google Drive</string>
+    <string name="msg_disconnect_drive_confirm">Bạn có chắc chắn muốn ngắt kết nối tài khoản hiện tại? Bạn sẽ cần cấp quyền lại để thực hiện sao lưu đám mây.</string>
+    <string name="action_disconnect">Ngắt kết nối</string>
+    <string name="msg_drive_disconnected">Đã ngắt kết nối Google Drive.</string>
+    <string name="msg_switched_local">Đã chuyển sang bộ nhớ cục bộ</string>
+    <string name="cloud_not_configured">Chưa cấu hình lưu trữ đám mây</string>
+    <string name="msg_drive_connected">Đã kết nối Google Drive: %s</string>
+    <string name="msg_local_location_updated">Đã cập nhật vị trí lưu trữ cục bộ!</string>
+    <string name="msg_backup_folder_set">Đã thiết lập thư mục sao lưu!</string>
+    <string name="msg_reset_default_folder">Đã đặt lại về thư mục ứng dụng mặc định</string>
+    <string name="label_internal">Bộ nhớ trong</string>
+    <string name="label_external">Bộ nhớ ngoài</string>
+    <string name="action_rename">Đổi tên</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_create">Tạo</string>
+    <string name="title_new_folder">Thư mục mới</string>
+    <string name="msg_failed_create_folder">Không thể tạo thư mục</string>
+    <string name="title_select_storage">Chọn bộ nhớ</string>
+    <string name="msg_confirm_delete">Bạn có chắc chắn muốn xóa \'%s\' không?</string>
+    <string name="msg_failed_delete">Xóa thất bại</string>
+    <string name="msg_db_not_found">Không tìm thấy tệp cơ sở dữ liệu</string>
+    <string name="msg_backup_completed">Sao lưu hoàn tất thành công</string>
+    <string name="msg_restore_file_not_open">Không thể mở tệp khôi phục</string>
+    <string name="msg_restore_file_not_found">Không tìm thấy tệp khôi phục</string>
+    <string name="msg_uploading_drive">Đang tải lên Google Drive...</string>
+    <string name="backup_filename">PersonalAccounting_Backup_%s.db</string>
+    <string name="msg_searching_backups">Đang tìm kiếm bản sao lưu...</string>
+    <string name="msg_no_backups_found">Không tìm thấy bản sao lưu nào trên Google Drive.</string>
+    <string name="msg_drive_error">Lỗi Drive: %s</string>
+    <string name="msg_access_failed">Truy cập thất bại: %s</string>
+    <string name="msg_drive_403_error">Truy cập bị từ chối (403). Điều này thường có nghĩa là:\n\n1. Google Drive API chưa được bật cho dự án này.\n2. Mã vân tay SHA-1 của ứng dụng không khớp với mã trên Google Cloud Console.\n3. Bạn chưa thêm mình làm người dùng thử nghiệm trong màn hình đồng ý OAuth.</string>
+    <string name="msg_drive_access_error_title">Lỗi truy cập Google Drive</string>
+    <string name="msg_select_backup">Chọn bản sao lưu để khôi phục</string>
+    <string name="msg_downloading">Đang tải xuống...</string>
+    <string name="no_backups_found_message">Không tìm thấy bản sao lưu nào trong thư mục được cấu hình.</string>
+    <string name="no_backups_found_title">Không tìm thấy bản sao lưu</string>
+    <string name="path_internal_prefix">Bộ nhớ trong: %s</string>
+    <string name="path_external_prefix">Bộ nhớ ngoài: %s</string>
+    <string name="title_choose_location">Chọn vị trí</string>
+    <string name="label_new">Mới</string>
+    <string name="action_select">Chọn</string>
 
-    <!-- Journal Summary -->
-    <string name="total_inflow_label">TỔNG THU VÀO</string>
-    <string name="total_outflow_label">TỔNG CHI RA</string>
-    <string name="label_uncategorized">Chưa phân loại</string>
-    <string name="label_debit_prefix">Nợ (+):</string>
-    <string name="label_credit_prefix">Có (-):</string>
-
-    <!-- Settings Redesign -->
+    <!-- Settings -->
+    <string name="settings">Cài đặt</string>
     <string name="account_preferences">Tùy chỉnh tài khoản</string>
-    <string name="currency">Tiền tệ</string>
-    <string name="currency_usd">VNĐ</string>
-    <string name="timezone">Múi giờ</string>
-    <string name="timezone_est">GMT+7 (ICT)</string>
-    <string name="language_en">Tiếng Anh (Mỹ)</string>
+    <string name="system_settings">Cài đặt hệ thống</string>
+    <string name="dark_mode">Chế độ tối</string>
+    <string name="language">Ngôn ngữ</string>
+    <string name="currency">Tiền tệ &amp; Tỷ giá</string>
+    <string name="sync_all">Đồng bộ tất cả</string>
+    <string name="source_google_finance">Nguồn: Google Finance (Qua API)</string>
+    <string name="msg_syncing">Đang đồng bộ...</string>
+    <string name="msg_rate_updated">Đã cập nhật tỷ giá cho %s</string>
+    <string name="label_converted_to">Chuyển đổi sang %s</string>
+    <string name="english">Tiếng Anh</string>
+    <string name="vietnamese">Tiếng Việt</string>
     <string name="appearance">Giao diện</string>
     <string name="current_mode_light">HIỆN TẠI: SÁNG</string>
     <string name="current_mode_dark">HIỆN TẠI: TỐI</string>
     <string name="privacy_security">Riêng tư &amp; Bảo mật</string>
-    <string name="biometrics_enabled">VÂN TAY ĐANG BẬT</string>
     <string name="sign_out">Đăng xuất</string>
+
+    <!-- Profiles -->
+    <string name="profile">Hồ sơ</string>
+    <string name="profiles">Danh sách hồ sơ</string>
+    <string name="current_profile">Hồ sơ hiện tại: %s</string>
+    <string name="new_profile">Hồ sơ mới</string>
+    <string name="edit_profile">Sửa hồ sơ</string>
+    <string name="manage_profiles">Quản lý hồ sơ</string>
+    <string name="add_profile">Thêm hồ sơ</string>
+    <string name="profile_name_hint">Tên hồ sơ</string>
+    <string name="msg_profile_switched">Đã chuyển sang hồ sơ: %s</string>
+    <string name="msg_profile_added">Đã thêm hồ sơ \'%s\'!</string>
+    <string name="msg_invalid_profile_name">Vui lòng nhập tên hồ sơ hợp lệ</string>
+    <string name="msg_profile_exists">Hồ sơ đã tồn tại</string>
+
+    <!-- Formatting & Dynamic -->
+    <string name="as_of">Tính đến %s</string>
+    <string name="as_of_with_year">Tính đến %1$s, %2$d</string>
+    <string name="vs_label">so với %s</string>
+    <string name="format_positive_amount">+%s</string>
+    <string name="format_negative_amount">-%s</string>
+    <string name="label_total_income_percent">TỔNG THU NHẬP (100%%)</string>
+    <string name="label_income_percent">THU NHẬP (%d%%)</string>
+    <string name="label_total_expenses_percent">TỔNG CHI PHÍ (100%%)</string>
+    <string name="label_exp_percent">CHI PHÍ (%d%%)</string>
+    <string name="label_savings_percent">TIẾT KIỆM (%d%%)</string>
+    <string name="label_total_assets_percent">TỔNG TÀI SẢN (100%%)</string>
+    <string name="label_assets_percent">TÀI SẢN (%d%%)</string>
+    <string name="label_total_liabilities_percent">TỔNG NỢ (100%%)</string>
+    <string name="label_liab_percent">NỢ (%d%%)</string>
+    <string name="label_net_worth_percent">TÀI SẢN RÒNG (%d%%)</string>
+
+    <!-- Placeholder/Misc -->
+    <string name="currency_usd">USD</string>
+    <string name="timezone">Múi giờ</string>
+    <string name="language_en">Tiếng Anh (Mỹ)</string>
     <string name="user_name_default">Alexander Vance</string>
-    <string name="system_settings">Cài đặt hệ thống</string>
-    <string name="english_name_hint">Tên tiếng Anh</string>
-    <string name="vietnamese_name_hint">Tên tiếng Việt</string>
-    <string name="select_icon_label">Chọn biểu tượng</string>
+    <string name="date_range_format">%1$s - %2$s</string>
+    <string name="concatenated_text">%1$s%2$s</string>
+    <string name="date_format_range">d MMM</string>
+    <string name="date_format_full">d MMM, yyyy</string>
+    <string name="date_format_month_year">Tháng MM, yyyy</string>
+    <string name="connected_as">Đã kết nối: %s</string>
 </resources>

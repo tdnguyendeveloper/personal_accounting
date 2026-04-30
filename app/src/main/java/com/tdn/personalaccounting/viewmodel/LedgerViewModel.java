@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.model.LedgerEntry;
@@ -42,16 +43,20 @@ public class LedgerViewModel extends AndroidViewModel {
     private final MediatorLiveData<List<LedgerEntry>> ledgerEntries = new MediatorLiveData<>();
     private final MutableLiveData<LedgerSummary> ledgerSummary = new MutableLiveData<>(new LedgerSummary());
     private final MediatorLiveData<List<TransactionWithJournalEntries>> transactions = new MediatorLiveData<>();
-    private final GeneralLedger generalLedger;
-    private final AppDatabase db;
+    private final LiveData<AppDatabase> dbObservable;
     private LiveData<List<TransactionWithJournalEntries>> currentSource;
 
     private long currentLedgerId = -1;
+    private String currentPeriod;
 
     public LedgerViewModel(@NonNull Application application) {
         super(application);
-        db = DatabaseClient.getInstance(application).getAppDatabase();
-        generalLedger = new GeneralLedger(db);
+        dbObservable = DatabaseClient.getInstance(application).getDbObservable();
+        
+        // React to DB changes (profile switches)
+        ledgerEntries.addSource(dbObservable, db -> {
+            if (currentPeriod != null) loadTransactions(currentPeriod, currentLedgerId);
+        });
     }
 
     public LiveData<List<LedgerEntry>> getLedgerEntries() {
@@ -71,7 +76,12 @@ public class LedgerViewModel extends AndroidViewModel {
     }
 
     public void loadTransactions(String period, long ledgerId) {
+        this.currentPeriod = period;
         this.currentLedgerId = ledgerId;
+        
+        AppDatabase db = dbObservable.getValue();
+        if (db == null) return;
+
         if (currentSource != null) {
             ledgerEntries.removeSource(currentSource);
             transactions.removeSource(currentSource);
@@ -84,7 +94,7 @@ public class LedgerViewModel extends AndroidViewModel {
         if (ledgerId != -1) {
             currentSource = db.transactionDao().getTransactionsForLedgerBetween(ledgerId, startDate, endDate);
             ledgerEntries.addSource(currentSource, list ->
-                    CompletableFuture.supplyAsync(() -> calculateLedgerData(list, ledgerId, startDate))
+                    CompletableFuture.supplyAsync(() -> calculateLedgerData(db, list, ledgerId, startDate))
                             .thenAccept(data -> {
                                 ledgerEntries.postValue(data.entries);
                                 ledgerSummary.postValue(data.summary);
@@ -94,7 +104,7 @@ public class LedgerViewModel extends AndroidViewModel {
         } else {
             currentSource = db.transactionDao().getTransactionsBetween(startDate, endDate);
             ledgerEntries.addSource(currentSource, list ->
-                    CompletableFuture.supplyAsync(() -> calculateGeneralLedgerData(list))
+                    CompletableFuture.supplyAsync(() -> calculateGeneralLedgerData(db, list))
                             .thenAccept(data -> {
                                 ledgerEntries.postValue(data.entries);
                                 ledgerSummary.postValue(data.summary);
@@ -109,15 +119,15 @@ public class LedgerViewModel extends AndroidViewModel {
         LedgerSummary summary;
     }
 
-    private LedgerData calculateGeneralLedgerData(List<TransactionWithJournalEntries> list) {
+    private LedgerData calculateGeneralLedgerData(AppDatabase db, List<TransactionWithJournalEntries> list) {
         LedgerData data = new LedgerData();
         data.entries = new ArrayList<>();
         data.summary = new LedgerSummary();
 
         if (list == null) return data;
 
-        Map<Long, LedgerWithTranslation> ledgerMap = getLedgerMap();
-        Map<Long, Category> categoryMap = getCategoryMap();
+        Map<Long, LedgerWithTranslation> ledgerMap = getLedgerMap(db);
+        Map<Long, Category> categoryMap = getCategoryMap(db);
         BigDecimal totalDebits = BigDecimal.ZERO;
         BigDecimal totalCredits = BigDecimal.ZERO;
 
@@ -155,6 +165,7 @@ public class LedgerViewModel extends AndroidViewModel {
             le.runningBalance = BigDecimal.ZERO;
             le.primaryParty = LedgerEntry.PrimaryParty.NONE;
             le.ledgerType = null; // GL view
+            le.currency = t.transaction.getCurrency();
 
             if (t.transaction.getCategoryId() != null) {
                 Category cat = categoryMap.get(t.transaction.getCategoryId());
@@ -172,7 +183,7 @@ public class LedgerViewModel extends AndroidViewModel {
         return data;
     }
 
-    private LedgerData calculateLedgerData(List<TransactionWithJournalEntries> list, long ledgerId, Date startDate) {
+    private LedgerData calculateLedgerData(AppDatabase db, List<TransactionWithJournalEntries> list, long ledgerId, Date startDate) {
         LedgerData data = new LedgerData();
         data.entries = new ArrayList<>();
         data.summary = new LedgerSummary();
@@ -182,10 +193,11 @@ public class LedgerViewModel extends AndroidViewModel {
         Ledger ledger = db.ledgerDao().getById(ledgerId);
         if (ledger == null) return data;
 
-        Map<Long, LedgerWithTranslation> ledgerMap = getLedgerMap();
-        Map<Long, Category> categoryMap = getCategoryMap();
+        GeneralLedger gl = new GeneralLedger(db);
+        Map<Long, LedgerWithTranslation> ledgerMap = getLedgerMap(db);
+        Map<Long, Category> categoryMap = getCategoryMap(db);
         BigDecimal openingBalance = (ledger.getType() == Ledger.LedgerType.INCOME || ledger.getType() == Ledger.LedgerType.EXPENSE)
-                ? BigDecimal.ZERO : generalLedger.getBalanceForLedgerAtDate(ledgerId, startDate);
+                ? BigDecimal.ZERO : gl.getBalanceForLedgerAtDate(ledgerId, startDate);
 
         data.summary.openingBalance = openingBalance;
 
@@ -228,6 +240,7 @@ public class LedgerViewModel extends AndroidViewModel {
                 LedgerEntry le = new LedgerEntry(primaryJe, t.transaction.getDate(), t.transaction.getDescription(), t.transaction.getId());
                 le.debitLedgerName = debitLedgers.toString();
                 le.creditLedgerName = creditLedgers.toString();
+                le.currency = t.transaction.getCurrency();
 
                 // Set amounts based on the primary entry for this ledger
                 if (primaryJe.getType() == JournalEntry.EntryType.DEBIT) {
@@ -259,7 +272,7 @@ public class LedgerViewModel extends AndroidViewModel {
         return data;
     }
 
-    private Map<Long, LedgerWithTranslation> getLedgerMap() {
+    private Map<Long, LedgerWithTranslation> getLedgerMap(AppDatabase db) {
         String locale = Locale.getDefault().getLanguage();
         List<LedgerWithTranslation> all = db.ledgerDao().getAllWithTranslationSync(locale);
         Map<Long, LedgerWithTranslation> map = new HashMap<>();
@@ -267,7 +280,7 @@ public class LedgerViewModel extends AndroidViewModel {
         return map;
     }
 
-    private Map<Long, Category> getCategoryMap() {
+    private Map<Long, Category> getCategoryMap(AppDatabase db) {
         List<Category> all = db.categoryDao().getAllSync();
         Map<Long, Category> map = new HashMap<>();
         if (all != null) for (Category c : all) map.put(c.getId(), c);
