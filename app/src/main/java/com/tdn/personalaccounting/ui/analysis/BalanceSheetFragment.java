@@ -150,8 +150,8 @@ public class BalanceSheetFragment extends Fragment {
                 float percent = ratio.multiply(new BigDecimal(100)).floatValue();
                 mRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", percent));
                 mRatioDescription.setText(percent < 40 ? 
-                    "Your ratio is in a healthy sovereign position." : 
-                    "Your ratio is elevated. Consider reducing liabilities.");
+                    getString(R.string.msg_ratio_healthy) : 
+                    getString(R.string.msg_ratio_elevated));
             }
         });
 
@@ -186,7 +186,7 @@ public class BalanceSheetFragment extends Fragment {
             
             boolean isPositive = percent.compareTo(BigDecimal.ZERO) >= 0;
             String sign = isPositive ? "+" : "";
-            mNetWorthTrendText.setText(String.format(Locale.getDefault(), "%s%.1f%% vs last month", sign, percent.floatValue()));
+            mNetWorthTrendText.setText(String.format(Locale.getDefault(), "%s%.1f%% %s", sign, percent.floatValue(), getString(R.string.vs_label, getString(R.string.label_lm))));
             
             int color = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary : R.color.tertiary);
             int bgColor = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary_fixed : R.color.tertiary_fixed);
@@ -258,15 +258,18 @@ public class BalanceSheetFragment extends Fragment {
     }
 
     private SpannableString generateCenterSpannable(BigDecimal total) {
-        String s = "TOTAL\n" + formatCompactCurrency(total);
+        String label = getString(R.string.total).toUpperCase();
+        String amount = formatCompactCurrency(total);
+        String s = label + "\n" + amount;
         SpannableString res = new SpannableString(s);
         int textColor = ContextCompat.getColor(requireContext(), R.color.on_surface);
         int labelColor = ContextCompat.getColor(requireContext(), R.color.text_gray);
         
-        res.setSpan(new ForegroundColorSpan(labelColor), 0, 5, 0);
-        res.setSpan(new RelativeSizeSpan(0.7f), 0, 5, 0);
-        res.setSpan(new ForegroundColorSpan(textColor), 6, s.length(), 0);
-        res.setSpan(new StyleSpan(Typeface.BOLD), 6, s.length(), 0);
+        int labelEnd = label.length();
+        res.setSpan(new ForegroundColorSpan(labelColor), 0, labelEnd, 0);
+        res.setSpan(new RelativeSizeSpan(0.7f), 0, labelEnd, 0);
+        res.setSpan(new ForegroundColorSpan(textColor), labelEnd + 1, s.length(), 0);
+        res.setSpan(new StyleSpan(Typeface.BOLD), labelEnd + 1, s.length(), 0);
         return res;
     }
 
@@ -281,19 +284,19 @@ public class BalanceSheetFragment extends Fragment {
     private void updateDetailedBreakdown(BalanceSheetViewModel.BalanceSheetData data) {
         mDetailsContainer.removeAllViews();
         
-        addBreakdownCategory(getString(R.string.current_assets), "Cash & Liquid Equivalents", 
+        addBreakdownCategory(getString(R.string.current_assets), getString(R.string.desc_cash_liquid), 
             data.currentAssetsSubtotal, data.currentAssetLedgers,
             R.drawable.ic_ledger_balance, R.color.secondary, R.color.secondary_container);
         
-        addBreakdownCategory(getString(R.string.fixed_assets), "Long-term Investments", 
+        addBreakdownCategory(getString(R.string.fixed_assets), getString(R.string.desc_investments), 
             data.fixedAssetsSubtotal, data.fixedAssetLedgers,
             R.drawable.ic_assessment_black_24dp, R.color.secondary, R.color.secondary_container);
         
-        addBreakdownCategory(getString(R.string.current_liabilities), "Payable within 1 year", 
+        addBreakdownCategory(getString(R.string.current_liabilities), getString(R.string.desc_payable_short), 
             data.currentLiabilitiesSubtotal, data.currentLiabilityLedgers,
             R.drawable.ic_credit_card, R.color.liabilities_slate, R.color.surface_container_highest);
         
-        addBreakdownCategory(getString(R.string.long_term_liabilities), "Mortgages & Loans", 
+        addBreakdownCategory(getString(R.string.long_term_liabilities), getString(R.string.desc_loans_mortgages), 
             data.longTermLiabilitiesSubtotal, data.longTermLiabilityLedgers,
             R.drawable.ic_ledger_balance, R.color.liabilities_slate, R.color.surface_container_highest);
         
@@ -310,7 +313,7 @@ public class BalanceSheetFragment extends Fragment {
             equityBg = R.color.surface_container_low;
         }
 
-        addBreakdownCategory(getString(R.string.equity), "Retained Earnings & Capital", 
+        addBreakdownCategory(getString(R.string.equity), getString(R.string.desc_retained_earnings),
             data.totalEquity, data.equityLedgers,
             R.drawable.ic_assessment_black_24dp, equityColor, equityBg);
     }

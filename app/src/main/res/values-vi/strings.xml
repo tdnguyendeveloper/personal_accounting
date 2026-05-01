@@ -56,6 +56,22 @@
     <string name="this_quarter">Quý này</string>
     <string name="this_year">Năm nay</string>
     <string name="full_year">Cả năm</string>
+    <string name="year_to_date">Tính đến nay trong năm</string>
+    <string name="this_month_nl">Tháng\nnày</string>
+    <string name="last_month_nl">Tháng\ntrước</string>
+    <string name="this_quarter_nl">Quý\nnày</string>
+    <string name="last_quarter_nl">Quý\ntrước</string>
+    <string name="year_to_date_nl">Đầu năm\nđến nay</string>
+    <string name="full_year_nl">Cả\nnăm</string>
+    <string name="desc_refine_ledger">Tinh chỉnh chế độ xem sổ cái của bạn để có những thông tin chuyên sâu cụ thể.</string>
+    <string name="title_quick_presets">Phím tắt nhanh</string>
+    <string name="label_select_year_caps">CHỌN NĂM</string>
+    <string name="label_custom_range">Phạm vi tùy chỉnh</string>
+    <string name="label_from_date_caps">TỪ NGÀY</string>
+    <string name="label_to_date_caps">ĐẾN NGÀY</string>
+    <string name="action_apply_period">Áp dụng khoảng thời gian</string>
+    <string name="title_smart_comparison">So sánh thông minh</string>
+    <string name="desc_smart_comparison">Việc chọn một khoảng thời gian sẽ tự động cập nhật phân tích xu hướng và các chuẩn so sánh hàng năm của bạn.</string>
 
     <!-- Financial Labels -->
     <string name="income_label">Thu nhập</string>
@@ -70,7 +86,9 @@
     <string name="total_liabilities">Tổng nợ phải trả</string>
     <string name="total_income">Tổng thu nhập</string>
     <string name="total_expenses">Tổng chi phí</string>
+    <string name="total">Tổng cộng</string>
     <string name="net_worth_label_caps">TÀI SẢN RÒNG</string>
+    <string name="net_deficit_label_caps">NỢ RÒNG</string>
     <string name="net_savings_label_caps">TIẾT KIỆM RÒNG</string>
     <string name="monthly_flow_label">DÒNG TIỀN HÀNG THÁNG</string>
     <string name="capital_allocation_label">PHÂN BỔ VỐN</string>
@@ -114,6 +132,19 @@
     <string name="savings_ratio_desc">Tỷ lệ phần trăm thu nhập được tiết kiệm.</string>
     <string name="net_income_margin">Tỷ suất thu nhập ròng</string>
     <string name="net_income_margin_desc">Khả năng sinh lời sau khi trừ tất cả chi phí.</string>
+    <string name="desc_cash_liquid">Tiền mặt &amp; Các khoản tương đương tiền</string>
+    <string name="desc_investments">Đầu tư dài hạn</string>
+    <string name="desc_payable_short">Phải trả trong vòng 1 năm</string>
+    <string name="desc_loans_mortgages">Các khoản vay &amp; Thế chấp</string>
+    <string name="desc_retained_earnings">Lợi nhuận giữ lại &amp; Vốn</string>
+    <string name="msg_ratio_healthy">Chỉ số của bạn đang ở mức an toàn.</string>
+    <string name="msg_ratio_elevated">Chỉ số của bạn đang ở mức cao. Hãy cân nhắc việc giảm nợ.</string>
+    <string name="msg_savings_healthy">Tỷ lệ tiết kiệm của bạn ở mức tốt.</string>
+    <string name="msg_savings_low">Tỷ lệ tiết kiệm của bạn thấp hơn mức trung bình.</string>
+    <string name="msg_no_income_recorded">Không có thu nhập nào được ghi nhận trong khoảng thời gian này.</string>
+    <string name="desc_revenue_sources">Các nguồn thu nhập chính</string>
+    <string name="desc_operational_spend">Chi tiêu hoạt động</string>
+    <string name="desc_net_result">Kết quả ròng trong kỳ</string>
     <string name="ratio_healthy">Lành mạnh</string>
     <string name="ratio_caution">Cần lưu ý</string>
     <string name="ratio_warning">Cảnh báo</string>
@@ -170,6 +201,8 @@
     <string name="delete_transaction_title">Xóa giao dịch</string>
     <string name="delete_transaction_message">Bạn có chắc chắn muốn xóa giao dịch này không?</string>
     <string name="category">Danh mục</string>
+    <string name="status_cleared">Đã khớp</string>
+    <string name="status_pending">Đang chờ</string>
 
     <!-- Category Management -->
     <string name="new_category">Danh mục mới</string>
@@ -195,6 +228,22 @@
     <string name="google_drive">Google Drive</string>
     <string name="configure_storage">Cấu hình lưu trữ</string>
     <string name="configure_google_drive">Cấu hình Google Drive</string>
+    <string name="title_secure_cloud_sync">Đồng bộ Đám mây Bảo mật</string>
+    <string name="desc_cloud_sync">Kết nối Google Drive của bạn để bật tính năng sao lưu tự động và đồng bộ dữ liệu trên các thiết bị một cách an toàn.</string>
+    <string name="label_connected_as_caps">ĐÃ KẾT NỐI VỚI</string>
+    <string name="action_disconnect_account">Ngắt kết nối tài khoản</string>
+    <string name="msg_no_transactions">Không có giao dịch nào được ghi nhận trong khoảng thời gian này.</string>
+    <string name="label_assets_equity">TÀI SẢN &amp; VỐN</string>
+    <string name="label_liabilities_caps">NỢ PHẢI TRẢ</string>
+    <string name="label_income_caps">THU NHẬP</string>
+    <string name="label_expenses_caps">CHI PHÍ</string>
+    <string name="title_why_cloud_sync">Tại sao nên dùng Đồng bộ Đám mây?</string>
+    <string name="benefit_auto_backup">Sao lưu hàng ngày tự động</string>
+    <string name="benefit_restore_data">Khôi phục dữ liệu trên điện thoại mới</string>
+    <string name="title_offline_data_protection">Bảo vệ Dữ liệu Ngoại tuyến</string>
+    <string name="desc_local_storage">Lưu trữ các bản sao lưu cục bộ trên thiết bị hoặc thẻ SD của bạn. Lý tưởng cho người dùng muốn toàn quyền kiểm soát dữ liệu của mình.</string>
+    <string name="label_current_folder_caps">THƯ MỤC HIỆN TẠI</string>
+    <string name="action_change_backup_folder">Thay đổi thư mục sao lưu</string>
     <string name="confirm_restore_title">Xác nhận khôi phục</string>
     <string name="confirm_restore_message">Bạn có chắc chắn muốn khôi phục không? Hành động này sẽ ghi đè lên toàn bộ dữ liệu hiện tại của bạn.</string>
     <string name="restore_success_restart">Khôi phục thành công. Ứng dụng sẽ đóng để áp dụng các thay đổi.</string>
@@ -212,6 +261,7 @@
     <string name="action_change_drive_account">Thay đổi tài khoản Google Drive</string>
     <string name="action_disconnect_drive">Ngắt kết nối Google Drive</string>
     <string name="action_switch_local">Chuyển sang bộ nhớ cục bộ</string>
+    <string name="action_use_current_google_drive">Sử dụng Google Drive hiện tại (%s)</string>
     <string name="title_disconnect_drive">Ngắt kết nối Google Drive</string>
     <string name="msg_disconnect_drive_confirm">Bạn có chắc chắn muốn ngắt kết nối tài khoản hiện tại? Bạn sẽ cần cấp quyền lại để thực hiện sao lưu đám mây.</string>
     <string name="action_disconnect">Ngắt kết nối</string>
@@ -261,11 +311,16 @@
     <string name="dark_mode">Chế độ tối</string>
     <string name="language">Ngôn ngữ</string>
     <string name="currency">Tiền tệ &amp; Tỷ giá</string>
+    <string name="title_exchange_rates">Tỷ giá hối đoái</string>
+    <string name="source_api">Nguồn: Frankfurter API (api.frankfurter.app)</string>
+    <string name="action_sync_now">Đồng bộ ngay</string>
     <string name="sync_all">Đồng bộ tất cả</string>
     <string name="source_google_finance">Nguồn: Google Finance (Qua API)</string>
     <string name="msg_syncing">Đang đồng bộ...</string>
     <string name="msg_rate_updated">Đã cập nhật tỷ giá cho %s</string>
     <string name="label_converted_to">Chuyển đổi sang %s</string>
+    <string name="label_converted_to_caps">CHUYỂN ĐỔI SANG %s</string>
+    <string name="label_today">Hôm nay</string>
     <string name="english">Tiếng Anh</string>
     <string name="vietnamese">Tiếng Việt</string>
     <string name="appearance">Giao diện</string>
@@ -287,11 +342,25 @@
     <string name="msg_profile_added">Đã thêm hồ sơ \'%s\'!</string>
     <string name="msg_invalid_profile_name">Vui lòng nhập tên hồ sơ hợp lệ</string>
     <string name="msg_profile_exists">Hồ sơ đã tồn tại</string>
+    <string name="msg_loading_ledgers">Đang tải danh sách tài khoản…</string>
+    <string name="msg_loading_categories">Đang tải danh sách danh mục…</string>
+    <string name="msg_enter_amount">Vui lòng nhập số tiền</string>
+    <string name="msg_enter_valid_amount">Vui lòng nhập số tiền hợp lệ</string>
+    <string name="msg_invalid_amount_format">Định dạng số tiền không hợp lệ</string>
+    <string name="msg_select_both_ledgers">Vui lòng chọn cả hai tài khoản</string>
+    <string name="msg_confirm_currency_switch">Chuyển đổi tiền tệ hiển thị sang %s? Tất cả báo cáo và số dư sẽ được chuyển đổi linh hoạt bằng tỷ giá hối đoái mới nhất. Dữ liệu của bạn trong cơ sở dữ liệu sẽ vẫn giữ nguyên loại tiền tệ chức năng cơ sở.</string>
+    <string name="title_rate_required">Yêu cầu tỷ giá</string>
+    <string name="msg_no_exchange_rate">Không tìm thấy tỷ giá hối đoái cho %s. Vui lòng đồng bộ hóa trước.</string>
+    <string name="action_sync_retry">Đồng bộ &amp; Thử lại</string>
+    <string name="msg_syncing_wait">Đang đồng bộ… Vui lòng đợi trong giây lát và thử lại.</string>
+    <string name="msg_currency_updated">Đã cập nhật tiền tệ hiển thị.</string>
 
     <!-- Formatting & Dynamic -->
     <string name="as_of">Tính đến %s</string>
     <string name="as_of_with_year">Tính đến %1$s, %2$d</string>
     <string name="vs_label">so với %s</string>
+    <string name="label_lq">Q.trước</string>
+    <string name="label_lm">T.trước</string>
     <string name="format_positive_amount">+%s</string>
     <string name="format_negative_amount">-%s</string>
     <string name="label_total_income_percent">TỔNG THU NHẬP (100%%)</string>

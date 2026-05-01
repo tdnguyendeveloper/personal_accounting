@@ -124,10 +124,12 @@ public class ProfitLossFragment extends Fragment {
                 if (data.income.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal ratio = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 1, RoundingMode.HALF_UP);
                     savingsRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", ratio.floatValue()));
-                    savingsRatioDescription.setText("Your savings ratio is " + (ratio.floatValue() > 20 ? "healthy." : "lower than average."));
+                    savingsRatioDescription.setText(ratio.floatValue() > 20 ? 
+                        getString(R.string.msg_savings_healthy) : 
+                        getString(R.string.msg_savings_low));
                 } else {
                     savingsRatioValue.setText("0.0%");
-                    savingsRatioDescription.setText("No income recorded for this period.");
+                    savingsRatioDescription.setText(R.string.msg_no_income_recorded);
                 }
                 
                 refreshDetailedBreakdown();
@@ -168,10 +170,10 @@ public class ProfitLossFragment extends Fragment {
 
         detailsContainer.removeAllViews();
         
-        addBreakdownCategory(getString(R.string.incomes), "Primary Revenue Sources", 
+        addBreakdownCategory(getString(R.string.incomes), getString(R.string.desc_revenue_sources), 
             data.income, viewModel.getIncomeLedgers().getValue(), R.drawable.ic_trending_up, R.color.primary, R.color.primary_fixed);
         
-        addBreakdownCategory(getString(R.string.expenses_label), "Operational Spend", 
+        addBreakdownCategory(getString(R.string.expenses_label), getString(R.string.desc_operational_spend), 
             data.expenses, viewModel.getExpenseLedgers().getValue(), R.drawable.ic_trending_down, R.color.tertiary, R.color.tertiary_fixed);
 
         addNetIncomeSummaryCard(data.netProfit);
@@ -181,7 +183,7 @@ public class ProfitLossFragment extends Fragment {
         View cardView = getLayoutInflater().inflate(R.layout.item_analysis_breakdown_group, detailsContainer, false);
         
         ((TextView) cardView.findViewById(R.id.group_title)).setText(R.string.net_income);
-        ((TextView) cardView.findViewById(R.id.group_subtitle)).setText("Net Result for Period");
+        ((TextView) cardView.findViewById(R.id.group_subtitle)).setText(R.string.desc_net_result);
         ((TextView) cardView.findViewById(R.id.group_total)).setText(formatCurrency(netProfit));
         
         ImageView icon = cardView.findViewById(R.id.group_icon);
@@ -255,15 +257,18 @@ public class ProfitLossFragment extends Fragment {
     }
 
     private SpannableString generateCenterSpannable(BigDecimal total) {
-        String s = "TOTAL\n" + formatCompactCurrency(total);
+        String label = getString(R.string.total).toUpperCase();
+        String amount = formatCompactCurrency(total);
+        String s = label + "\n" + amount;
         SpannableString res = new SpannableString(s);
         int textColor = ContextCompat.getColor(requireContext(), R.color.on_surface);
         int labelColor = ContextCompat.getColor(requireContext(), R.color.text_gray);
         
-        res.setSpan(new ForegroundColorSpan(labelColor), 0, 5, 0);
-        res.setSpan(new RelativeSizeSpan(0.7f), 0, 5, 0);
-        res.setSpan(new ForegroundColorSpan(textColor), 6, s.length(), 0);
-        res.setSpan(new StyleSpan(Typeface.BOLD), 6, s.length(), 0);
+        int labelEnd = label.length();
+        res.setSpan(new ForegroundColorSpan(labelColor), 0, labelEnd, 0);
+        res.setSpan(new RelativeSizeSpan(0.7f), 0, labelEnd, 0);
+        res.setSpan(new ForegroundColorSpan(textColor), labelEnd + 1, s.length(), 0);
+        res.setSpan(new StyleSpan(Typeface.BOLD), labelEnd + 1, s.length(), 0);
         return res;
     }
 

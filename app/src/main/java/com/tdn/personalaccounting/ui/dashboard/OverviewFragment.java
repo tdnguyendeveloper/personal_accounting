@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.ui.settings.ProfileManagementDialog;
@@ -37,9 +38,12 @@ public class OverviewFragment extends Fragment {
     private static final BigDecimal HUNDRED = new BigDecimal(100);
 
     private TextView netWorthValue;
+    private TextView netWorthLabel;
+    private View netWorthCard;
     private TextView netWorthTrendPercentLabel;
     private ImageView netWorthTrendIcon;
     private TextView netSavingsValue;
+    private TextView netSavingsLabel;
     private TextView netSavingsTrendPercentLabel;
     private ImageView netSavingsTrendIcon;
 
@@ -91,10 +95,13 @@ public class OverviewFragment extends Fragment {
             });
         }
         netWorthValue = view.findViewById(R.id.net_worth_value);
+        netWorthLabel = view.findViewById(R.id.net_worth_label);
+        netWorthCard = view.findViewById(R.id.net_worth_card);
         netWorthTrendPercentLabel = view.findViewById(R.id.net_worth_trend_percent);
         netWorthTrendIcon = view.findViewById(R.id.net_worth_trend_icon);
 
         netSavingsValue = view.findViewById(R.id.net_savings_value);
+        netSavingsLabel = view.findViewById(R.id.net_savings_label);
         netSavingsTrendPercentLabel = view.findViewById(R.id.net_savings_trend_percent);
         netSavingsTrendIcon = view.findViewById(R.id.net_savings_trend_icon);
 
@@ -190,7 +197,14 @@ public class OverviewFragment extends Fragment {
         
         renderFinancialSection(financialMetrics, financialViews, financialStrings, financialPalette);
 
+        boolean isNegative = profitLossData.netProfit.signum() < 0;
         netSavingsValue.setText(formatCurrency(profitLossData.netProfit));
+        netSavingsValue.setTextColor(isNegative ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : ContextCompat.getColor(requireContext(), R.color.color_income));
+        
+        if (netSavingsLabel != null) {
+            netSavingsLabel.setText(isNegative ? R.string.desc_net_result : R.string.net_savings_label_caps);
+        }
+
         flowIncomeValue.setText(formatCurrency(profitLossData.income));
         flowExpenseValue.setText(formatCurrency(profitLossData.expenses));
         flowIncomeValue.setTextColor(getDefaultTextColor());
@@ -224,14 +238,25 @@ public class OverviewFragment extends Fragment {
 
         FinancialPalette financialPalette = new FinancialPalette.Builder()
                 .colors(ContextCompat.getColor(requireContext(), R.color.color_assets), ContextCompat.getColor(requireContext(), R.color.color_liabilities))
-                .tracks(getThemeAttributeColor(R.attr.cardSecondaryBackgroundColor), ContextCompat.getColor(requireContext(), R.color.primary_fixed))
+                .tracks(getThemeAttributeColor(R.attr.cardSecondaryBackgroundColor), ContextCompat.getColor(requireContext(), R.color.liabilities_fixed))
                 .build();
         
         renderFinancialSection(financialMetrics, financialViews, financialStrings, financialPalette);
 
-        int netWorthTextColor = netWorth.signum() >= 0 ? ContextCompat.getColor(requireContext(), R.color.color_assets) : ContextCompat.getColor(requireContext(), R.color.color_liabilities);
+        boolean isNegative = netWorth.signum() < 0;
+        int netWorthTextColor = isNegative ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : ContextCompat.getColor(requireContext(), R.color.color_assets);
         netWorthValue.setText(formatCurrency(netWorth));
         netWorthValue.setTextColor(netWorthTextColor);
+        
+        if (netWorthLabel != null) {
+            netWorthLabel.setText(isNegative ? R.string.net_deficit_label_caps : R.string.net_worth_label_caps);
+        }
+
+        if (netWorthCard instanceof MaterialCardView) {
+            int bgColor = isNegative ? ContextCompat.getColor(requireContext(), R.color.tertiary_fixed) : getThemeAttributeColor(R.attr.cardBackgroundColor);
+            ((MaterialCardView) netWorthCard).setCardBackgroundColor(bgColor);
+        }
+
         capitalAssetsValue.setText(formatCurrency(totalAssets));
         capitalLiabilitiesValue.setText(formatCurrency(totalLiabilities));
     }
@@ -259,7 +284,7 @@ public class OverviewFragment extends Fragment {
             configureProgress(views.getInflowBar(), indicatorColor1, trackColor1, inflowPercentValue);
 
             int indicatorColor2 = (metrics.getOutflow().signum() >= 0) ? palette.getOutflowColor() : palette.getInflowColor();
-            int trackColor2 = (metrics.getOutflow().signum() >= 0) ? getAlphaColor(palette.getInflowColor(), 0.2f) : palette.getOutflowTrackDefault();
+            int trackColor2 = palette.getOutflowTrackDefault();
             configureProgress(views.getOutflowBar(), indicatorColor2, trackColor2, outflowPercentValue);
             
             syncLabels(views, labels.getInflowFoundationTitle(), labels.getOutflowRelativeTitle(), 
@@ -268,12 +293,12 @@ public class OverviewFragment extends Fragment {
                     views.getNetPlusLabel(), views.getNetMinusLabel(), labels.getNetResultLabel(), netPercentValue);
         } else {
             // DEFICIT Case: Outflow is the foundation
-            int indicatorColor1 = (metrics.getInflow().signum() >= 0) ? palette.getInflowColor() : palette.getOutflowColor();
-            int trackColor1 = (metrics.getInflow().signum() >= 0) ? getAlphaColor(palette.getOutflowColor(), 0.2f) : palette.getInflowTrackDefault();
+            int indicatorColor1 = palette.getInflowColor();
+            int trackColor1 = getAlphaColor(palette.getOutflowColor(), 0.2f);
             configureProgress(views.getInflowBar(), indicatorColor1, trackColor1, inflowPercentValue);
 
-            int indicatorColor2 = (metrics.getOutflow().signum() >= 0) ? palette.getOutflowColor() : palette.getInflowColor();
-            int trackColor2 = (metrics.getOutflow().signum() >= 0) ? palette.getOutflowTrackDefault() : getAlphaColor(palette.getInflowColor(), 0.2f);
+            int indicatorColor2 = palette.getOutflowColor();
+            int trackColor2 = palette.getOutflowTrackDefault();
             configureProgress(views.getOutflowBar(), indicatorColor2, trackColor2, outflowPercentValue);
             
             syncLabels(views, labels.getInflowRelativeTitle(), labels.getOutflowFoundationTitle(), 
@@ -314,7 +339,7 @@ public class OverviewFragment extends Fragment {
 
         if (totalAssets != null && totalLiabilities != null && previousAssets != null && previousLiabilities != null) {
             applyTrendWithIcon(netWorthTrendPercentLabel, netWorthTrendIcon, totalAssets.subtract(totalLiabilities), 
-                    previousAssets.subtract(previousLiabilities), " vs LQ");
+                    previousAssets.subtract(previousLiabilities), " " + getString(R.string.vs_label, getString(R.string.label_lq)));
         }
     }
 
@@ -322,7 +347,7 @@ public class OverviewFragment extends Fragment {
         ProfitLossViewModel.ProfitLossData currentMonthData = profitLossViewModel.getThisMonthProfitLossData().getValue();
         ProfitLossViewModel.ProfitLossData lastMonthData = profitLossViewModel.getLastMonthProfitLossData().getValue();
         if (currentMonthData != null && lastMonthData != null) {
-            applyTrendWithIcon(netSavingsTrendPercentLabel, netSavingsTrendIcon, currentMonthData.netProfit, lastMonthData.netProfit, " vs LM");
+            applyTrendWithIcon(netSavingsTrendPercentLabel, netSavingsTrendIcon, currentMonthData.netProfit, lastMonthData.netProfit, " " + getString(R.string.vs_label, getString(R.string.label_lm)));
         }
     }
 

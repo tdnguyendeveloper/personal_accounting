@@ -56,6 +56,22 @@
     <string name="this_quarter">This Quarter</string>
     <string name="this_year">This Year</string>
     <string name="full_year">Full Year</string>
+    <string name="year_to_date">Year to Date</string>
+    <string name="this_month_nl">This\nMonth</string>
+    <string name="last_month_nl">Last\nMonth</string>
+    <string name="this_quarter_nl">This\nQuarter</string>
+    <string name="last_quarter_nl">Last\nQuarter</string>
+    <string name="year_to_date_nl">Year to\nDate</string>
+    <string name="full_year_nl">Full\nYear</string>
+    <string name="desc_refine_ledger">Refine your ledger\'s view for specific insights.</string>
+    <string name="title_quick_presets">Quick Presets</string>
+    <string name="label_select_year_caps">SELECT YEAR</string>
+    <string name="label_custom_range">Custom Range</string>
+    <string name="label_from_date_caps">FROM DATE</string>
+    <string name="label_to_date_caps">TO DATE</string>
+    <string name="action_apply_period">Apply Period</string>
+    <string name="title_smart_comparison">Smart Comparison</string>
+    <string name="desc_smart_comparison">Selecting a period automatically updates your trend analysis and year-over-year benchmarks.</string>
 
     <!-- Financial Labels -->
     <string name="income_label">Income</string>
@@ -70,7 +86,9 @@
     <string name="total_liabilities">Total Liabilities</string>
     <string name="total_income">Total Income</string>
     <string name="total_expenses">Total Expenses</string>
+    <string name="total">Total</string>
     <string name="net_worth_label_caps">NET WORTH</string>
+    <string name="net_deficit_label_caps">NET DEFICIT</string>
     <string name="net_savings_label_caps">NET SAVINGS</string>
     <string name="monthly_flow_label">MONTHLY FLOW</string>
     <string name="capital_allocation_label">CAPITAL ALLOCATION</string>
@@ -114,6 +132,19 @@
     <string name="savings_ratio_desc">Percentage of income saved.</string>
     <string name="net_income_margin">Net Income Margin</string>
     <string name="net_income_margin_desc">Profitability after all expenses.</string>
+    <string name="desc_cash_liquid">Cash &amp; Liquid Equivalents</string>
+    <string name="desc_investments">Long-term Investments</string>
+    <string name="desc_payable_short">Payable within 1 year</string>
+    <string name="desc_loans_mortgages">Mortgages &amp; Loans</string>
+    <string name="desc_retained_earnings">Retained Earnings &amp; Capital</string>
+    <string name="msg_ratio_healthy">Your ratio is in a healthy sovereign position.</string>
+    <string name="msg_ratio_elevated">Your ratio is elevated. Consider reducing liabilities.</string>
+    <string name="msg_savings_healthy">Your savings ratio is healthy.</string>
+    <string name="msg_savings_low">Your savings ratio is lower than average.</string>
+    <string name="msg_no_income_recorded">No income recorded for this period.</string>
+    <string name="desc_revenue_sources">Primary Revenue Sources</string>
+    <string name="desc_operational_spend">Operational Spend</string>
+    <string name="desc_net_result">Net Result for Period</string>
     <string name="ratio_healthy">Healthy</string>
     <string name="ratio_caution">Caution</string>
     <string name="ratio_warning">Warning</string>
@@ -170,6 +201,8 @@
     <string name="delete_transaction_title">Delete Transaction</string>
     <string name="delete_transaction_message">Are you sure you want to delete this transaction?</string>
     <string name="category">Category</string>
+    <string name="status_cleared">Cleared</string>
+    <string name="status_pending">Pending</string>
 
     <!-- Category Management -->
     <string name="new_category">New Category</string>
@@ -195,6 +228,22 @@
     <string name="google_drive">Google Drive</string>
     <string name="configure_storage">Configure Storage</string>
     <string name="configure_google_drive">Configure Google Drive</string>
+    <string name="title_secure_cloud_sync">Secure Cloud Sync</string>
+    <string name="desc_cloud_sync">Connect your Google Drive to enable automatic backups and sync your data across devices securely.</string>
+    <string name="label_connected_as_caps">CONNECTED AS</string>
+    <string name="action_disconnect_account">Disconnect Account</string>
+    <string name="msg_no_transactions">No transactions recorded in this period.</string>
+    <string name="label_assets_equity">ASSETS &amp; EQUITY</string>
+    <string name="label_liabilities_caps">LIABILITIES</string>
+    <string name="label_income_caps">INCOME</string>
+    <string name="label_expenses_caps">EXPENSES</string>
+    <string name="title_why_cloud_sync">Why use Cloud Sync?</string>
+    <string name="benefit_auto_backup">Automatic daily backups</string>
+    <string name="benefit_restore_data">Restore data on a new phone</string>
+    <string name="title_offline_data_protection">Offline Data Protection</string>
+    <string name="desc_local_storage">Store your backups locally on your device or SD card. Ideal for users who prefer full control over their data.</string>
+    <string name="label_current_folder_caps">CURRENT FOLDER</string>
+    <string name="action_change_backup_folder">Change Backup Folder</string>
     <string name="confirm_restore_title">Confirm Restore</string>
     <string name="confirm_restore_message">Are you sure you want to restore? This will overwrite all your current data.</string>
     <string name="restore_success_restart">Restore successful. The app will now close to apply changes.</string>
@@ -212,6 +261,7 @@
     <string name="action_change_drive_account">Change Google Drive Account</string>
     <string name="action_disconnect_drive">Disconnect Google Drive</string>
     <string name="action_switch_local">Switch to Local Storage</string>
+    <string name="action_use_current_google_drive">Use Current Google Drive (%s)</string>
     <string name="title_disconnect_drive">Disconnect Google Drive</string>
     <string name="msg_disconnect_drive_confirm">Are you sure you want to disconnect current account? You will need to authorize again for cloud backups.</string>
     <string name="action_disconnect">Disconnect</string>
@@ -261,11 +311,16 @@
     <string name="dark_mode">Dark Mode</string>
     <string name="language">Language</string>
     <string name="currency">Currency &amp; Rates</string>
+    <string name="title_exchange_rates">Exchange Rates</string>
+    <string name="source_api">Source: Frankfurter API (api.frankfurter.app)</string>
+    <string name="action_sync_now">Sync Now</string>
     <string name="sync_all">Sync All</string>
     <string name="source_google_finance">Source: Google Finance (Via API)</string>
     <string name="msg_syncing">Synchronizing...</string>
     <string name="msg_rate_updated">Rate updated for %s</string>
     <string name="label_converted_to">Converted to %s</string>
+    <string name="label_converted_to_caps">CONVERTED TO %s</string>
+    <string name="label_today">Today</string>
     <string name="english">English</string>
     <string name="vietnamese">Vietnamese</string>
     <string name="appearance">Appearance</string>
@@ -287,11 +342,25 @@
     <string name="msg_profile_added">Profile \'%s\' added!</string>
     <string name="msg_invalid_profile_name">Please enter a valid profile name</string>
     <string name="msg_profile_exists">Profile already exists</string>
+    <string name="msg_loading_ledgers">Loading ledgers…</string>
+    <string name="msg_loading_categories">Loading categories…</string>
+    <string name="msg_enter_amount">Please enter an amount</string>
+    <string name="msg_enter_valid_amount">Please enter a valid amount</string>
+    <string name="msg_invalid_amount_format">Invalid amount format</string>
+    <string name="msg_select_both_ledgers">Please select both ledgers</string>
+    <string name="msg_confirm_currency_switch">Switch display currency to %s? All reports and balances will be dynamically converted using the latest exchange rates. Your data in the database will remain in its functional base currency.</string>
+    <string name="title_rate_required">Rate Required</string>
+    <string name="msg_no_exchange_rate">No exchange rate found for %s. Please synchronize first.</string>
+    <string name="action_sync_retry">Sync &amp; Retry</string>
+    <string name="msg_syncing_wait">Syncing… Please wait a moment and try again.</string>
+    <string name="msg_currency_updated">Display currency updated.</string>
 
     <!-- Formatting & Dynamic -->
     <string name="as_of">As of %s</string>
     <string name="as_of_with_year">As of %1$s, %2$d</string>
     <string name="vs_label">vs %s</string>
+    <string name="label_lq">LQ</string>
+    <string name="label_lm">LM</string>
     <string name="format_positive_amount">+%s</string>
     <string name="format_negative_amount">-%s</string>
     <string name="label_total_income_percent">TOTAL INCOME (100%%)</string>

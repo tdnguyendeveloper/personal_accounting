@@ -10,7 +10,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Exchange Rates"
+        android:text="@string/title_exchange_rates"
         android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="?attr/textColor"
@@ -19,7 +19,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Source: Frankfurter API (api.frankfurter.app)"
+        android:text="@string/source_api"
         android:textSize="12sp"
         android:textColor="?attr/textSecondaryColor"
         android:layout_marginBottom="16dp"/>
@@ -35,7 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Sync Now"
+        android:text="@string/action_sync_now"
         app:cornerRadius="24dp" />
 
 </LinearLayout>

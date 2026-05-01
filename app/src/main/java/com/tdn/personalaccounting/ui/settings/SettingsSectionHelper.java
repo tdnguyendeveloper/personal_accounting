@@ -133,21 +133,21 @@ public class SettingsSectionHelper {
     private static void confirmCurrencyChange(android.content.Context context, SettingsViewModel viewModel, String oldCur, String newCur) {
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.confirm)
-                .setMessage("Switch display currency to " + newCur + "? All reports and balances will be dynamically converted using the latest exchange rates. Your data in the database will remain in its functional base currency.")
+                .setMessage(context.getString(R.string.msg_confirm_currency_switch, newCur))
                 .setPositiveButton(R.string.confirm, (dialog, which) -> {
                     viewModel.changeDefaultCurrencyWithConversion(newCur, success -> {
                         if (!success) {
                             new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
-                                    .setTitle("Rate Required")
-                                    .setMessage("No exchange rate found for " + newCur + ". Please synchronize first.")
-                                    .setPositiveButton("Sync & Retry", (d, w) -> {
+                                    .setTitle(R.string.title_rate_required)
+                                    .setMessage(context.getString(R.string.msg_no_exchange_rate, newCur))
+                                    .setPositiveButton(R.string.action_sync_retry, (d, w) -> {
                                         viewModel.syncExchangeRates();
-                                        android.widget.Toast.makeText(context, "Syncing... Please wait a moment and try again.", android.widget.Toast.LENGTH_LONG).show();
+                                        android.widget.Toast.makeText(context, R.string.msg_syncing_wait, android.widget.Toast.LENGTH_LONG).show();
                                     })
                                     .setNegativeButton(R.string.cancel, null)
                                     .show();
                         } else {
-                            android.widget.Toast.makeText(context, "Display currency updated.", android.widget.Toast.LENGTH_SHORT).show();
+                            android.widget.Toast.makeText(context, R.string.msg_currency_updated, android.widget.Toast.LENGTH_SHORT).show();
                         }
                     });
                 })

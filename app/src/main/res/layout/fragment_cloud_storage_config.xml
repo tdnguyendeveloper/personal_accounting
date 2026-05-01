@@ -88,7 +88,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Secure Cloud Sync"
+                        android:text="@string/title_secure_cloud_sync"
                         android:textColor="?attr/textColor"
                         android:textSize="22sp"
                         android:textStyle="bold"
@@ -98,7 +98,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Connect your Google Drive to enable automatic backups and sync your data across devices securely."
+                        android:text="@string/desc_cloud_sync"
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="14sp"
                         android:gravity="center"
@@ -121,7 +121,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="CONNECTED AS"
+                            android:text="@string/label_connected_as_caps"
                             android:textColor="?attr/textSecondaryColor"
                             android:textSize="10sp"
                             android:textStyle="bold"
@@ -143,7 +143,7 @@
                         android:id="@+id/btn_connect_drive"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
-                        android:text="Connect Google Drive"
+                        android:text="@string/action_switch_drive"
                         android:textAllCaps="false"
                         android:textStyle="bold"
                         app:cornerRadius="28dp"
@@ -154,7 +154,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:layout_marginTop="@dimen/spacing_4"
-                        android:text="Disconnect Account"
+                        android:text="@string/action_disconnect_account"
                         android:textAllCaps="false"
                         android:textStyle="bold"
                         android:textColor="@color/tertiary"
@@ -183,7 +183,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Why use Cloud Sync?"
+                        android:text="@string/title_why_cloud_sync"
                         android:textColor="?attr/textColor"
                         android:textSize="16sp"
                         android:textStyle="bold"
@@ -205,7 +205,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/spacing_3"
-                            android:text="Automatic daily backups"
+                            android:text="@string/benefit_auto_backup"
                             android:textColor="?attr/textSecondaryColor"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -225,7 +225,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/spacing_3"
-                            android:text="Restore data on a new phone"
+                            android:text="@string/benefit_restore_data"
                             android:textColor="?attr/textSecondaryColor"
                             android:textSize="14sp" />
                     </LinearLayout>

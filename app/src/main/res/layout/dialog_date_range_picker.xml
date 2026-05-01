@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Select Period"
+            android:text="@string/select_period"
             android:textColor="?attr/textColor"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_6"
-            android:text="Refine your ledger's view for specific insights."
+            android:text="@string/desc_refine_ledger"
             android:textColor="?attr/textSecondaryColor"
             android:textSize="14sp" />
 
@@ -46,7 +46,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/spacing_4"
-                    android:text="Quick Presets"
+                    android:text="@string/title_quick_presets"
                     android:textColor="@color/primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -63,7 +63,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SELECT YEAR"
+                        android:text="@string/label_select_year_caps"
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="10sp"
                         android:textStyle="bold"
@@ -107,7 +107,7 @@
                         android:id="@+id/preset_slot_1"
                         style="@style/PresetCardStyle">
                         <RelativeLayout style="@style/PresetCardContentStyle">
-                            <TextView android:id="@+id/preset_text_1" android:text="This\nMonth" style="@style/PresetTextStyle" />
+                            <TextView android:id="@+id/preset_text_1" android:text="@string/this_month_nl" style="@style/PresetTextStyle" />
                         </RelativeLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -116,7 +116,7 @@
                         android:id="@+id/preset_slot_2"
                         style="@style/PresetCardStyle">
                         <RelativeLayout style="@style/PresetCardContentStyle">
-                            <TextView android:id="@+id/preset_text_2" android:text="Last\nMonth" style="@style/PresetTextStyle" />
+                            <TextView android:id="@+id/preset_text_2" android:text="@string/last_month_nl" style="@style/PresetTextStyle" />
                         </RelativeLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -125,7 +125,7 @@
                         android:id="@+id/preset_slot_3"
                         style="@style/PresetCardStyle">
                         <RelativeLayout style="@style/PresetCardContentStyle">
-                            <TextView android:id="@+id/preset_text_3" android:text="This\nQuarter" style="@style/PresetTextStyle" />
+                            <TextView android:id="@+id/preset_text_3" android:text="@string/this_quarter_nl" style="@style/PresetTextStyle" />
                         </RelativeLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -134,7 +134,7 @@
                         android:id="@+id/preset_slot_4"
                         style="@style/PresetCardStyle">
                         <RelativeLayout style="@style/PresetCardContentStyle">
-                            <TextView android:id="@+id/preset_text_4" android:text="Last\nQuarter" style="@style/PresetTextStyle" />
+                            <TextView android:id="@+id/preset_text_4" android:text="@string/last_quarter_nl" style="@style/PresetTextStyle" />
                         </RelativeLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -143,7 +143,7 @@
                         android:id="@+id/preset_slot_5"
                         style="@style/PresetCardStyle">
                         <RelativeLayout style="@style/PresetCardContentStyle">
-                            <TextView android:id="@+id/preset_text_5" android:text="Year to\nDate" style="@style/PresetTextStyle" />
+                            <TextView android:id="@+id/preset_text_5" android:text="@string/year_to_date_nl" style="@style/PresetTextStyle" />
                         </RelativeLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -152,7 +152,7 @@
                         android:id="@+id/preset_slot_6"
                         style="@style/PresetCardStyle">
                         <RelativeLayout style="@style/PresetCardContentStyle">
-                            <TextView android:id="@+id/preset_text_6" android:text="Full\nYear" style="@style/PresetTextStyle" />
+                            <TextView android:id="@+id/preset_text_6" android:text="@string/full_year_nl" style="@style/PresetTextStyle" />
                         </RelativeLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </GridLayout>
@@ -168,7 +168,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="@dimen/spacing_4"
-                        android:text="Custom Range"
+                        android:text="@string/label_custom_range"
                         android:textColor="@color/primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -177,7 +177,7 @@
                         android:id="@+id/label_from_date"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="FROM DATE"
+                        android:text="@string/label_from_date_caps"
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -207,7 +207,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_4"
-                        android:text="TO DATE"
+                        android:text="@string/label_to_date_caps"
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -246,7 +246,7 @@
                         android:layout_height="56dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="@dimen/spacing_4"
-                        android:text="Cancel"
+                        android:text="@string/cancel"
                         android:textAllCaps="false"
                         android:textColor="?attr/textColor"
                         app:backgroundTint="?attr/cardSecondaryBackgroundColor"
@@ -257,7 +257,7 @@
                         android:layout_width="0dp"
                         android:layout_height="56dp"
                         android:layout_weight="1"
-                        android:text="Apply Period"
+                        android:text="@string/action_apply_period"
                         android:textAllCaps="false"
                         app:backgroundTint="@color/primary"
                         app:cornerRadius="28dp" />
@@ -306,7 +306,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Smart Comparison"
+                        android:text="@string/title_smart_comparison"
                         android:textColor="?attr/textColor"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -314,7 +314,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Selecting a period automatically updates your trend analysis and year-over-year benchmarks."
+                        android:text="@string/desc_smart_comparison"
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="12sp" />
                 </LinearLayout>

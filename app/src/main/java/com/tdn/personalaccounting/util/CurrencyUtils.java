@@ -12,11 +12,11 @@ public class CurrencyUtils {
         
         String symbol = getSymbol(currencyCode);
         boolean isVietnamese = "VND".equalsIgnoreCase(currencyCode);
+        String sign = amount.signum() < 0 ? "-" : "";
         
         if (isVietnamese) {
-            return String.format(Locale.getDefault(), "%,.0f %s", amount.abs(), symbol);
+            return String.format(Locale.getDefault(), "%s%,.0f %s", sign, amount.abs(), symbol);
         } else {
-            String sign = amount.signum() < 0 ? "-" : "";
             return sign + symbol + String.format(Locale.getDefault(), "%,.2f", amount.abs());
         }
     }

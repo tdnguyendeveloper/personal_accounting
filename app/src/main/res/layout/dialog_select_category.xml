@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
-            android:text="Select Category"
+            android:text="@string/select_category"
             android:textColor="?attr/textColor"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -67,7 +67,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/spacing_6"
         android:layout_marginTop="@dimen/spacing_2"
-        android:text="+ Add New Category"
+        android:text="@string/add_new_category"
         android:textAllCaps="false"
         android:textColor="@color/primary" />
 

@@ -17,20 +17,26 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
+            android:layout_toStartOf="@+id/ratio_value"
             android:text="Ratio Name"
             android:textSize="14sp"
             android:textColor="?attr/textColor"
-            android:alpha="0.8" />
+            android:alpha="0.8"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/ratio_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
+            android:layout_marginStart="8dp"
             android:text="0.0x"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="@color/on_primary_fixed_variant" />
+            android:textColor="@color/on_primary_fixed_variant"
+            android:maxLines="1"
+            android:ellipsize="end" />
     </RelativeLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator

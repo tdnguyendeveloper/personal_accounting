@@ -16,7 +16,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Manage Categories"
+            app:title="@string/manage_categories"
             app:titleCentered="true"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="?attr/textColor"

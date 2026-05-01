@@ -33,6 +33,7 @@ public class SettingsDialogHelper {
     public static void showConfigureStorageDialog(Context context, SettingsViewModel viewModel, StorageActionHandler handler, BackupRestoreManager backupManager) {
         String preferred = viewModel.getStorageStrategy().getValue();
         String accountEmail = viewModel.getCloudAccount().getValue();
+        String lastAccountEmail = viewModel.getLastCloudAccount().getValue();
         String localUri = viewModel.getLocalUri().getValue();
 
         View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_configure_storage, null);
@@ -52,6 +53,14 @@ public class SettingsDialogHelper {
         icons.add(R.drawable.ic_cloud_download);
 
         if (Constants.STRATEGY_LOCAL.equals(preferred)) {
+            // Direct switch option if we have a saved account
+            String emailToUse = accountEmail != null ? accountEmail : lastAccountEmail;
+            if (emailToUse != null) {
+                labels.add(context.getString(R.string.action_use_current_google_drive, emailToUse));
+                actions.add(5);
+                icons.add(R.drawable.ic_cloud_upload);
+            }
+
             labels.add(context.getString(R.string.action_switch_drive));
             actions.add(1);
             icons.add(R.drawable.ic_cloud_upload);
@@ -114,9 +123,16 @@ public class SettingsDialogHelper {
                 viewModel.setStorageStrategy(Constants.STRATEGY_LOCAL);
                 Toast.makeText(context, R.string.msg_switched_local, Toast.LENGTH_SHORT).show();
                 break;
-            case 1: // Switch to Cloud
+            case 1: // Switch to Cloud (Configure)
             case 3: // Change account / sign in
                 handler.onSwitchToCloud();
+                break;
+            case 5: // Switch to Cloud (Direct)
+                String lastAccount = viewModel.getLastCloudAccount().getValue();
+                if (lastAccount != null) {
+                    viewModel.saveCloudAccount(lastAccount);
+                    Toast.makeText(context, context.getString(R.string.msg_drive_connected, lastAccount), Toast.LENGTH_SHORT).show();
+                }
                 break;
             case 2: // Configure Local Folder
                 handler.onExternalFolderPickerRequested();

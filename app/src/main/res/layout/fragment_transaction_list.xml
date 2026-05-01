@@ -55,14 +55,18 @@
 
                         <TextView
                             android:id="@+id/total_inflow_value"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="$0.00"
                             android:textSize="22sp"
                             android:fontFamily="sans-serif-medium"
                             android:textStyle="bold"
-                            android:textColor="@color/color_income" />
+                            android:textColor="@color/color_income"
+                            android:maxLines="1"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="12sp"
+                            app:autoSizeStepGranularity="1sp" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -118,14 +122,18 @@
 
                         <TextView
                             android:id="@+id/total_outflow_value"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="$0.00"
                             android:textSize="22sp"
                             android:fontFamily="sans-serif-medium"
                             android:textStyle="bold"
-                            android:textColor="@color/color_expenses" />
+                            android:textColor="@color/color_expenses"
+                            android:maxLines="1"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="12sp"
+                            app:autoSizeStepGranularity="1sp" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"

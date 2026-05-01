@@ -48,6 +48,7 @@ public class SettingsViewModel extends AndroidViewModel {
     
     private final MutableLiveData<String> mStorageStrategy = new MutableLiveData<>();
     private final MutableLiveData<String> mCloudAccount = new MutableLiveData<>();
+    private final MutableLiveData<String> mLastCloudAccount = new MutableLiveData<>();
     private final MutableLiveData<String> mLocalUri = new MutableLiveData<>();
     private final MutableLiveData<String> mCurrentProfile = new MutableLiveData<>();
     private final MutableLiveData<List<String>> mProfiles = new MutableLiveData<>();
@@ -83,6 +84,7 @@ public class SettingsViewModel extends AndroidViewModel {
         
         mStorageStrategy.setValue(mProfilePrefs.getString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_LOCAL));
         mCloudAccount.setValue(mProfilePrefs.getString(Constants.CLOUD_ACCOUNT_EMAIL, null));
+        mLastCloudAccount.setValue(mProfilePrefs.getString(Constants.LAST_CLOUD_ACCOUNT_EMAIL, null));
         mLocalUri.setValue(mProfilePrefs.getString(Constants.LOCAL_STORAGE_URI, null));
         
         mProfileIcon.setValue(mProfilePrefs.getString(Constants.PROFILE_ICON_KEY, "ic_account_circle"));
@@ -220,6 +222,10 @@ public class SettingsViewModel extends AndroidViewModel {
         return mCloudAccount;
     }
 
+    public LiveData<String> getLastCloudAccount() {
+        return mLastCloudAccount;
+    }
+
     public LiveData<String> getLocalUri() {
         return mLocalUri;
     }
@@ -237,6 +243,7 @@ public class SettingsViewModel extends AndroidViewModel {
                 .putString(Constants.LAST_CLOUD_ACCOUNT_EMAIL, email)
                 .apply();
         mCloudAccount.setValue(email);
+        mLastCloudAccount.setValue(email);
         // Automatically switch to cloud strategy
         setStorageStrategy(Constants.STRATEGY_CLOUD);
     }

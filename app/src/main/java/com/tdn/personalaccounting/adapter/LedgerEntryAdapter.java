@@ -90,6 +90,14 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         vh.amount.setText(String.format(Locale.getDefault(), "%s%s", isIncrease ? "+" : "-", CurrencyUtils.formatAmount(displayAmount, displayCurrency)));
         vh.amount.setTextColor(ContextCompat.getColor(context, isIncrease ? R.color.primary : R.color.tertiary));
         
+        // Original Currency Display
+        if (entry.currency != null && !entry.currency.equals(displayCurrency) && entry.originalAmount != null && entry.originalAmount.compareTo(BigDecimal.ZERO) != 0) {
+            vh.originalAmount.setVisibility(View.VISIBLE);
+            vh.originalAmount.setText(CurrencyUtils.formatAmount(entry.originalAmount, entry.currency));
+        } else {
+            vh.originalAmount.setVisibility(View.GONE);
+        }
+        
         // Sovereign Icon Logic
         int iconRes = isDebit ? R.drawable.ic_ledger_balance : R.drawable.ic_credit_card;
         vh.icon.setImageResource(iconRes);
@@ -132,7 +140,7 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
     static class LedgerItemViewHolder extends RecyclerView.ViewHolder {
         ImageView icon;
-        TextView description, contraAccount, amount;
+        TextView description, contraAccount, amount, originalAmount;
 
         public LedgerItemViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -140,6 +148,7 @@ public class LedgerEntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             description = itemView.findViewById(R.id.ledger_description);
             contraAccount = itemView.findViewById(R.id.contra_account_label);
             amount = itemView.findViewById(R.id.ledger_amount);
+            originalAmount = itemView.findViewById(R.id.ledger_original_amount);
         }
     }
 }

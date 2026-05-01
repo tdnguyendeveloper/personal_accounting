@@ -196,10 +196,16 @@ public class LedgerFragment extends Fragment {
         ((TextView) headerView.findViewById(R.id.section_total_amount)).setTextColor(color);
         
         ImageView icon = headerView.findViewById(R.id.section_expand_icon);
+        if (icon != null) {
+            icon.setImageTintList(ColorStateList.valueOf(color));
+        }
+
         headerView.setOnClickListener(v -> {
             boolean visible = content.getVisibility() == View.VISIBLE;
             content.setVisibility(visible ? View.GONE : View.VISIBLE);
-            icon.animate().rotation(visible ? -90 : 0).setDuration(200).start();
+            if (icon != null) {
+                icon.animate().rotation(visible ? -90 : 0).setDuration(200).start();
+            }
         });
     }
 
@@ -288,9 +294,10 @@ public class LedgerFragment extends Fragment {
             case LONG_TERM_LIABILITY:
                 return ContextCompat.getColor(requireContext(), R.color.color_liabilities);
             case INCOME:
+                return ContextCompat.getColor(requireContext(), R.color.color_income);
             case EXPENSE:
             default:
-                return ContextCompat.getColor(requireContext(), R.color.color_income);
+                return ContextCompat.getColor(requireContext(), R.color.color_expenses);
         }
     }
 

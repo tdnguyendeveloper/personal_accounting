@@ -24,7 +24,7 @@
     <color name="on_tertiary_container">#410e0b</color>
     
     <!-- Liabilities: Slate -->
-    <color name="liabilities_slate">#45474a</color>
+    <color name="liabilities_slate">#334155</color>
     
     <!-- Alert/Error -->
     <color name="error">#ba5855</color>
@@ -47,12 +47,13 @@
     <!-- Financial Chips (Trends) -->
     <color name="primary_fixed">#E6F4EA</color>
     <color name="on_primary_fixed_variant">#006b47</color>
+    <color name="liabilities_fixed">#E2E8F0</color> <!-- Light Slate -->
     <color name="tertiary_fixed">#f9dedc</color>
     <color name="on_tertiary_fixed_variant">#ba5855</color>
 
     <!-- Semantic Mappings -->
     <color name="color_assets">#D97706</color>
-    <color name="color_liabilities">#45474a</color>
+    <color name="color_liabilities">#334155</color>
     <color name="color_income">#006b47</color>
     <color name="color_expenses">#ba5855</color>
     <color name="color_net_income">#006b47</color>
@@ -61,7 +62,7 @@
     <color name="chart_text_color">#191c1e</color>
     <color name="chart_emerald">#006b47</color>
     <color name="chart_orange">#D97706</color>
-    <color name="chart_slate">#45474a</color>
+    <color name="chart_slate">#334155</color>
     <color name="chart_sage">#99c4b5</color>
     <color name="chart_warm_grey">#bdcac0</color>
 </resources>

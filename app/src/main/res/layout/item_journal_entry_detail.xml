@@ -17,7 +17,7 @@
         android:id="@+id/entry_type_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Debit (+):"
+        android:text="@string/debits"
         android:textSize="12sp"
         android:textColor="?attr/textSecondaryColor"
         android:fontFamily="sans-serif-medium" />
@@ -37,9 +37,12 @@
         android:id="@+id/entry_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
         android:text="$142.50"
         android:textSize="12sp"
         android:textStyle="bold"
-        android:textColor="@color/color_income" />
+        android:textColor="@color/color_income"
+        android:maxLines="1"
+        android:ellipsize="end" />
 
 </LinearLayout>

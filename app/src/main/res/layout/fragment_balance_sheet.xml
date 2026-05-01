@@ -114,7 +114,7 @@
 
                 <TextView
                     android:id="@+id/total_net_worth_value"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_1"
                     tools:text="$1,248,500.00"
@@ -122,7 +122,11 @@
                     android:fontFamily="sans-serif-medium"
                     android:textStyle="bold"
                     android:textColor="?attr/textColor"
-                    android:letterSpacing="-0.02" />
+                    android:letterSpacing="-0.02"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="16sp"
+                    app:autoSizeStepGranularity="1sp" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/net_worth_trend_card"
@@ -245,7 +249,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:src="@drawable/ic_ledger_balance"
-                        app:tint="?attr/textColor"
+                        app:tint="@color/color_liabilities"
                         android:contentDescription="@null" />
                     <TextView
                         android:layout_width="wrap_content"
@@ -254,7 +258,7 @@
                         android:text="@string/liabilities_distribution"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="?attr/textColor" />
+                        android:textColor="@color/color_liabilities" />
                 </LinearLayout>
 
                 <LinearLayout

@@ -313,7 +313,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
 
         if (today.get(Calendar.YEAR) == selected.get(Calendar.YEAR) &&
                 today.get(Calendar.DAY_OF_YEAR) == selected.get(Calendar.DAY_OF_YEAR)) {
-            dateText.setText("Today");
+            dateText.setText(R.string.label_today);
         } else {
             dateText.setText(sdf.format(date));
         }
@@ -322,7 +322,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private void showLedgerSelection(boolean isDebit) {
         List<LedgerWithTranslation> ledgers = viewModel.getLedgerList().getValue();
         if (ledgers == null || ledgers.isEmpty()) {
-            Toast.makeText(requireContext(), "Loading ledgers...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.msg_loading_ledgers, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -384,7 +384,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private void showCategorySelection() {
         List<CategoryWithTranslation> categories = viewModel.getCategoryList().getValue();
         if (categories == null) {
-            Toast.makeText(requireContext(), "Loading categories...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.msg_loading_categories, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -497,23 +497,23 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         } catch (NumberFormatException ignored) {}
 
         if (amountStr.isEmpty()) {
-            Toast.makeText(requireContext(), "Please enter an amount", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.msg_enter_amount, Toast.LENGTH_SHORT).show();
             return;
         }
 
         try {
             double amount = Double.parseDouble(amountStr);
             if (amount <= 0) {
-                Toast.makeText(requireContext(), "Please enter a valid amount", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.msg_enter_valid_amount, Toast.LENGTH_SHORT).show();
                 return;
             }
         } catch (NumberFormatException e) {
-            Toast.makeText(requireContext(), "Invalid amount format", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.msg_invalid_amount_format, Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (viewModel.getSelectedDebitLedger().getValue() == null || viewModel.getSelectedCreditLedger().getValue() == null) {
-            Toast.makeText(requireContext(), "Please select both ledgers", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.msg_select_both_ledgers, Toast.LENGTH_SHORT).show();
             return;
         }
 

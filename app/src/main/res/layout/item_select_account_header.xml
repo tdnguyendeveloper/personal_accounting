@@ -21,7 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="@dimen/spacing_3"
-        android:text="ASSETS &amp; EQUITY"
+        android:text="@string/assets"
         android:textColor="?attr/textSecondaryColor"
         android:textSize="11sp"
         android:textStyle="bold"

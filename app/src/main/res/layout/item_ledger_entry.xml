@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/spacing_6"
@@ -39,6 +40,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="@dimen/spacing_4"
+            android:layout_marginEnd="@dimen/spacing_2"
             android:orientation="vertical">
 
             <TextView
@@ -74,7 +76,20 @@
                 android:text="+$1,200.00"
                 android:textColor="@color/primary"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/ledger_original_amount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="3,500,000 VND"
+                android:textSize="11sp"
+                android:textColor="?attr/textSecondaryColor"
+                android:textStyle="italic"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
         </LinearLayout>
 

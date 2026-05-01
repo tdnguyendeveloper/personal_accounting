@@ -155,6 +155,15 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
             BigDecimal displayAmount = totalAmount.multiply(reportingRate);
             vh.amount.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(displayAmount, displayCurrency));
 
+            // Original Currency Display
+            if (twj.transaction.getCurrency() != null && !twj.transaction.getCurrency().equals(displayCurrency) 
+                    && twj.transaction.getOriginalAmount() != null && twj.transaction.getOriginalAmount().compareTo(BigDecimal.ZERO) != 0) {
+                vh.originalAmount.setVisibility(View.VISIBLE);
+                vh.originalAmount.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(twj.transaction.getOriginalAmount(), twj.transaction.getCurrency()));
+            } else {
+                vh.originalAmount.setVisibility(View.GONE);
+            }
+
             TransactionStatus status = twj.transaction.getStatus();
             if (status == null) status = TransactionStatus.CLEARED;
             vh.status.setText(status.name());
@@ -170,7 +179,7 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
 
                     boolean isDebit = entry.getType() == JournalEntry.EntryType.DEBIT;
                     indicator.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, isDebit ? R.color.color_income : R.color.color_expenses)));
-                    typeLabel.setText(isDebit ? "Debit (+):" : "Credit (-):");
+                    typeLabel.setText(isDebit ? R.string.debits : R.string.credits);
                     accountName.setText(ledgerIdToNameMap.getOrDefault(entry.getLedgerId(), "Unknown"));
                     
                     BigDecimal entryDisplayAmount = entry.getAmount().multiply(reportingRate);
@@ -200,6 +209,7 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
         private final TextView description;
         private final TextView category;
         private final TextView amount;
+        private final TextView originalAmount;
         private final TextView status;
         private final ImageView icon;
         private final com.google.android.material.card.MaterialCardView iconContainer;
@@ -210,6 +220,7 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
             description = view.findViewById(R.id.journal_description);
             category = view.findViewById(R.id.journal_category);
             amount = view.findViewById(R.id.journal_amount);
+            originalAmount = view.findViewById(R.id.journal_original_amount);
             status = view.findViewById(R.id.journal_status);
             icon = view.findViewById(R.id.journal_icon);
             iconContainer = view.findViewById(R.id.journal_icon_container);

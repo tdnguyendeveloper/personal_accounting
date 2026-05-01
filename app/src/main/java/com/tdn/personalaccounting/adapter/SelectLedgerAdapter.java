@@ -82,10 +82,10 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             }
         }
 
-        addSection("ASSETS", assets);
-        addSection("LIABILITIES", liabilities);
-        addSection("INCOME", income);
-        addSection("EXPENSES", expenses);
+        addSection(context.getString(R.string.label_assets_equity), assets);
+        addSection(context.getString(R.string.label_liabilities_caps), liabilities);
+        addSection(context.getString(R.string.label_income_caps), income);
+        addSection(context.getString(R.string.label_expenses_caps), expenses);
         notifyDataSetChanged();
     }
 
@@ -176,10 +176,10 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     }
 
     private int getHeaderColor(String title) {
-        if (title.equals("ASSETS")) return ContextCompat.getColor(context, R.color.color_assets);
-        if (title.equals("LIABILITIES")) return ContextCompat.getColor(context, R.color.color_liabilities);
-        if (title.equals("INCOME")) return ContextCompat.getColor(context, R.color.color_income);
-        if (title.equals("EXPENSES")) return ContextCompat.getColor(context, R.color.color_expenses);
+        if (title.equals(context.getString(R.string.label_assets_equity))) return ContextCompat.getColor(context, R.color.color_assets);
+        if (title.equals(context.getString(R.string.label_liabilities_caps))) return ContextCompat.getColor(context, R.color.color_liabilities);
+        if (title.equals(context.getString(R.string.label_income_caps))) return ContextCompat.getColor(context, R.color.color_income);
+        if (title.equals(context.getString(R.string.label_expenses_caps))) return ContextCompat.getColor(context, R.color.color_expenses);
         return ContextCompat.getColor(context, R.color.secondary_container);
     }
 

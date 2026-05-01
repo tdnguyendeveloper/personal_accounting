@@ -173,7 +173,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="LEDGER BALANCE"
+                        android:text="@string/balance_label"
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="11sp"
                         android:textStyle="bold"
@@ -200,12 +200,16 @@
                                 android:textSize="12sp" />
                             <TextView
                                 android:id="@+id/detail_opening_balance"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 tools:text="$240,500"
                                 android:textColor="?attr/textColor"
                                 android:textSize="20sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:maxLines="1"
+                                app:autoSizeTextType="uniform"
+                                app:autoSizeMinTextSize="12sp"
+                                app:autoSizeStepGranularity="1sp" />
                         </LinearLayout>
 
                         <!-- Closing Balance -->
@@ -217,17 +221,21 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Closing Balance"
+                                android:text="@string/closing"
                                 android:textColor="?attr/textSecondaryColor"
                                 android:textSize="12sp" />
                             <TextView
                                 android:id="@+id/detail_closing_balance"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 tools:text="$248,700"
                                 android:textColor="?attr/colorPrimary"
                                 android:textSize="20sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                android:maxLines="1"
+                                app:autoSizeTextType="uniform"
+                                app:autoSizeMinTextSize="12sp"
+                                app:autoSizeStepGranularity="1sp" />
                         </LinearLayout>
 
                         <!-- Debit Inflow -->
@@ -240,7 +248,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Debit (Inflow)"
+                                android:text="@string/debits"
                                 android:textColor="?attr/textSecondaryColor"
                                 android:textSize="12sp" />
                             
@@ -258,12 +266,16 @@
                                     android:contentDescription="@null" />
                                 <TextView
                                     android:id="@+id/detail_total_debits"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     tools:text="+$8,200"
                                     android:textColor="?attr/colorPrimary"
                                     android:textSize="18sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="bold"
+                                    android:maxLines="1"
+                                    app:autoSizeTextType="uniform"
+                                    app:autoSizeMinTextSize="12sp"
+                                    app:autoSizeStepGranularity="1sp" />
                             </LinearLayout>
                         </LinearLayout>
 
@@ -277,7 +289,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Credit (Outflow)"
+                                android:text="@string/credits"
                                 android:textColor="?attr/textSecondaryColor"
                                 android:textSize="12sp" />
 
@@ -296,12 +308,16 @@
                                     android:contentDescription="@null" />
                                 <TextView
                                     android:id="@+id/detail_total_credits"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     tools:text="-$0"
                                     android:textColor="@color/tertiary"
                                     android:textSize="18sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="bold"
+                                    android:maxLines="1"
+                                    app:autoSizeTextType="uniform"
+                                    app:autoSizeMinTextSize="12sp"
+                                    app:autoSizeStepGranularity="1sp" />
                             </LinearLayout>
                         </LinearLayout>
                     </GridLayout>
@@ -314,7 +330,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"
                 android:paddingHorizontal="@dimen/spacing_6"
-                android:text="Detailed Entries"
+                android:text="@string/tab_journal"
                 android:textColor="?attr/textColor"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -358,7 +374,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_4"
-                        android:text="No transactions recorded in this period."
+                        android:text="@string/no_backups_found_message"
                         android:textColor="?attr/textSecondaryColor"
                         android:textSize="14sp"
                         android:gravity="center" />

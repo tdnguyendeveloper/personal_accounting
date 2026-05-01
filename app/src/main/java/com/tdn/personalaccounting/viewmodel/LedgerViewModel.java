@@ -166,6 +166,7 @@ public class LedgerViewModel extends AndroidViewModel {
             le.primaryParty = LedgerEntry.PrimaryParty.NONE;
             le.ledgerType = null; // GL view
             le.currency = t.transaction.getCurrency();
+            le.originalAmount = t.transaction.getOriginalAmount();
 
             if (t.transaction.getCategoryId() != null) {
                 Category cat = categoryMap.get(t.transaction.getCategoryId());
@@ -241,6 +242,7 @@ public class LedgerViewModel extends AndroidViewModel {
                 le.debitLedgerName = debitLedgers.toString();
                 le.creditLedgerName = creditLedgers.toString();
                 le.currency = t.transaction.getCurrency();
+                le.originalAmount = t.transaction.getOriginalAmount();
 
                 // Set amounts based on the primary entry for this ledger
                 if (primaryJe.getType() == JournalEntry.EntryType.DEBIT) {
