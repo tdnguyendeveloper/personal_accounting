@@ -50,7 +50,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private TextView debitLedgerName, creditLedgerName, dateText, categoryName, currencyText, currencySymbol, dialogTitle;
     private TextView debitLedgerLabel, creditLedgerLabel, exchangeRateLabel, convertedAmountLabel, convertedAmountText;
     private ImageView debitIcon, creditIcon, categoryIcon;
-    private View debitLedgerCard, creditLedgerCard, dateCard, categoryCard, currencyCard, exchangeRateContainer, convertedAmountContainer, btnCancel, btnConfirm;
+    private View debitLedgerCard, creditLedgerCard, dateCard, categoryCard, currencyCard, exchangeRateContainer, convertedAmountContainer, btnCancel, btnConfirm, btnSyncRate;
     private MaterialCardView debitIconContainer, creditIconContainer;
     private MaterialButtonToggleGroup typeToggle;
 
@@ -138,6 +138,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         currencyCard = view.findViewById(R.id.currency_card);
         btnCancel = view.findViewById(R.id.btn_cancel);
         btnConfirm = view.findViewById(R.id.btn_confirm);
+        btnSyncRate = view.findViewById(R.id.btn_sync_rate);
 
         debitIconContainer = view.findViewById(R.id.debit_icon_container);
         creditIconContainer = view.findViewById(R.id.credit_icon_container);
@@ -219,6 +220,9 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private void setupClickListeners() {
         btnCancel.setOnClickListener(v -> dismiss());
         btnConfirm.setOnClickListener(v -> saveTransaction());
+        if (btnSyncRate != null) {
+            btnSyncRate.setOnClickListener(v -> viewModel.syncExchangeRate());
+        }
 
         debitLedgerCard.setOnClickListener(v -> showLedgerSelection(true));
         creditLedgerCard.setOnClickListener(v -> showLedgerSelection(false));

@@ -12,6 +12,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
@@ -97,10 +99,51 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
         
         TextView dataProtectionStatus = view.findViewById(R.id.data_protection_status);
         SettingsSectionHelper.setupPrivacySection(view, mViewModel, getViewLifecycleOwner(), 
+            this::authenticateForSetting,
             v -> SettingsDialogHelper.showConfigureStorageDialog(requireContext(), mViewModel, this, mBackupRestoreManager),
             dataProtectionStatus);
 
-        view.findViewById(R.id.btn_sign_out).setOnClickListener(v -> android.widget.Toast.makeText(requireContext(), R.string.sign_out, android.widget.Toast.LENGTH_SHORT).show());
+        View btnSignOut = view.findViewById(R.id.btn_sign_out);
+        mViewModel.getRequireLogin().observe(getViewLifecycleOwner(), required -> {
+            btnSignOut.setVisibility(required ? View.VISIBLE : View.GONE);
+        });
+        btnSignOut.setOnClickListener(v -> {
+            if (getActivity() instanceof com.tdn.personalaccounting.MainActivity) {
+                ((com.tdn.personalaccounting.MainActivity) getActivity()).logout();
+            }
+        });
+    }
+
+    private void authenticateForSetting(SettingsSectionHelper.BiometricAuthCallback callback) {
+        BiometricPrompt biometricPrompt = new BiometricPrompt(this,
+                ContextCompat.getMainExecutor(requireContext()), new BiometricPrompt.AuthenticationCallback() {
+            @Override
+            public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                super.onAuthenticationError(errorCode, errString);
+                if (errorCode != BiometricPrompt.ERROR_USER_CANCELED && errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                    callback.onError(errString.toString());
+                }
+            }
+
+            @Override
+            public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                super.onAuthenticationSucceeded(result);
+                callback.onAuthenticated();
+            }
+
+            @Override
+            public void onAuthenticationFailed() {
+                super.onAuthenticationFailed();
+            }
+        });
+
+        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.require_login))
+                .setSubtitle(getString(R.string.unlock_subtitle))
+                .setNegativeButtonText(getString(R.string.cancel))
+                .build();
+
+        biometricPrompt.authenticate(promptInfo);
     }
 
     private void setupProfileCard(View view) {
@@ -117,12 +160,7 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
         mViewModel.getProfileIcon().observe(getViewLifecycleOwner(), iconName -> {
             ImageView iconIv = view.findViewById(R.id.profile_image);
             if (iconIv != null && iconName != null) {
-                int resId = requireContext().getResources().getIdentifier(iconName, "drawable", requireContext().getPackageName());
-                if (resId != 0) {
-                    iconIv.setImageResource(resId);
-                } else {
-                    iconIv.setImageResource(R.drawable.ic_account_circle);
-                }
+                com.tdn.personalaccounting.util.IconUtils.setProfileIcon(iconIv, iconName);
             }
         });
 

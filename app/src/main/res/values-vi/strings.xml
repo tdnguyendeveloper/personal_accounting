@@ -64,6 +64,9 @@
     <string name="year_to_date_nl">Đầu năm\nđến nay</string>
     <string name="full_year_nl">Cả\nnăm</string>
     <string name="desc_refine_ledger">Tinh chỉnh chế độ xem sổ cái của bạn để có những thông tin chuyên sâu cụ thể.</string>
+    <string name="label_compare_period">So sánh với khoảng thời gian khác</string>
+    <string name="label_comparing_period_caps">KHOẢNG THỜI GIAN SO SÁNH</string>
+    <string name="label_previous">trước đó</string>
     <string name="title_quick_presets">Phím tắt nhanh</string>
     <string name="label_select_year_caps">CHỌN NĂM</string>
     <string name="label_custom_range">Phạm vi tùy chỉnh</string>
@@ -311,6 +314,8 @@
     <string name="dark_mode">Chế độ tối</string>
     <string name="language">Ngôn ngữ</string>
     <string name="currency">Tiền tệ &amp; Tỷ giá</string>
+    <string name="require_login">Yêu cầu đăng nhập sinh trắc học</string>
+    <string name="warning_enable_login">Bật đăng nhập sinh trắc học giúp tăng cường bảo mật. Tuy nhiên, nếu xác thực sinh trắc học không khả dụng hoặc thất bại, bạn có thể mất quyền truy cập vào dữ liệu của mình. Tiếp tục?</string>
     <string name="title_exchange_rates">Tỷ giá hối đoái</string>
     <string name="source_api">Nguồn: Frankfurter API (api.frankfurter.app)</string>
     <string name="action_sync_now">Đồng bộ ngay</string>
@@ -324,10 +329,15 @@
     <string name="english">Tiếng Anh</string>
     <string name="vietnamese">Tiếng Việt</string>
     <string name="appearance">Giao diện</string>
+    <string name="status_on">BẬT</string>
+    <string name="status_off">TẮT</string>
     <string name="current_mode_light">HIỆN TẠI: SÁNG</string>
     <string name="current_mode_dark">HIỆN TẠI: TỐI</string>
     <string name="privacy_security">Riêng tư &amp; Bảo mật</string>
     <string name="sign_out">Đăng xuất</string>
+    <string name="unlock">Mở khóa</string>
+    <string name="unlock_subtitle">Xác thực để truy cập tài khoản của bạn</string>
+    <string name="upload_image">Tải ảnh lên</string>
 
     <!-- Profiles -->
     <string name="profile">Hồ sơ</string>

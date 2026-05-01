@@ -12,6 +12,7 @@
         android:padding="@dimen/spacing_6">
 
         <TextView
+            android:id="@+id/dialog_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/select_period"
@@ -50,6 +51,68 @@
                     android:textColor="@color/primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
+
+                <!-- Comparison Toggle -->
+                <LinearLayout
+                    android:id="@+id/compare_toggle_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="@dimen/spacing_4">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/label_compare_period"
+                        android:textColor="?attr/textColor"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/compare_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/comparison_period_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginBottom="@dimen/spacing_4">
+
+                    <TextView
+                        android:id="@+id/label_comparing_period_caps"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_comparing_period_caps"
+                        android:textColor="@color/secondary"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.05"
+                        android:layout_marginBottom="@dimen/spacing_2" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/compare_date_selector"
+                        style="@style/DateSelectorCardStyle">
+                        <LinearLayout style="@style/DateSelectorContentStyle">
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:src="@drawable/ic_calendar_today"
+                                app:tint="@color/secondary" />
+                            <TextView
+                                android:id="@+id/compare_date_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_3"
+                                android:text="@string/select_date_range"
+                                android:textColor="?attr/textColor"
+                                android:textSize="16sp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
                 <!-- Year Selector (Only visible in Net Worth mode) -->
                 <LinearLayout

@@ -19,9 +19,15 @@ public class DateRangeUtil {
     public static final String PERIOD_CUSTOM_RANGE = "PERIOD_CUSTOM_RANGE";
 
     public static final String PERIOD_LAST_MONTH = "PERIOD_LAST_MONTH";
+    public static final String PERIOD_THIS_QUARTER = "PERIOD_THIS_QUARTER";
+    public static final String PERIOD_LAST_QUARTER = "PERIOD_LAST_QUARTER";
     public static final String PERIOD_PREVIOUS_QUARTER_END = "PERIOD_PREVIOUS_QUARTER_END";
 
     public static String getFormattedPeriod(Context context, String period) {
+        return getFormattedPeriod(context, period, false);
+    }
+
+    public static String getFormattedPeriod(Context context, String period, boolean alwaysShowRange) {
         if (period == null) return "";
 
         // Check for custom range timestamp-timestamp
@@ -37,6 +43,14 @@ public class DateRangeUtil {
             }
         }
 
+        if (alwaysShowRange) {
+            Date start = getStartDate(context, period);
+            Date end = getEndDate(context, period);
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM d", Locale.getDefault());
+            SimpleDateFormat yearSdf = new SimpleDateFormat("yyyy", Locale.getDefault());
+            return sdf.format(start) + " - " + sdf.format(end) + ", " + yearSdf.format(end);
+        }
+
         // Handle predefined periods
         switch (period) {
             case PERIOD_CURRENT:
@@ -49,6 +63,10 @@ public class DateRangeUtil {
                 return context.getString(R.string.period_this_year);
             case PERIOD_LAST_YEAR:
                 return context.getString(R.string.period_last_year);
+            case PERIOD_THIS_QUARTER:
+                return context.getString(R.string.this_quarter);
+            case PERIOD_LAST_QUARTER:
+                return context.getString(R.string.last_quarter_nl).replace("\n", " ");
             case PERIOD_PREVIOUS_YEAR:
                 return context.getString(R.string.period_previous_year);
             case PERIOD_CUSTOM_RANGE:
@@ -59,9 +77,70 @@ public class DateRangeUtil {
     }
 
     public static String getPreviousPeriod(Context context, String period) {
+        if (period == null) return PERIOD_LAST_MONTH;
+
         if (PERIOD_THIS_MONTH.equals(period)) return PERIOD_LAST_MONTH;
+        if (PERIOD_THIS_QUARTER.equals(period)) return PERIOD_LAST_QUARTER;
         if (PERIOD_THIS_YEAR.equals(period)) return PERIOD_LAST_YEAR;
-        return period;
+
+        // For other predefined periods or custom ranges, calculate relative shift
+        try {
+            Date currentStart = getStartDate(context, period);
+            Date currentEnd = getEndDate(context, period);
+            
+            // Special handling for Last Quarter constant to ensure it goes back correctly
+            if (PERIOD_LAST_QUARTER.equals(period)) {
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(currentStart);
+                cal.add(Calendar.MONTH, -3);
+                long start = cal.getTimeInMillis();
+                cal.add(Calendar.MONTH, 2);
+                cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                setToEndOfDay(cal);
+                return start + "-" + cal.getTimeInMillis();
+            }
+
+            long duration = currentEnd.getTime() - currentStart.getTime() + 1;
+
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(currentStart);
+            cal.add(Calendar.MILLISECOND, -1);
+            long prevEnd = cal.getTimeInMillis();
+            long prevStart = prevEnd - duration + 1;
+
+            return prevStart + "-" + prevEnd;
+        } catch (Exception e) {
+            return period;
+        }
+    }
+
+    public static String getPreviousQuarterPeriod(Context context, String period) {
+        // Specifically for Net Worth: find the quarter end before the current period's end
+        Date end = getEndDate(context, period);
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(end);
+        
+        int month = cal.get(Calendar.MONTH);
+        // Quarters end at 2, 5, 8, 11 (0-indexed)
+        // If we are at a quarter end, go to the previous one
+        // If not, go to the nearest quarter end in the past
+        
+        if (month == Calendar.MARCH || month == Calendar.JUNE || month == Calendar.SEPTEMBER || month == Calendar.DECEMBER) {
+            cal.add(Calendar.MONTH, -3);
+        } else {
+            // Find nearest previous quarter end
+            int currentQ = (month / 3); // 0, 1, 2, 3
+            if (currentQ == 0) {
+                cal.add(Calendar.YEAR, -1);
+                cal.set(Calendar.MONTH, Calendar.DECEMBER);
+            } else {
+                cal.set(Calendar.MONTH, (currentQ * 3) - 1);
+            }
+        }
+        
+        cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        long prevEnd = cal.getTimeInMillis();
+        return "0-" + prevEnd; // As of mode uses 0 as start
     }
 
     public static Date getStartDate(Context context, String period) {
@@ -86,6 +165,15 @@ public class DateRangeUtil {
                 cal.set(Calendar.MONTH, (q - 1) * 3);
                 cal.set(Calendar.DAY_OF_MONTH, 1);
             }
+        } else if (PERIOD_THIS_QUARTER.equals(period)) {
+            int month = cal.get(Calendar.MONTH);
+            cal.set(Calendar.MONTH, (month / 3) * 3);
+            cal.set(Calendar.DAY_OF_MONTH, 1);
+        } else if (PERIOD_LAST_QUARTER.equals(period)) {
+            int month = cal.get(Calendar.MONTH);
+            int lastQuarterStartMonth = ((month / 3) - 1) * 3;
+            cal.set(Calendar.MONTH, lastQuarterStartMonth);
+            cal.set(Calendar.DAY_OF_MONTH, 1);
         } else if (PERIOD_CURRENT.equals(period) || PERIOD_THIS_MONTH.equals(period)) {
             cal.set(Calendar.DAY_OF_MONTH, 1);
         } else if (PERIOD_LAST_MONTH.equals(period)) {
@@ -150,6 +238,15 @@ public class DateRangeUtil {
             // End of today
         } else if (PERIOD_THIS_MONTH.equals(period)) {
             cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        } else if (PERIOD_THIS_QUARTER.equals(period)) {
+            int month = cal.get(Calendar.MONTH);
+            cal.set(Calendar.MONTH, (month / 3) * 3 + 2);
+            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        } else if (PERIOD_LAST_QUARTER.equals(period)) {
+            int month = cal.get(Calendar.MONTH);
+            int lastQuarterStartMonth = ((month / 3) - 1) * 3;
+            cal.set(Calendar.MONTH, lastQuarterStartMonth + 2);
+            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
         } else if (PERIOD_LAST_MONTH.equals(period)) {
             cal.add(Calendar.MONTH, -1);
             cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
@@ -183,7 +280,13 @@ public class DateRangeUtil {
         }
 
         setToEndOfDay(cal);
-        return cal.getTime();
+        
+        Date result = cal.getTime();
+        Date now = new Date();
+        if (result.after(now)) {
+            return now;
+        }
+        return result;
     }
 
     private static void resetTime(Calendar cal) {

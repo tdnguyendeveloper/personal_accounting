@@ -59,13 +59,7 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.ProfileV
         
         if (viewModel != null) {
             holder.description.setText(viewModel.getProfileDescription(profile));
-            String iconName = viewModel.getProfileIcon(profile);
-            int resId = holder.itemView.getContext().getResources().getIdentifier(iconName, "drawable", holder.itemView.getContext().getPackageName());
-            if (resId != 0) {
-                holder.icon.setImageResource(resId);
-            } else {
-                holder.icon.setImageResource(R.drawable.ic_account_circle);
-            }
+            com.tdn.personalaccounting.util.IconUtils.setProfileIcon(holder.icon, viewModel.getProfileIcon(profile));
         }
 
         boolean isCurrent = profile.equals(currentProfile);

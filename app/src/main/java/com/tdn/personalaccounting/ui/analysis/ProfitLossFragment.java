@@ -49,7 +49,9 @@ public class ProfitLossFragment extends Fragment {
     private JournalViewModel journalViewModel;
     private SettingsViewModel settingsViewModel;
     private PieChart incomePieChart, expensesPieChart;
-    private TextView totalNetIncomeValue, savingsRatioValue, savingsRatioDescription, selectedPeriodText;
+    private TextView totalNetIncomeValue, savingsRatioValue, savingsRatioDescription, selectedPeriodText, comparisonPeriodText, netIncomeTrendText;
+    private ImageView netIncomeTrendIcon, btnResetComparison;
+    private View netIncomeTrendCard;
     private LinearLayout incomeLegend, expensesLegend, detailsContainer;
 
     @Nullable
@@ -72,6 +74,10 @@ public class ProfitLossFragment extends Fragment {
 
     private void initViews(View view) {
         totalNetIncomeValue = view.findViewById(R.id.total_net_income_value);
+        netIncomeTrendText = view.findViewById(R.id.net_income_trend_text);
+        netIncomeTrendIcon = view.findViewById(R.id.net_income_trend_icon);
+        netIncomeTrendCard = view.findViewById(R.id.net_income_trend_card);
+
         incomePieChart = view.findViewById(R.id.income_pie_chart);
         incomeLegend = view.findViewById(R.id.income_legend);
         expensesPieChart = view.findViewById(R.id.expenses_pie_chart);
@@ -84,9 +90,43 @@ public class ProfitLossFragment extends Fragment {
         
         selectedPeriodText = view.findViewById(R.id.selected_period_text);
         View periodSelectorCard = view.findViewById(R.id.period_selector_card);
-        periodSelectorCard.setOnClickListener(v -> DateRangePickerDialog.show(requireContext(), false, (start, end) -> {
-            journalViewModel.setCustomDateRange(start, end);
-        }));
+        periodSelectorCard.setOnClickListener(v -> {
+            DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), new DateRangePickerDialog.OnDateRangeSelectedListener() {
+                @Override
+                public void onDateRangeSelected(long start, long end) {
+                    journalViewModel.setCustomDateRange(start, end);
+                }
+
+                @Override
+                public void onPresetSelected(String presetKey) {
+                    journalViewModel.selectPeriod(presetKey);
+                }
+            });
+            picker.setTitle(getString(R.string.select_period));
+            picker.show();
+        });
+
+        comparisonPeriodText = view.findViewById(R.id.comparison_period_text);
+        btnResetComparison = view.findViewById(R.id.btn_reset_comparison);
+        
+        View comparisonSelectorCard = view.findViewById(R.id.comparison_selector_card);
+        comparisonSelectorCard.setOnClickListener(v -> {
+            DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), new DateRangePickerDialog.OnDateRangeSelectedListener() {
+                @Override
+                public void onDateRangeSelected(long start, long end) {
+                    journalViewModel.setComparisonPeriod(start + "-" + end);
+                }
+
+                @Override
+                public void onPresetSelected(String presetKey) {
+                    journalViewModel.setComparisonPeriod(presetKey);
+                }
+            });
+            picker.setTitle(getString(R.string.label_compare_period));
+            picker.show();
+        });
+
+        btnResetComparison.setOnClickListener(v -> journalViewModel.resetComparisonPeriod());
     }
 
     private void setupCharts() {
@@ -132,8 +172,13 @@ public class ProfitLossFragment extends Fragment {
                     savingsRatioDescription.setText(R.string.msg_no_income_recorded);
                 }
                 
+                updateTrendUI();
                 refreshDetailedBreakdown();
             }
+        });
+
+        viewModel.getComparisonProfitLossData().observe(getViewLifecycleOwner(), data -> {
+            updateTrendUI();
         });
 
         viewModel.getIncomeLedgers().observe(getViewLifecycleOwner(), ledgers -> {
@@ -158,10 +203,56 @@ public class ProfitLossFragment extends Fragment {
 
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
             if (selectedPeriodText != null) {
-                selectedPeriodText.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period));
+                selectedPeriodText.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period, true));
             }
-            viewModel.selectPeriod(period, null);
+            viewModel.selectPeriod(period, journalViewModel.getComparisonPeriod().getValue(), null);
         });
+
+        journalViewModel.getComparisonPeriod().observe(getViewLifecycleOwner(), period -> {
+            if (comparisonPeriodText != null) {
+                String periodToFormat = period != null ? period : DateRangeUtil.PERIOD_LAST_MONTH;
+                comparisonPeriodText.setText(DateRangeUtil.getFormattedPeriod(requireContext(), periodToFormat, true));
+            }
+            viewModel.selectPeriod(journalViewModel.getSelectedPeriod().getValue(), period, null);
+        });
+
+        journalViewModel.getIsComparisonManual().observe(getViewLifecycleOwner(), isManual -> {
+            if (btnResetComparison != null) {
+                btnResetComparison.setVisibility(isManual ? View.VISIBLE : View.GONE);
+            }
+        });
+    }
+
+    private void updateTrendUI() {
+        ProfitLossViewModel.ProfitLossData current = viewModel.getProfitLossData().getValue();
+        ProfitLossViewModel.ProfitLossData previous = viewModel.getComparisonProfitLossData().getValue();
+
+        if (current != null && previous != null && previous.netProfit.compareTo(BigDecimal.ZERO) != 0) {
+            BigDecimal diff = current.netProfit.subtract(previous.netProfit);
+            BigDecimal percent = diff.multiply(new BigDecimal(100)).divide(previous.netProfit.abs(), 1, RoundingMode.HALF_UP);
+            
+            boolean isPositive = percent.compareTo(BigDecimal.ZERO) >= 0;
+            String sign = isPositive ? "+" : "";
+            
+            String label = (journalViewModel.getComparisonPeriod().getValue() != null) ? 
+                    getString(R.string.label_previous) : getString(R.string.label_lm);
+            String vsLabelText = getString(R.string.vs_label, label);
+
+            netIncomeTrendText.setText(String.format(Locale.getDefault(), "%s%.1f%% %s", sign, percent.floatValue(), vsLabelText));
+            
+            int color = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary : R.color.tertiary);
+            int bgColor = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary_fixed : R.color.tertiary_fixed);
+            
+            netIncomeTrendIcon.setImageResource(isPositive ? R.drawable.ic_trending_up : R.drawable.ic_trending_down);
+            netIncomeTrendIcon.setColorFilter(color);
+            netIncomeTrendIcon.setVisibility(View.VISIBLE);
+            
+            netIncomeTrendText.setTextColor(color);
+            netIncomeTrendCard.setBackgroundTintList(ColorStateList.valueOf(bgColor));
+            netIncomeTrendCard.setVisibility(View.VISIBLE);
+        } else {
+            netIncomeTrendCard.setVisibility(View.GONE);
+        }
     }
 
     private void refreshDetailedBreakdown() {

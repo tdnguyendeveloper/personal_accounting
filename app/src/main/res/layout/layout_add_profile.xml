@@ -116,6 +116,42 @@
                 android:layout_marginBottom="@dimen/spacing_2"
                 tools:ignore="SmallSp" />
 
+            <!-- Custom Avatar Picker -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="@dimen/spacing_4">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    app:cardCornerRadius="32dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="?attr/dividerColor"
+                    app:cardBackgroundColor="?attr/cardBackgroundColor">
+                    <ImageView
+                        android:id="@+id/custom_avatar_preview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_account_circle"
+                        android:contentDescription="@null" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_pick_image"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_4"
+                    android:text="@string/upload_image"
+                    android:textAllCaps="false"
+                    app:icon="@drawable/ic_cloud_upload" />
+            </LinearLayout>
+
             <!-- Icon Grid -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/icon_grid"

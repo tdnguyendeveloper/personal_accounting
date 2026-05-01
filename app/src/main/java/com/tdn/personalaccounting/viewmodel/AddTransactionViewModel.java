@@ -191,6 +191,59 @@ public class AddTransactionViewModel extends AndroidViewModel {
         exchangeRate.setValue(rate);
     }
 
+    public void syncExchangeRate() {
+        String transactionCurrency = selectedCurrency.getValue();
+        if (transactionCurrency == null) return;
+
+        android.content.SharedPreferences prefs = getApplication().getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
+        String functionalCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.FUNCTIONAL_CURRENCY_KEY, "USD");
+        String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
+
+        if (transactionCurrency.equals(displayCurrency)) {
+            exchangeRate.setValue(BigDecimal.ONE);
+            return;
+        }
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                // Fetch latest rates based on Functional Currency
+                java.net.URL url = new java.net.URL("https://open.er-api.com/v6/latest/" + functionalCurrency);
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+
+                if (conn.getResponseCode() == 200) {
+                    java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
+                    StringBuilder response = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null) response.append(line);
+                    reader.close();
+
+                    org.json.JSONObject json = new org.json.JSONObject(response.toString());
+                    org.json.JSONObject rates = json.getJSONObject("rates");
+
+                    if (rates.has(transactionCurrency) && rates.has(displayCurrency)) {
+                        BigDecimal fToT = new BigDecimal(rates.getString(transactionCurrency));
+                        BigDecimal fToD = new BigDecimal(rates.getString(displayCurrency));
+
+                        // UI Rate (Display/Trans) = fToD / fToT
+                        BigDecimal rate = fToD.divide(fToT, 6, java.math.RoundingMode.HALF_UP);
+                        exchangeRate.postValue(rate);
+                        
+                        // Update the database as well
+                        AppDatabase db = dbObservable.getValue();
+                        if (db != null) {
+                            long now = System.currentTimeMillis();
+                            db.exchangeRateDao().insert(new com.tdn.personalaccounting.repository.entity.ExchangeRate(transactionCurrency, fToT, now));
+                            db.exchangeRateDao().insert(new com.tdn.personalaccounting.repository.entity.ExchangeRate(displayCurrency, fToD, now));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                // Handle error or log
+            }
+        });
+    }
+
     public void saveTransaction(long transactionId, String description, String amount, Date date, TransactionType type) {
         saveTransaction(transactionId, description, amount, date, type, selectedCurrency.getValue(), exchangeRate.getValue());
     }

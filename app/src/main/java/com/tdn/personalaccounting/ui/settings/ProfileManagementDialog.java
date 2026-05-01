@@ -14,17 +14,22 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.IconAdapter;
 import com.tdn.personalaccounting.adapter.ProfileAdapter;
+import com.tdn.personalaccounting.util.IconUtils;
 import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
 import java.util.Arrays;
@@ -36,6 +41,10 @@ public class ProfileManagementDialog extends DialogFragment {
     private ProfileAdapter adapter;
     private boolean mAllowAddProfile = true;
     
+    private String mSelectedCustomAvatarUri = null;
+    private ActivityResultLauncher<String> mGetContent;
+    private android.widget.ImageView mCustomAvatarPreview;
+
     private static final List<String> PROFILE_ICONS = Arrays.asList(
             "ic_account_circle", "ic_savings", "ic_salary", "ic_payments", "ic_credit_card",
             "ic_home", "ic_book_black_24dp", "ic_assessment_black_24dp", "ic_restaurant", "ic_directions_car"
@@ -59,6 +68,21 @@ public class ProfileManagementDialog extends DialogFragment {
         if (getArguments() != null) {
             mAllowAddProfile = getArguments().getBoolean("allow_add_profile", true);
         }
+
+        mGetContent = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            if (uri != null) {
+                // Try to take persistable URI permission if possible
+                try {
+                    requireContext().getContentResolver().takePersistableUriPermission(uri, 
+                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception ignored) {}
+                
+                mSelectedCustomAvatarUri = uri.toString();
+                if (mCustomAvatarPreview != null) {
+                    IconUtils.setProfileIcon(mCustomAvatarPreview, mSelectedCustomAvatarUri);
+                }
+            }
+        });
     }
 
     @Nullable
@@ -136,24 +160,47 @@ public class ProfileManagementDialog extends DialogFragment {
         RecyclerView iconGrid = dialogView.findViewById(R.id.icon_grid);
         View btnSave = dialogView.findViewById(R.id.save_button);
         View btnCancel = dialogView.findViewById(R.id.cancel_button);
+        
+        mCustomAvatarPreview = dialogView.findViewById(R.id.custom_avatar_preview);
+        View btnPickImage = dialogView.findViewById(R.id.btn_pick_image);
 
         boolean isEdit = existingProfileName != null;
         title.setText(isEdit ? R.string.edit_profile : R.string.new_profile);
         
+        mSelectedCustomAvatarUri = null;
         if (isEdit) {
             nameInput.setText(existingProfileName);
             descInput.setText(viewModel.getProfileDescription(existingProfileName));
+            String existingIcon = viewModel.getProfileIcon(existingProfileName);
+            if (existingIcon != null && (existingIcon.startsWith("content://") || existingIcon.startsWith("file://"))) {
+                mSelectedCustomAvatarUri = existingIcon;
+            }
         }
+        
+        if (mSelectedCustomAvatarUri != null) {
+            IconUtils.setProfileIcon(mCustomAvatarPreview, mSelectedCustomAvatarUri);
+        } else {
+            mCustomAvatarPreview.setImageResource(R.drawable.ic_account_circle);
+        }
+
+        btnPickImage.setOnClickListener(v -> mGetContent.launch("image/*"));
 
         iconGrid.setLayoutManager(new GridLayoutManager(requireContext(), 5));
         iconGrid.setNestedScrollingEnabled(false);
         
         final IconAdapter[] iconAdapterArr = new IconAdapter[1];
         iconAdapterArr[0] = new IconAdapter(requireContext(), PROFILE_ICONS, icon -> {
+            mSelectedCustomAvatarUri = null; // Clear custom selection if grid icon is picked
+            mCustomAvatarPreview.setImageResource(R.drawable.ic_account_circle);
             updateProfileSaveButtonState(btnSave, nameInput, iconAdapterArr[0]);
         });
         iconGrid.setAdapter(iconAdapterArr[0]);
-        iconAdapterArr[0].setSelectedIcon(isEdit ? viewModel.getProfileIcon(existingProfileName) : "ic_account_circle");
+        
+        if (isEdit && mSelectedCustomAvatarUri == null) {
+            iconAdapterArr[0].setSelectedIcon(viewModel.getProfileIcon(existingProfileName));
+        } else if (!isEdit) {
+            iconAdapterArr[0].setSelectedIcon("ic_account_circle");
+        }
 
         AlertDialog innerDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setView(dialogView)
@@ -175,7 +222,13 @@ public class ProfileManagementDialog extends DialogFragment {
         btnSave.setOnClickListener(v -> {
             String name = nameInput.getText().toString().trim();
             String desc = descInput.getText().toString().trim();
-            String icon = (String) iconAdapterArr[0].getSelectedItem();
+            
+            String icon;
+            if (mSelectedCustomAvatarUri != null) {
+                icon = mSelectedCustomAvatarUri;
+            } else {
+                icon = (String) iconAdapterArr[0].getSelectedItem();
+            }
 
             if (name.isEmpty()) {
                 Toast.makeText(requireContext(), R.string.msg_invalid_profile_name, Toast.LENGTH_SHORT).show();
@@ -202,8 +255,8 @@ public class ProfileManagementDialog extends DialogFragment {
 
     private void updateProfileSaveButtonState(View btnSave, EditText nameInput, IconAdapter iconAdapter) {
         String name = nameInput.getText().toString().trim();
-        Object selectedIcon = iconAdapter != null ? iconAdapter.getSelectedItem() : null;
-        boolean isValid = !name.isEmpty() && selectedIcon != null;
+        boolean hasIcon = (iconAdapter != null && iconAdapter.getSelectedItem() != null) || mSelectedCustomAvatarUri != null;
+        boolean isValid = !name.isEmpty() && hasIcon;
         btnSave.setEnabled(isValid);
         btnSave.setAlpha(isValid ? 1.0f : 0.5f);
     }

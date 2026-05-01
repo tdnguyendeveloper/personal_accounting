@@ -145,8 +145,7 @@ public class OverviewFragment extends Fragment {
     private void setupObservers() {
         settingsViewModel.getProfileIcon().observe(getViewLifecycleOwner(), iconName -> {
             if (profileImageView != null && iconName != null) {
-                int resourceId = requireContext().getResources().getIdentifier(iconName, "drawable", requireContext().getPackageName());
-                profileImageView.setImageResource(resourceId != 0 ? resourceId : R.drawable.ic_account_circle);
+                com.tdn.personalaccounting.util.IconUtils.setProfileIcon(profileImageView, iconName);
             }
         });
         balanceSheetViewModel.getTotalEquity().observe(getViewLifecycleOwner(), equity -> updateAllocationProgress());

@@ -23,25 +23,12 @@
             android:paddingBottom="@dimen/spacing_4">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="@string/general_ledger"
                 android:textColor="?attr/textColor"
                 android:textSize="28sp"
                 android:textStyle="bold" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_manage_ledgers"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/manage_ledgers"
-                app:icon="@drawable/ic_edit"
-                app:iconSize="18dp"
-                android:textAllCaps="false"
-                android:textColor="?attr/colorPrimary"
-                app:iconTint="?attr/colorPrimary" />
         </LinearLayout>
 
         <!-- Editorial Search Ledger Bar -->
@@ -102,6 +89,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:visibility="gone"
                 android:layout_marginBottom="@dimen/spacing_6" />
 
             <!-- Liabilities Section -->
@@ -111,6 +99,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:visibility="gone"
                 android:layout_marginBottom="@dimen/spacing_6" />
 
             <!-- Income Section -->
@@ -120,6 +109,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:visibility="gone"
                 android:layout_marginBottom="@dimen/spacing_6" />
 
             <!-- Expenses Section -->
@@ -129,6 +119,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:visibility="gone"
                 android:layout_marginBottom="@dimen/spacing_6" />
 
         </LinearLayout>

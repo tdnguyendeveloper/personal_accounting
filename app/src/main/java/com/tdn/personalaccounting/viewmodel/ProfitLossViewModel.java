@@ -37,10 +37,12 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
+    private final MutableLiveData<String> comparisonPeriod = new MutableLiveData<>();
     private final MutableLiveData<String> selectedModeLabel = new MutableLiveData<>();
     private final LiveData<AppDatabase> dbObservable;
 
     private final LiveData<ProfitLossData> profitLossData;
+    private final LiveData<ProfitLossData> comparisonProfitLossData;
     private final LiveData<ProfitLossData> thisMonthProfitLossData;
     private final LiveData<ProfitLossData> lastMonthProfitLossData;
     private final LiveData<List<CategorySummary>> incomeLedgers;
@@ -59,6 +61,15 @@ public class ProfitLossViewModel extends AndroidViewModel {
         currentLocale.setValue(Locale.getDefault().getLanguage());
         
         profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
+        
+        comparisonProfitLossData = Transformations.switchMap(comparisonPeriod, p -> {
+            if (p != null) {
+                return getProfitLossDataForPeriod(p);
+            } else {
+                return new MutableLiveData<>(new ProfitLossData(BigDecimal.ZERO, BigDecimal.ZERO));
+            }
+        });
+
         thisMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH));
         lastMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH));
 
@@ -149,12 +160,21 @@ public class ProfitLossViewModel extends AndroidViewModel {
     }
 
     public void selectPeriod(String p, String modeLabel) {
+        selectPeriod(p, null, modeLabel);
+    }
+
+    public void selectPeriod(String p, String cp, String modeLabel) {
         if (modeLabel != null) selectedModeLabel.setValue(modeLabel);
         if (p != null && !p.equals(selectedPeriod.getValue())) selectedPeriod.setValue(p);
+        if (cp != null || comparisonPeriod.getValue() != null) comparisonPeriod.setValue(cp);
     }
 
     public LiveData<String> getSelectedPeriod() {
         return selectedPeriod;
+    }
+
+    public LiveData<String> getComparisonPeriod() {
+        return comparisonPeriod;
     }
 
     public LiveData<String> getSelectedModeLabel() {
@@ -163,6 +183,10 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
     public LiveData<ProfitLossData> getProfitLossData() {
         return profitLossData;
+    }
+
+    public LiveData<ProfitLossData> getComparisonProfitLossData() {
+        return comparisonProfitLossData;
     }
 
     public LiveData<ProfitLossData> getThisMonthProfitLossData() {

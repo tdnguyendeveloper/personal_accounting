@@ -32,6 +32,7 @@ public class SettingsViewModel extends AndroidViewModel {
     
     private final MutableLiveData<Boolean> mDarkMode = new MutableLiveData<>();
     private final MutableLiveData<String> mLanguage = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> mRequireLogin = new MutableLiveData<>();
     private final MutableLiveData<String> mDefaultCurrency = new MutableLiveData<>();
     private final MutableLiveData<String> mFunctionalCurrency = new MutableLiveData<>();
     private final MutableLiveData<BigDecimal> mReportingRate = new MutableLiveData<>(BigDecimal.ONE);
@@ -66,6 +67,7 @@ public class SettingsViewModel extends AndroidViewModel {
     private void loadSettings() {
         mDarkMode.setValue(mGlobalPrefs.getBoolean(Constants.DARK_MODE_KEY, false));
         mLanguage.setValue(mGlobalPrefs.getString(Constants.LANGUAGE_KEY, "en"));
+        mRequireLogin.setValue(mGlobalPrefs.getBoolean(Constants.REQUIRE_LOGIN_KEY, false));
         
         String defaultCurrency = mGlobalPrefs.getString(Constants.CURRENCY_KEY, "USD");
         mDefaultCurrency.setValue(defaultCurrency);
@@ -119,6 +121,15 @@ public class SettingsViewModel extends AndroidViewModel {
         String next = "en".equals(current) ? "vi" : "en";
         mGlobalPrefs.edit().putString(Constants.LANGUAGE_KEY, next).apply();
         mLanguage.setValue(next);
+    }
+
+    public LiveData<Boolean> getRequireLogin() {
+        return mRequireLogin;
+    }
+
+    public void setRequireLogin(boolean required) {
+        mGlobalPrefs.edit().putBoolean(Constants.REQUIRE_LOGIN_KEY, required).apply();
+        mRequireLogin.setValue(required);
     }
 
     public LiveData<String> getDefaultCurrency() {

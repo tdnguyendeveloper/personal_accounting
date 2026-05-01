@@ -1,6 +1,7 @@
 package com.tdn.personalaccounting.util;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -9,7 +10,9 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.TypedValue;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,6 +23,44 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 
 public class IconUtils {
+
+    public static void setProfileIcon(ImageView imageView, String iconPath) {
+        if (imageView == null || iconPath == null) return;
+
+        Context context = imageView.getContext();
+        
+        // Reset tint for custom images
+        imageView.setImageTintList(null);
+
+        if (iconPath.startsWith("content://") || iconPath.startsWith("file://")) {
+            try {
+                android.net.Uri uri = android.net.Uri.parse(iconPath);
+                // Try to take persistable URI permission if it's a content URI
+                try {
+                    context.getContentResolver().takePersistableUriPermission(uri, 
+                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception ignored) {}
+                
+                imageView.setImageURI(uri);
+                return;
+            } catch (Exception e) {
+                Log.e("IconUtils", "Error loading profile image URI: " + iconPath, e);
+            }
+        }
+
+        // Fallback to drawable resource
+        int resId = context.getResources().getIdentifier(iconPath, "drawable", context.getPackageName());
+        imageView.setImageResource(resId != 0 ? resId : R.drawable.ic_account_circle);
+        
+        TypedValue typedValue = new TypedValue();
+        int color;
+        if (context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)) {
+            color = typedValue.data;
+        } else {
+            color = ContextCompat.getColor(context, R.color.primary);
+        }
+        imageView.setImageTintList(ColorStateList.valueOf(color));
+    }
 
     public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId, Ledger.LedgerType type) {
         int colorRes;

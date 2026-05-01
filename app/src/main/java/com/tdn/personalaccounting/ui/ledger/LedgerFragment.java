@@ -137,7 +137,21 @@ public class LedgerFragment extends Fragment {
         
         detailHeaderBar.setOnClickListener(v -> showLedgerSelectionDialog());
 
-        detailPeriodSelectorCard.setOnClickListener(v -> DateRangePickerDialog.show(requireContext(), (start, end) -> journalViewModel.setCustomDateRange(start, end)));
+        detailPeriodSelectorCard.setOnClickListener(v -> {
+            DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), new DateRangePickerDialog.OnDateRangeSelectedListener() {
+                @Override
+                public void onDateRangeSelected(long start, long end) {
+                    journalViewModel.setCustomDateRange(start, end);
+                }
+
+                @Override
+                public void onPresetSelected(String presetKey) {
+                    journalViewModel.selectPeriod(presetKey);
+                }
+            });
+            picker.setShowSmartComparison(false);
+            picker.show();
+        });
     }
 
     private void setTabLayoutVisibility(int visibility) {
@@ -182,11 +196,6 @@ public class LedgerFragment extends Fragment {
         setupSection(liabilityHeader, getString(R.string.ledger_report_liabilities).toUpperCase(), getString(R.string.balance_label).toUpperCase(), ContextCompat.getColor(requireContext(), R.color.color_liabilities), liabilityContainer);
         setupSection(incomeHeader, getString(R.string.ledger_report_incomes).toUpperCase(), "MONTHLY REVENUE", ContextCompat.getColor(requireContext(), R.color.color_income), incomeContainer);
         setupSection(expenseHeader, getString(R.string.ledger_report_expenses).toUpperCase(), "MONTHLY SPEND", ContextCompat.getColor(requireContext(), R.color.color_expenses), expenseContainer);
-
-        view.findViewById(R.id.btn_manage_ledgers).setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), ManageLedgersActivity.class);
-            startActivity(intent);
-        });
     }
 
     private void setupSection(View headerView, String title, String balanceLabel, int color, View content) {
@@ -198,6 +207,7 @@ public class LedgerFragment extends Fragment {
         ImageView icon = headerView.findViewById(R.id.section_expand_icon);
         if (icon != null) {
             icon.setImageTintList(ColorStateList.valueOf(color));
+            icon.setRotation(-90); // Start closed
         }
 
         headerView.setOnClickListener(v -> {
@@ -213,7 +223,7 @@ public class LedgerFragment extends Fragment {
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
              glSummaryViewModel.selectPeriod(period);
              if (detailPeriodRangeDisplay != null) {
-                 detailPeriodRangeDisplay.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period));
+                 detailPeriodRangeDisplay.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period, true));
              }
              
              if (detailedLedgerContent.getVisibility() == View.VISIBLE) {

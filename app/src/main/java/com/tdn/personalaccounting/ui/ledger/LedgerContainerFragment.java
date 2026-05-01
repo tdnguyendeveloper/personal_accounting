@@ -40,6 +40,11 @@ public class LedgerContainerFragment extends Fragment {
         
         journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
         
+        // Initialize default period for Journal if not set
+        if (journalViewModel.getSelectedPeriod().getValue() == null) {
+            journalViewModel.selectPeriod(DateRangeUtil.PERIOD_THIS_MONTH);
+        }
+
         initViews(view);
         setupViewPager(view);
         setupObservers();
@@ -50,16 +55,26 @@ public class LedgerContainerFragment extends Fragment {
         periodSelectorCard = view.findViewById(R.id.period_selector_card);
 
         periodSelectorCard.setOnClickListener(v -> {
-            DateRangePickerDialog.show(requireContext(), (start, end) -> {
-                journalViewModel.setCustomDateRange(start, end);
+            DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), new DateRangePickerDialog.OnDateRangeSelectedListener() {
+                @Override
+                public void onDateRangeSelected(long start, long end) {
+                    journalViewModel.setCustomDateRange(start, end);
+                }
+
+                @Override
+                public void onPresetSelected(String presetKey) {
+                    journalViewModel.selectPeriod(presetKey);
+                }
             });
+            picker.setShowSmartComparison(false);
+            picker.show();
         });
     }
 
     private void setupObservers() {
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
             if (selectedPeriodText != null) {
-                selectedPeriodText.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period));
+                selectedPeriodText.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period, true));
             }
         });
     }

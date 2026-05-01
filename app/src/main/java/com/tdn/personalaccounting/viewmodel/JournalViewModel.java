@@ -25,6 +25,8 @@ import java.util.Locale;
 public class JournalViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
+    private final MutableLiveData<String> comparisonPeriod = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isComparisonManual = new MutableLiveData<>(false);
     private final MutableLiveData<String> netWorthPeriod = new MutableLiveData<>();
     private final MutableLiveData<Long> selectedLedgerId = new MutableLiveData<>();
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
@@ -42,9 +44,6 @@ public class JournalViewModel extends AndroidViewModel {
         super(application);
         dbObservable = DatabaseClient.getInstance(application).getDbObservable();
         currentLocale.setValue(Locale.getDefault().getLanguage());
-
-        // Set default period to Current Month
-        selectedPeriod.setValue(DateRangeUtil.PERIOD_THIS_MONTH);
 
         ledgers = Transformations.switchMap(dbObservable, db -> 
             Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale))
@@ -109,15 +108,57 @@ public class JournalViewModel extends AndroidViewModel {
             showDateRangePicker.call();
         } else {
             selectedPeriod.setValue(period);
+            updateAutoComparison(period, false);
         }
     }
 
+    public void selectNetWorthPreset(String period) {
+        netWorthPeriod.setValue(period);
+        updateAutoComparison(period, true);
+    }
+
     public void setCustomDateRange(long startMillis, long endMillis) {
+        String period = startMillis + "-" + endMillis;
+        selectedPeriod.setValue(period);
+        updateAutoComparison(period, false);
+    }
+
+    public void setCustomDateRange(long startMillis, long endMillis, long compStartMillis, long compEndMillis) {
         selectedPeriod.setValue(startMillis + "-" + endMillis);
+        if (compStartMillis != -1 && compEndMillis != -1) {
+            setComparisonPeriod(compStartMillis + "-" + compEndMillis);
+        } else {
+            resetComparisonPeriod();
+        }
+    }
+
+    public void setComparisonPeriod(String period) {
+        comparisonPeriod.setValue(period);
+        isComparisonManual.setValue(period != null);
+    }
+
+    public void resetComparisonPeriod() {
+        isComparisonManual.setValue(false);
+        // Determine which period to use for auto-reset based on what's active
+        // But since this VM handles both, we might need a flag.
+        // For now, check if netWorthPeriod is more recent or non-null.
+        updateAutoComparison(selectedPeriod.getValue(), false);
+    }
+
+    private void updateAutoComparison(String mainPeriod, boolean isNetWorth) {
+        if (Boolean.FALSE.equals(isComparisonManual.getValue())) {
+            if (isNetWorth) {
+                comparisonPeriod.setValue(DateRangeUtil.getPreviousQuarterPeriod(getApplication(), mainPeriod));
+            } else {
+                comparisonPeriod.setValue(DateRangeUtil.getPreviousPeriod(getApplication(), mainPeriod));
+            }
+        }
     }
 
     public void setNetWorthDateRange(long startMillis, long endMillis) {
-        netWorthPeriod.setValue(startMillis + "-" + endMillis);
+        String period = startMillis + "-" + endMillis;
+        netWorthPeriod.setValue(period);
+        updateAutoComparison(period, true);
     }
 
     public void selectLedger(long ledgerId) {
@@ -126,6 +167,14 @@ public class JournalViewModel extends AndroidViewModel {
 
     public LiveData<String> getSelectedPeriod() {
         return selectedPeriod;
+    }
+
+    public LiveData<String> getComparisonPeriod() {
+        return comparisonPeriod;
+    }
+
+    public LiveData<Boolean> getIsComparisonManual() {
+        return isComparisonManual;
     }
 
     public LiveData<String> getNetWorthPeriod() {

@@ -11,9 +11,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.util.DateRangeUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -24,6 +27,9 @@ public class DateRangePickerDialog {
 
     public interface OnDateRangeSelectedListener {
         void onDateRangeSelected(long startMillis, long endMillis);
+        default void onPresetSelected(String presetKey) {
+            // Optional override
+        }
     }
 
     private final Context context;
@@ -36,6 +42,8 @@ public class DateRangePickerDialog {
     private TextView fromDateText;
     private TextView toDateText;
     private boolean isAsOfMode = false;
+    private boolean showSmartComparison = true;
+    private String title = null;
 
     private int selectedYear;
     private final int actualCurrentYear;
@@ -52,14 +60,32 @@ public class DateRangePickerDialog {
         actualCurrentYear = cal.get(Calendar.YEAR);
         actualCurrentMonth = cal.get(Calendar.MONTH);
         selectedYear = actualCurrentYear;
+
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
         currentEnd = cal.getTimeInMillis();
+
         cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
         currentStart = cal.getTimeInMillis();
     }
 
     public DateRangePickerDialog(Context context, boolean isAsOfMode, OnDateRangeSelectedListener listener) {
         this(context, listener);
         this.isAsOfMode = isAsOfMode;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setShowSmartComparison(boolean show) {
+        this.showSmartComparison = show;
     }
 
     public static void show(Context context, OnDateRangeSelectedListener listener) {
@@ -73,8 +99,22 @@ public class DateRangePickerDialog {
     public void show() {
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_date_range_picker, null);
 
+        if (title != null) {
+            TextView titleView = view.findViewById(R.id.dialog_title);
+            if (titleView != null) titleView.setText(title);
+        }
+
         fromDateText = view.findViewById(R.id.from_date_text);
         toDateText = view.findViewById(R.id.to_date_text);
+        
+        // Hide comparison toggle from the common picker as we are separating them
+        View compareToggle = view.findViewById(R.id.compare_toggle_container);
+        if (compareToggle != null) compareToggle.setVisibility(View.GONE);
+
+        View smartComparison = view.findViewById(R.id.smart_comparison_card);
+        if (smartComparison != null) {
+            smartComparison.setVisibility(showSmartComparison ? View.VISIBLE : View.GONE);
+        }
 
         if (isAsOfMode) {
             View labelFrom = view.findViewById(R.id.label_from_date);
@@ -87,9 +127,6 @@ public class DateRangePickerDialog {
 
             View customRangeContainer = view.findViewById(R.id.custom_range_container);
             if (customRangeContainer != null) customRangeContainer.setVisibility(View.GONE);
-
-            View btnApply = view.findViewById(R.id.btn_apply);
-            if (btnApply != null) btnApply.setVisibility(View.GONE);
 
             TextView labelTo = view.findViewById(R.id.label_to_date);
             if (labelTo != null) {
@@ -179,12 +216,12 @@ public class DateRangePickerDialog {
             setupPreset(view.findViewById(R.id.preset_slot_3), () -> selectQuarterEnd(selectedYear, 3));
             setupPreset(view.findViewById(R.id.preset_slot_4), () -> selectQuarterEnd(selectedYear, 4));
         } else {
-            setupPreset(view.findViewById(R.id.preset_slot_1), this::selectThisMonth);
-            setupPreset(view.findViewById(R.id.preset_slot_2), this::selectLastMonth);
-            setupPreset(view.findViewById(R.id.preset_slot_3), this::selectThisQuarter);
-            setupPreset(view.findViewById(R.id.preset_slot_4), this::selectLastQuarter);
-            setupPreset(view.findViewById(R.id.preset_slot_5), this::selectYTD);
-            setupPreset(view.findViewById(R.id.preset_slot_6), this::selectFullYear);
+            setupPreset(view.findViewById(R.id.preset_slot_1), DateRangeUtil.PERIOD_THIS_MONTH);
+            setupPreset(view.findViewById(R.id.preset_slot_2), DateRangeUtil.PERIOD_LAST_MONTH);
+            setupPreset(view.findViewById(R.id.preset_slot_3), DateRangeUtil.PERIOD_THIS_QUARTER);
+            setupPreset(view.findViewById(R.id.preset_slot_4), DateRangeUtil.PERIOD_LAST_QUARTER);
+            setupPreset(view.findViewById(R.id.preset_slot_5), DateRangeUtil.PERIOD_THIS_YEAR);
+            setupPreset(view.findViewById(R.id.preset_slot_6), DateRangeUtil.PERIOD_LAST_YEAR);
         }
     }
 
@@ -229,6 +266,14 @@ public class DateRangePickerDialog {
         });
     }
 
+    private void setupPreset(MaterialCardView card, String presetKey) {
+        if (card == null) return;
+        card.setOnClickListener(v -> {
+            listener.onPresetSelected(presetKey);
+            dialog.dismiss();
+        });
+    }
+
     private void resetPresets(View root) {
         int[] ids = {R.id.preset_slot_1, R.id.preset_slot_2, R.id.preset_slot_3,
                 R.id.preset_slot_4, R.id.preset_slot_5, R.id.preset_slot_6};
@@ -250,9 +295,13 @@ public class DateRangePickerDialog {
     }
 
     private void showPicker(boolean isStart) {
+        CalendarConstraints constraints = new CalendarConstraints.Builder()
+                .setValidator(DateValidatorPointBackward.now())
+                .build();
+
         MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
                 .setSelection(isStart ? currentStart : currentEnd)
-                .setTheme(R.style.AppMaterialAlertDialogTheme)
+                .setCalendarConstraints(constraints)
                 .build();
 
         picker.addOnPositiveButtonClickListener(selection -> {
@@ -279,26 +328,54 @@ public class DateRangePickerDialog {
 
     private void selectThisMonth() {
         Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
         currentEnd = cal.getTimeInMillis();
+
         cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
         currentStart = cal.getTimeInMillis();
     }
 
     private void selectLastMonth() {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.MONTH, -1);
+
         cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
         currentStart = cal.getTimeInMillis();
+
         cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
         currentEnd = cal.getTimeInMillis();
     }
 
     private void selectThisQuarter() {
         Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
         currentEnd = cal.getTimeInMillis();
+
         int month = cal.get(Calendar.MONTH);
         cal.set(Calendar.MONTH, (month / 3) * 3);
         cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
         currentStart = cal.getTimeInMillis();
     }
 
@@ -306,19 +383,38 @@ public class DateRangePickerDialog {
         Calendar cal = Calendar.getInstance();
         int month = cal.get(Calendar.MONTH);
         int lastQuarterStartMonth = ((month / 3) - 1) * 3;
+
         cal.set(Calendar.MONTH, lastQuarterStartMonth);
         cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
         currentStart = cal.getTimeInMillis();
+
         cal.add(Calendar.MONTH, 2);
         cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
         currentEnd = cal.getTimeInMillis();
     }
 
     private void selectYTD() {
         Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
         currentEnd = cal.getTimeInMillis();
+
         cal.set(Calendar.MONTH, Calendar.JANUARY);
         cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
         currentStart = cal.getTimeInMillis();
     }
 
@@ -326,9 +422,18 @@ public class DateRangePickerDialog {
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.MONTH, Calendar.DECEMBER);
         cal.set(Calendar.DAY_OF_MONTH, 31);
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
         currentEnd = cal.getTimeInMillis();
+
         cal.set(Calendar.MONTH, Calendar.JANUARY);
         cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
         currentStart = cal.getTimeInMillis();
     }
 }

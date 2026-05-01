@@ -11,6 +11,8 @@ public class Constants {
     public static final String LANGUAGE_KEY = "language";
     public static final String CURRENCY_KEY = "defaultCurrency";
     public static final String FUNCTIONAL_CURRENCY_KEY = "functionalCurrency";
+    public static final String REQUIRE_LOGIN_KEY = "requireLogin";
+    public static final String DB_PASSPHRASE_KEY = "dbPassphrase";
 
     // Profile-specific keys
     public static final String CLOUD_ACCOUNT_EMAIL = "cloudAccountEmail";

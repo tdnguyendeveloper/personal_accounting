@@ -70,11 +70,79 @@ public class SettingsSectionHelper {
         });
     }
 
-    public static void setupPrivacySection(View root, SettingsViewModel viewModel, LifecycleOwner lifecycleOwner, View.OnClickListener onDataProtectionClicked, TextView dataProtectionStatus) {
+    public interface BiometricAuthHandler {
+        void authenticate(BiometricAuthCallback callback);
+    }
+
+    public interface BiometricAuthCallback {
+        void onAuthenticated();
+        void onError(String message);
+    }
+
+    public static void setupPrivacySection(View root, SettingsViewModel viewModel, LifecycleOwner lifecycleOwner, 
+                                          BiometricAuthHandler authHandler, View.OnClickListener onDataProtectionClicked, 
+                                          TextView dataProtectionStatus) {
+        // Require Login Switch
+        View loginView = root.findViewById(R.id.setting_require_login);
+        setupSwitchItem(loginView, R.drawable.ic_account_circle, R.string.require_login);
+        SwitchMaterial loginSwitch = loginView.findViewById(R.id.item_switch);
+        TextView loginStatus = loginView.findViewById(R.id.item_status);
+
+        viewModel.getRequireLogin().observe(lifecycleOwner, required -> {
+            loginSwitch.setChecked(required);
+            loginStatus.setText(required ? R.string.status_on : R.string.status_off);
+        });
+
+        loginSwitch.setOnClickListener(v -> {
+            boolean isChecked = loginSwitch.isChecked();
+            // Temporarily revert to old state to wait for auth
+            loginSwitch.setChecked(!isChecked);
+
+            if (isChecked) {
+                // User wants to enable -> show warning first
+                showEnableLoginWarning(root.getContext(), viewModel, authHandler, loginSwitch);
+            } else {
+                // User wants to disable -> require auth directly
+                authHandler.authenticate(new BiometricAuthCallback() {
+                    @Override
+                    public void onAuthenticated() {
+                        viewModel.setRequireLogin(false);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        android.widget.Toast.makeText(root.getContext(), message, android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
+
         root.findViewById(R.id.card_data_protection).setOnClickListener(onDataProtectionClicked);
         viewModel.getStorageStrategy().observe(lifecycleOwner, s -> updateDataProtectionStatus(viewModel, dataProtectionStatus, root.getContext()));
         viewModel.getCloudAccount().observe(lifecycleOwner, a -> updateDataProtectionStatus(viewModel, dataProtectionStatus, root.getContext()));
         viewModel.getLocalUri().observe(lifecycleOwner, u -> updateDataProtectionStatus(viewModel, dataProtectionStatus, root.getContext()));
+    }
+
+    private static void showEnableLoginWarning(android.content.Context context, SettingsViewModel viewModel, 
+                                              BiometricAuthHandler authHandler, SwitchMaterial loginSwitch) {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.confirm)
+                .setMessage(R.string.warning_enable_login)
+                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                    authHandler.authenticate(new BiometricAuthCallback() {
+                        @Override
+                        public void onAuthenticated() {
+                            viewModel.setRequireLogin(true);
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .setNegativeButton(R.string.no, null)
+                .show();
     }
 
     private static void updateDataProtectionStatus(SettingsViewModel viewModel, TextView dataProtectionStatus, android.content.Context context) {

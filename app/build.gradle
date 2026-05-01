@@ -65,6 +65,8 @@ dependencies {
     implementation libs.cardview
     implementation libs.mpandroidchart
     implementation libs.androidx.documentfile
+    implementation libs.androidx.biometric
+    implementation libs.sqlcipher
     
     // Google Drive API
     implementation libs.google.api.client.android

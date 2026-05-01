@@ -64,6 +64,9 @@
     <string name="year_to_date_nl">Year to\nDate</string>
     <string name="full_year_nl">Full\nYear</string>
     <string name="desc_refine_ledger">Refine your ledger\'s view for specific insights.</string>
+    <string name="label_compare_period">Compare with another period</string>
+    <string name="label_comparing_period_caps">COMPARING PERIOD</string>
+    <string name="label_previous">previous</string>
     <string name="title_quick_presets">Quick Presets</string>
     <string name="label_select_year_caps">SELECT YEAR</string>
     <string name="label_custom_range">Custom Range</string>
@@ -311,6 +314,8 @@
     <string name="dark_mode">Dark Mode</string>
     <string name="language">Language</string>
     <string name="currency">Currency &amp; Rates</string>
+    <string name="require_login">Require Biometric Login</string>
+    <string name="warning_enable_login">Enabling biometric login adds security. However, if biometric authentication is unavailable or fails, you might lose access to your data. Continue?</string>
     <string name="title_exchange_rates">Exchange Rates</string>
     <string name="source_api">Source: Frankfurter API (api.frankfurter.app)</string>
     <string name="action_sync_now">Sync Now</string>
@@ -324,10 +329,15 @@
     <string name="english">English</string>
     <string name="vietnamese">Vietnamese</string>
     <string name="appearance">Appearance</string>
+    <string name="status_on">ON</string>
+    <string name="status_off">OFF</string>
     <string name="current_mode_light">CURRENT: LIGHT</string>
     <string name="current_mode_dark">CURRENT: DARK</string>
     <string name="privacy_security">Privacy &amp; Security</string>
     <string name="sign_out">Sign Out</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_subtitle">Authenticate to access your accounts</string>
+    <string name="upload_image">Upload Image</string>
 
     <!-- Profiles -->
     <string name="profile">Profile</string>

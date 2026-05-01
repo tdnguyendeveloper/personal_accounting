@@ -51,8 +51,8 @@ public class BalanceSheetFragment extends Fragment {
     private SettingsViewModel mSettingsViewModel;
     private PieChart mAssetsPieChart, mLiabilitiesPieChart;
     private LinearLayout mAssetsLegend, mLiabilitiesLegend, mDetailsContainer;
-    private TextView mTotalNetWorthValue, mNetWorthTrendText, mRatioValue, mRatioDescription, mSelectedPeriodText;
-    private ImageView mNetWorthTrendIcon;
+    private TextView mTotalNetWorthValue, mNetWorthTrendText, mRatioValue, mRatioDescription, mSelectedPeriodText, mComparisonPeriodText;
+    private ImageView mNetWorthTrendIcon, mBtnResetComparison;
     private View mNetWorthTrendCard;
 
     @Nullable
@@ -91,9 +91,45 @@ public class BalanceSheetFragment extends Fragment {
         
         mSelectedPeriodText = view.findViewById(R.id.selected_period_text);
         View periodSelectorCard = view.findViewById(R.id.period_selector_card);
-        periodSelectorCard.setOnClickListener(v -> DateRangePickerDialog.show(requireContext(), true, (start, end) -> {
-            mJournalViewModel.setNetWorthDateRange(start, end);
-        }));
+        periodSelectorCard.setOnClickListener(v -> {
+            DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), true, new DateRangePickerDialog.OnDateRangeSelectedListener() {
+                @Override
+                public void onDateRangeSelected(long start, long end) {
+                    mJournalViewModel.setNetWorthDateRange(start, end);
+                }
+
+                @Override
+                public void onPresetSelected(String presetKey) {
+                    mJournalViewModel.selectNetWorthPreset(presetKey);
+                }
+            });
+            picker.setTitle(getString(R.string.select_period));
+            picker.show();
+        });
+
+        mComparisonPeriodText = view.findViewById(R.id.comparison_period_text);
+        mBtnResetComparison = view.findViewById(R.id.btn_reset_comparison);
+        
+        View comparisonSelectorCard = view.findViewById(R.id.comparison_selector_card);
+        comparisonSelectorCard.setOnClickListener(v -> {
+            DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), true, new DateRangePickerDialog.OnDateRangeSelectedListener() {
+                @Override
+                public void onDateRangeSelected(long start, long end) {
+                    mJournalViewModel.setComparisonPeriod(start + "-" + end);
+                }
+
+                @Override
+                public void onPresetSelected(String presetKey) {
+                    mJournalViewModel.setComparisonPeriod(presetKey);
+                }
+            });
+            picker.setTitle(getString(R.string.label_compare_period));
+            picker.show();
+        });
+
+        if (mBtnResetComparison != null) {
+            mBtnResetComparison.setOnClickListener(v -> mJournalViewModel.resetComparisonPeriod());
+        }
     }
 
     private void setupCharts() {
@@ -143,7 +179,7 @@ public class BalanceSheetFragment extends Fragment {
             }
         });
 
-        mViewModel.getPrevMonthEquity().observe(getViewLifecycleOwner(), prev -> updateNetWorthTrend());
+        mViewModel.getComparisonBalanceSheetData().observe(getViewLifecycleOwner(), data -> updateNetWorthTrend());
 
         mViewModel.getDebtToAssetsRatio().observe(getViewLifecycleOwner(), ratio -> {
             if (ratio != null) {
@@ -173,12 +209,37 @@ public class BalanceSheetFragment extends Fragment {
                 updateAllocationSection(mLiabilitiesPieChart, mLiabilitiesLegend, data.liabilityLedgersForChart, false);
             }
         });
+
+        mJournalViewModel.getComparisonPeriod().observe(getViewLifecycleOwner(), period -> {
+            if (mComparisonPeriodText != null) {
+                String periodToFormat = period != null ? period : DateRangeUtil.PERIOD_PREVIOUS_QUARTER_END;
+                Date end = DateRangeUtil.getEndDate(requireContext(), periodToFormat);
+                String asOfDate = new java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(end);
+                mComparisonPeriodText.setText(getString(R.string.as_of, asOfDate));
+                
+                // Only explicitly set snapshot date if it's manual, 
+                // otherwise BalanceSheetViewModel handles the default
+                if (period != null && Boolean.TRUE.equals(mJournalViewModel.getIsComparisonManual().getValue())) {
+                    mViewModel.setComparisonSnapshotDate(end);
+                } else {
+                    mViewModel.setComparisonSnapshotDate(null);
+                }
+            }
+        });
+
+        mJournalViewModel.getIsComparisonManual().observe(getViewLifecycleOwner(), isManual -> {
+            if (mBtnResetComparison != null) {
+                mBtnResetComparison.setVisibility(isManual ? View.VISIBLE : View.GONE);
+            }
+        });
     }
 
     private void updateNetWorthTrend() {
         BalanceSheetViewModel.BalanceSheetData data = mViewModel.getBalanceSheetData().getValue();
+        BalanceSheetViewModel.BalanceSheetData compData = mViewModel.getComparisonBalanceSheetData().getValue();
+        
         BigDecimal current = data != null ? data.totalEquity : null;
-        BigDecimal previous = mViewModel.getPrevMonthEquity().getValue();
+        BigDecimal previous = compData != null ? compData.totalEquity : null;
 
         if (current != null && previous != null && previous.compareTo(BigDecimal.ZERO) != 0) {
             BigDecimal diff = current.subtract(previous);
@@ -186,7 +247,15 @@ public class BalanceSheetFragment extends Fragment {
             
             boolean isPositive = percent.compareTo(BigDecimal.ZERO) >= 0;
             String sign = isPositive ? "+" : "";
-            mNetWorthTrendText.setText(String.format(Locale.getDefault(), "%s%.1f%% %s", sign, percent.floatValue(), getString(R.string.vs_label, getString(R.string.label_lm))));
+            
+            String label;
+            if (mJournalViewModel.getComparisonPeriod().getValue() != null) {
+                label = getString(R.string.label_previous);
+            } else {
+                label = getString(R.string.label_lq);
+            }
+            
+            mNetWorthTrendText.setText(String.format(Locale.getDefault(), "%s%.1f%% %s", sign, percent.floatValue(), getString(R.string.vs_label, label)));
             
             int color = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary : R.color.tertiary);
             int bgColor = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary_fixed : R.color.tertiary_fixed);

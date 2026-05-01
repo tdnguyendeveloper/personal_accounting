@@ -37,16 +37,25 @@ public class FinancialFilterController {
     private void setupObservers(LifecycleOwner lifecycleOwner) {
         journalViewModel.getSelectedPeriod().observe(lifecycleOwner, period -> {
             if (period == null) return;
-            String mode = profitLossViewModel.getSelectedModeLabel().getValue();
-            profitLossViewModel.selectPeriod(period, mode);
-            glSummaryViewModel.selectPeriod(period);
+            updateChildViewModels();
+        });
+
+        journalViewModel.getComparisonPeriod().observe(lifecycleOwner, cp -> {
+            updateChildViewModels();
         });
 
         journalViewModel.getShowDateRangePicker().observe(lifecycleOwner, unused -> {
-            DateRangePickerDialog.show(fragment.requireContext(), (start, end) -> {
-                journalViewModel.setCustomDateRange(start, end);
-            });
+            DateRangePickerDialog.show(fragment.requireContext(), journalViewModel::setCustomDateRange);
         });
+    }
+
+    private void updateChildViewModels() {
+        String period = journalViewModel.getSelectedPeriod().getValue();
+        String comparisonPeriod = journalViewModel.getComparisonPeriod().getValue();
+        String mode = profitLossViewModel.getSelectedModeLabel().getValue();
+        
+        profitLossViewModel.selectPeriod(period, comparisonPeriod, mode);
+        glSummaryViewModel.selectPeriod(period);
     }
 
     private void initDefaultPeriods() {

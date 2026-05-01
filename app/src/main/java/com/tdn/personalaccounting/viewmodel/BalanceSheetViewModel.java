@@ -56,8 +56,10 @@ public class BalanceSheetViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
     private final MutableLiveData<Date> snapshotDate = new MutableLiveData<>(new Date());
+    private final MutableLiveData<Date> comparisonSnapshotDate = new MutableLiveData<>();
 
     private final MediatorLiveData<BalanceSheetData> balanceSheetData = new MediatorLiveData<>();
+    private final MediatorLiveData<BalanceSheetData> comparisonBalanceSheetData = new MediatorLiveData<>();
     private final LiveData<BigDecimal> prevMonthEquity;
     private final LiveData<BigDecimal> debtToAssetsRatio;
     private final LiveData<BigDecimal> prevQuarterAssets;
@@ -80,6 +82,14 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         // Ensure immediate refresh when the database emits a new instance
         balanceSheetData.addSource(dbObservable, db -> updateBalanceSheetData());
 
+        comparisonBalanceSheetData.addSource(comparisonSnapshotDate, d -> updateComparisonBalanceSheetData());
+        comparisonBalanceSheetData.addSource(snapshotDate, d -> {
+            if (comparisonSnapshotDate.getValue() == null) updateComparisonBalanceSheetData();
+        });
+        comparisonBalanceSheetData.addSource(allLedgers, l -> updateComparisonBalanceSheetData());
+        comparisonBalanceSheetData.addSource(allTransactions, t -> updateComparisonBalanceSheetData());
+        comparisonBalanceSheetData.addSource(dbObservable, db -> updateComparisonBalanceSheetData());
+
         prevMonthEquity = Transformations.switchMap(snapshotDate, date -> {
             Calendar cal = Calendar.getInstance();
             cal.setTime(date);
@@ -99,7 +109,19 @@ public class BalanceSheetViewModel extends AndroidViewModel {
     }
 
     private void updateBalanceSheetData() {
-        Date date = snapshotDate.getValue();
+        updateBalanceSheetData(snapshotDate.getValue(), balanceSheetData);
+    }
+
+    private void updateComparisonBalanceSheetData() {
+        Date date = comparisonSnapshotDate.getValue();
+        if (date != null) {
+            updateBalanceSheetData(date, comparisonBalanceSheetData);
+        } else {
+            comparisonBalanceSheetData.postValue(new BalanceSheetData());
+        }
+    }
+
+    private void updateBalanceSheetData(Date date, MediatorLiveData<BalanceSheetData> target) {
         List<LedgerWithTranslation> ledgers = allLedgers.getValue();
         AppDatabase db = dbObservable.getValue();
         if (date == null || ledgers == null || db == null) return;
@@ -144,7 +166,7 @@ public class BalanceSheetViewModel extends AndroidViewModel {
             data.totalLiabilities = data.currentLiabilitiesSubtotal.add(data.longTermLiabilitiesSubtotal);
             data.totalEquity = data.totalAssets.subtract(data.totalLiabilities);
 
-            balanceSheetData.postValue(data);
+            target.postValue(data);
         });
     }
 
@@ -209,12 +231,24 @@ public class BalanceSheetViewModel extends AndroidViewModel {
         snapshotDate.setValue(date);
     }
 
+    public void setComparisonSnapshotDate(Date date) {
+        comparisonSnapshotDate.setValue(date);
+    }
+
     public LiveData<Date> getSnapshotDate() {
         return snapshotDate;
     }
 
+    public LiveData<Date> getComparisonSnapshotDate() {
+        return comparisonSnapshotDate;
+    }
+
     public LiveData<BalanceSheetData> getBalanceSheetData() {
         return balanceSheetData;
+    }
+
+    public LiveData<BalanceSheetData> getComparisonBalanceSheetData() {
+        return comparisonBalanceSheetData;
     }
 
     public LiveData<BigDecimal> getPrevMonthEquity() {
