@@ -37,9 +37,9 @@ public class LedgerContainerFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
+
         journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
-        
+
         // Initialize default period for Journal if not set
         if (journalViewModel.getSelectedPeriod().getValue() == null) {
             journalViewModel.selectPeriod(DateRangeUtil.PERIOD_THIS_MONTH);

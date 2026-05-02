@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/spacing_4"
-    app:cardCornerRadius="24dp"
-    app:cardElevation="12dp"
+    app:cardCornerRadius="@dimen/card_corner_radius_lg"
+    app:cardElevation="@dimen/spacing_3"
     app:strokeWidth="0dp"
     app:cardBackgroundColor="?attr/surface_container_low">
 
@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:text="@string/manage_profiles"
             android:textColor="?attr/textColor"
-            android:textSize="24sp"
+            android:textSize="@dimen/text_headline_sm"
             android:fontFamily="sans-serif-medium"
             android:textStyle="bold"
             android:layout_marginBottom="@dimen/spacing_6" />
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:text="@string/current_profile"
             android:textColor="?attr/textSecondaryColor"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_label_md"
             android:textStyle="bold"
             android:textAllCaps="true"
             android:letterSpacing="0.05"
@@ -41,19 +41,19 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/profiles_recycler_view"
             android:layout_width="match_parent"
-            android:layout_height="200dp"
+            android:layout_height="@dimen/spacing_20"
             android:layout_marginBottom="@dimen/spacing_6"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_add_profile"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="@dimen/spacing_14"
             android:text="@string/add_profile"
             android:textAllCaps="false"
             android:textStyle="bold"
             app:icon="@drawable/ic_edit"
-            app:cornerRadius="28dp"
+            app:cornerRadius="@dimen/button_corner_radius"
             android:backgroundTint="?attr/colorPrimary"
             android:textColor="@color/white"
             app:iconTint="@color/white" />

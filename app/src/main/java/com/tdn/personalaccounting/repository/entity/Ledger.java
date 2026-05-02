@@ -19,33 +19,18 @@ public class Ledger {
     private long iconId;
 
     public enum LedgerType {
-        CURRENT_ASSET,
-        FIX_ASSET,
-        CURRENT_LIABILITY,
-        LONG_TERM_LIABILITY,
-        EQUITY,
-        INCOME,
-        EXPENSE;
+        CURRENT_ASSET, FIX_ASSET, CURRENT_LIABILITY, LONG_TERM_LIABILITY, EQUITY, INCOME, EXPENSE;
 
         public String getDisplayName(Context context) {
-            switch (this) {
-                case CURRENT_ASSET:
-                    return context.getString(R.string.current_assets);
-                case FIX_ASSET:
-                    return context.getString(R.string.fixed_assets);
-                case CURRENT_LIABILITY:
-                    return context.getString(R.string.current_liabilities);
-                case LONG_TERM_LIABILITY:
-                    return context.getString(R.string.long_term_liabilities);
-                case EQUITY:
-                    return context.getString(R.string.equity);
-                case INCOME:
-                    return context.getString(R.string.incomes);
-                case EXPENSE:
-                    return context.getString(R.string.expenses_label);
-                default:
-                    return name();
-            }
+            return switch (this) {
+                case CURRENT_ASSET -> context.getString(R.string.current_assets);
+                case FIX_ASSET -> context.getString(R.string.fixed_assets);
+                case CURRENT_LIABILITY -> context.getString(R.string.current_liabilities);
+                case LONG_TERM_LIABILITY -> context.getString(R.string.long_term_liabilities);
+                case EQUITY -> context.getString(R.string.equity);
+                case INCOME -> context.getString(R.string.incomes);
+                case EXPENSE -> context.getString(R.string.expenses_label);
+            };
         }
     }
 

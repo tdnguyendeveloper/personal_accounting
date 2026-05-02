@@ -7,9 +7,17 @@ public class FinancialData {
     private BigDecimal outflow = BigDecimal.ZERO;
     private BigDecimal net = BigDecimal.ZERO;
 
-    public BigDecimal getInflow() { return inflow; }
-    public BigDecimal getOutflow() { return outflow; }
-    public BigDecimal getNet() { return net; }
+    public BigDecimal getInflow() {
+        return inflow;
+    }
+
+    public BigDecimal getOutflow() {
+        return outflow;
+    }
+
+    public BigDecimal getNet() {
+        return net;
+    }
 
     public static class Builder {
         private final FinancialData data = new FinancialData();
@@ -29,6 +37,8 @@ public class FinancialData {
             return this;
         }
 
-        public FinancialData build() { return data; }
+        public FinancialData build() {
+            return data;
+        }
     }
 }

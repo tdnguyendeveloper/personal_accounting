@@ -15,6 +15,7 @@ public class BackupRestoreHandler implements BackupRestoreManager.OnBackupRestor
 
     public interface BackupRestoreCallback {
         void onConfigCloudRequested();
+
         void onRecoverableAuthRequested(android.content.Intent intent);
     }
 

@@ -8,8 +8,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
-import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.model.CategoryWithTranslation;
+import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
@@ -51,17 +51,12 @@ public class AddTransactionViewModel extends AndroidViewModel {
         String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
         selectedCurrency.setValue(displayCurrency);
 
-        ledgerList = Transformations.switchMap(dbObservable, db -> 
-            Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale))
-        );
+        ledgerList = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale)));
 
-        categoryList = Transformations.switchMap(dbObservable, db ->
-            Transformations.switchMap(currentLocale, locale ->
-                Transformations.switchMap(currentTransactionType, type -> {
-                    Category.CategoryType categoryType = mapTransactionTypeToCategoryType(type);
-                    return db.categoryDao().getByTypeWithTranslation(locale, categoryType);
-                }))
-        );
+        categoryList = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(currentLocale, locale -> Transformations.switchMap(currentTransactionType, type -> {
+            Category.CategoryType categoryType = mapTransactionTypeToCategoryType(type);
+            return db.categoryDao().getByTypeWithTranslation(locale, categoryType);
+        })));
 
         // Fetch initial exchange rate when DB is ready
         dbObservable.observeForever(new androidx.lifecycle.Observer<>() {
@@ -76,9 +71,11 @@ public class AddTransactionViewModel extends AndroidViewModel {
     }
 
     private Category.CategoryType mapTransactionTypeToCategoryType(TransactionType type) {
-        if (type == TransactionType.INCOME) return Category.CategoryType.INCOME;
-        if (type == TransactionType.TRANSFER) return Category.CategoryType.TRANSFER;
-        return Category.CategoryType.EXPENSE;
+        return switch (type) {
+            case INCOME -> Category.CategoryType.INCOME;
+            case TRANSFER -> Category.CategoryType.TRANSFER;
+            case EXPENSE -> Category.CategoryType.EXPENSE;
+        };
     }
 
     public void setTransactionType(TransactionType type) {
@@ -165,10 +162,10 @@ public class AddTransactionViewModel extends AndroidViewModel {
     private void updateDefaultExchangeRate(String transactionCurrency) {
         AppDatabase db = dbObservable.getValue();
         if (db == null) return;
-        
+
         android.content.SharedPreferences prefs = getApplication().getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
         String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
-        
+
         if (transactionCurrency.equals(displayCurrency)) {
             exchangeRate.setValue(BigDecimal.ONE);
         } else {
@@ -176,10 +173,10 @@ public class AddTransactionViewModel extends AndroidViewModel {
                 // Calculate rate: 1 Transaction = X Display
                 com.tdn.personalaccounting.repository.entity.ExchangeRate displayRateEntity = db.exchangeRateDao().getByCurrency(displayCurrency);
                 com.tdn.personalaccounting.repository.entity.ExchangeRate transRateEntity = db.exchangeRateDao().getByCurrency(transactionCurrency);
-                
+
                 BigDecimal fToD = (displayRateEntity != null) ? displayRateEntity.getRate() : BigDecimal.ONE;
                 BigDecimal fToT = (transRateEntity != null) ? transRateEntity.getRate() : BigDecimal.ONE;
-                
+
                 // Rate = fToD / fToT
                 BigDecimal rate = fToD.divide(fToT, 6, java.math.RoundingMode.HALF_UP);
                 exchangeRate.postValue(rate);
@@ -228,7 +225,7 @@ public class AddTransactionViewModel extends AndroidViewModel {
                         // UI Rate (Display/Trans) = fToD / fToT
                         BigDecimal rate = fToD.divide(fToT, 6, java.math.RoundingMode.HALF_UP);
                         exchangeRate.postValue(rate);
-                        
+
                         // Update the database as well
                         AppDatabase db = dbObservable.getValue();
                         if (db != null) {
@@ -262,19 +259,18 @@ public class AddTransactionViewModel extends AndroidViewModel {
             android.content.SharedPreferences prefs = getApplication().getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
             String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
             BigDecimal originalAmount = new BigDecimal(amount);
-            
+
             // 1. Convert Original (Transaction Currency) to Display Currency
             BigDecimal amountInDisplay = originalAmount.multiply(uiRate != null ? uiRate : BigDecimal.ONE);
-            
+
             // 2. Convert Display Currency to Functional Currency
             com.tdn.personalaccounting.repository.entity.ExchangeRate displayRateEntity = db.exchangeRateDao().getByCurrency(displayCurrency);
             BigDecimal fToD = (displayRateEntity != null) ? displayRateEntity.getRate() : BigDecimal.ONE;
-            
+
             BigDecimal baseAmount = amountInDisplay.divide(fToD, 4, java.math.RoundingMode.HALF_UP);
-            
+
             // 3. Final effective rate (Functional / Transaction) for DB storage
-            BigDecimal effectiveRate = amountInDisplay.divide(originalAmount.compareTo(BigDecimal.ZERO) != 0 ? originalAmount : BigDecimal.ONE, 8, java.math.RoundingMode.HALF_UP)
-                                         .divide(fToD, 8, java.math.RoundingMode.HALF_UP);
+            BigDecimal effectiveRate = amountInDisplay.divide(originalAmount.compareTo(BigDecimal.ZERO) != 0 ? originalAmount : BigDecimal.ONE, 8, java.math.RoundingMode.HALF_UP).divide(fToD, 8, java.math.RoundingMode.HALF_UP);
 
             GeneralLedger generalLedger = new GeneralLedger(db);
             ArrayList<JournalEntry> entries = new ArrayList<>();

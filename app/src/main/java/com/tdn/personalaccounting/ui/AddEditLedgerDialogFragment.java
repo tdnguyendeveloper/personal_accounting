@@ -36,7 +36,7 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
     private AutoCompleteTextView typeAutocomplete;
     private RecyclerView iconGrid;
     private IconAdapter iconAdapter;
-    
+
     private Button saveButton;
     private Button cancelButton;
     private long ledgerId = -1;
@@ -71,8 +71,7 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
         saveButton = view.findViewById(R.id.save_button);
         cancelButton = view.findViewById(R.id.cancel_button);
 
-        ArrayAdapter<Ledger.LedgerType> adapter = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_dropdown_item_1line, Ledger.LedgerType.values());
+        ArrayAdapter<Ledger.LedgerType> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, Ledger.LedgerType.values());
         typeAutocomplete.setAdapter(adapter);
 
         iconGrid.setLayoutManager(new GridLayoutManager(requireContext(), 5));
@@ -108,11 +107,18 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
         });
 
         TextWatcher watcher = new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
                 updateSaveButtonState();
             }
-            @Override public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         };
         nameEditText.addTextChangedListener(watcher);
         typeAutocomplete.addTextChangedListener(watcher);
@@ -126,7 +132,7 @@ public class AddEditLedgerDialogFragment extends DialogFragment {
         String name = nameEditText.getText().toString().trim();
         String typeStr = typeAutocomplete.getText().toString();
         Object selectedItem = iconAdapter != null ? iconAdapter.getSelectedItem() : null;
-        
+
         boolean isValid = !name.isEmpty() && !typeStr.isEmpty() && selectedItem != null;
         saveButton.setEnabled(isValid);
         saveButton.setAlpha(isValid ? 1.0f : 0.5f);

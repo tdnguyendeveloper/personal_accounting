@@ -26,23 +26,14 @@ public class GoogleDriveHelper {
     private static final HttpTransport HTTP_TRANSPORT = new NetHttpTransport();
 
     public static Drive getDriveService(Context context, String accountEmail) {
-        GoogleAccountCredential credential = GoogleAccountCredential.usingOAuth2(
-                context,
-                Arrays.asList(DriveScopes.DRIVE_FILE, DriveScopes.DRIVE_APPDATA));
+        GoogleAccountCredential credential = GoogleAccountCredential.usingOAuth2(context, Arrays.asList(DriveScopes.DRIVE_FILE, DriveScopes.DRIVE_APPDATA));
         credential.setSelectedAccountName(accountEmail);
 
-        return new Drive.Builder(
-                HTTP_TRANSPORT,
-                JSON_FACTORY,
-                credential)
-                .setApplicationName("Personal Accounting")
-                .build();
+        return new Drive.Builder(HTTP_TRANSPORT, JSON_FACTORY, credential).setApplicationName("Personal Accounting").build();
     }
 
     public static String uploadFile(Drive service, java.io.File localFile, String remoteName, String folderId) throws IOException {
-        File metadata = new File()
-                .setName(remoteName)
-                .setMimeType("application/x-sqlite3");
+        File metadata = new File().setName(remoteName).setMimeType("application/x-sqlite3");
 
         if (folderId != null && !folderId.isEmpty()) {
             metadata.setParents(Collections.singletonList(folderId));
@@ -50,9 +41,7 @@ public class GoogleDriveHelper {
 
         FileContent content = new FileContent("application/x-sqlite3", localFile);
         // Using setFields("id") to ensure we get the ID back
-        File result = service.files().create(metadata, content)
-                .setFields("id")
-                .execute();
+        File result = service.files().create(metadata, content).setFields("id").execute();
         return result.getId();
     }
 
@@ -69,11 +58,7 @@ public class GoogleDriveHelper {
             query += " and '" + folderId + "' in parents";
         }
 
-        FileList result = service.files().list()
-                .setQ(query)
-                .setSpaces(spaces)
-                .setFields("files(id, name, createdTime)")
-                .setOrderBy("createdTime desc") // Most recent first
+        FileList result = service.files().list().setQ(query).setSpaces(spaces).setFields("files(id, name, createdTime)").setOrderBy("createdTime desc") // Most recent first
                 .execute();
         return result.getFiles();
     }

@@ -25,13 +25,20 @@ public class Constants {
     public static final String STRATEGY_LOCAL = "local";
     public static final String STRATEGY_CLOUD = "cloud";
 
-    /**
-     * @deprecated Use GLOBAL_PREFS or getProfilePrefsName instead.
-     */
-    @Deprecated
-    public static final String PREFS_NAME = GLOBAL_PREFS;
-
     public static String getProfilePrefsName(String profileName) {
         return PREFS_NAME_PREFIX + profileName;
+    }
+
+    public static android.content.SharedPreferences getProfilePrefs(android.content.Context context, String profileName) {
+        return context.getSharedPreferences(getProfilePrefsName(profileName), android.content.Context.MODE_PRIVATE);
+    }
+
+    public static String getCurrentProfileName(android.content.Context context) {
+        android.content.SharedPreferences globalPrefs = context.getSharedPreferences(GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
+        return globalPrefs.getString(CURRENT_PROFILE_KEY, "Default");
+    }
+
+    public static String getDatabaseName(android.content.Context context) {
+        return "PersonalAccounting_" + getCurrentProfileName(context);
     }
 }

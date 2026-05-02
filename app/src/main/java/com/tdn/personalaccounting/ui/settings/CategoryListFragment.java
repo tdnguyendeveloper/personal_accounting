@@ -68,22 +68,26 @@ public class CategoryListFragment extends Fragment implements CategoryAdapter.On
         recyclerView.setAdapter(adapter);
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
-        
+
         Category.CategoryType type;
         switch (categoryGroup) {
-            case INCOME: type = Category.CategoryType.INCOME; break;
-            case TRANSFER: type = Category.CategoryType.TRANSFER; break;
+            case INCOME:
+                type = Category.CategoryType.INCOME;
+                break;
+            case TRANSFER:
+                type = Category.CategoryType.TRANSFER;
+                break;
             case EXPENSE:
-            default: type = Category.CategoryType.EXPENSE; break;
+            default:
+                type = Category.CategoryType.EXPENSE;
+                break;
         }
 
-        DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao()
-                .getByTypeWithTranslation(Locale.getDefault().getLanguage(), type)
-                .observe(getViewLifecycleOwner(), categories -> {
-                    if (categories != null) {
-                        adapter.submitList(categories);
-                    }
-                });
+        DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao().getByTypeWithTranslation(Locale.getDefault().getLanguage(), type).observe(getViewLifecycleOwner(), categories -> {
+            if (categories != null) {
+                adapter.submitList(categories);
+            }
+        });
 
         setupSwipeToDelete(recyclerView);
     }
@@ -99,14 +103,9 @@ public class CategoryListFragment extends Fragment implements CategoryAdapter.On
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getBindingAdapterPosition();
                 CategoryWithTranslation cwt = adapter.getCurrentList().get(position);
-                new AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.action_delete)
-                        .setMessage("Are you sure you want to delete this category?")
-                        .setPositiveButton(R.string.yes, (dialog, which) -> {
-                            CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao().delete(cwt.category));
-                        })
-                        .setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
-                        .show();
+                new AlertDialog.Builder(requireContext()).setTitle(R.string.action_delete).setMessage("Are you sure you want to delete this category?").setPositiveButton(R.string.yes, (dialog, which) -> {
+                    CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao().delete(cwt.category));
+                }).setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position)).show();
             }
         });
         itemTouchHelper.attachToRecyclerView(recyclerView);
@@ -114,7 +113,6 @@ public class CategoryListFragment extends Fragment implements CategoryAdapter.On
 
     @Override
     public void onCategoryClick(CategoryWithTranslation category) {
-        AddEditCategoryDialogFragment.newInstance(category.category.getId(), category.category.getType().name())
-                .show(getParentFragmentManager(), "edit_category");
+        AddEditCategoryDialogFragment.newInstance(category.category.getId(), category.category.getType().name()).show(getParentFragmentManager(), "edit_category");
     }
 }

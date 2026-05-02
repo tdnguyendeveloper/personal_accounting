@@ -150,14 +150,13 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
                     totalAmount = totalAmount.add(entry.getAmount());
                 }
             }
-            
+
             // Convert functional base amount to display currency
             BigDecimal displayAmount = totalAmount.multiply(reportingRate);
             vh.amount.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(displayAmount, displayCurrency));
 
             // Original Currency Display
-            if (twj.transaction.getCurrency() != null && !twj.transaction.getCurrency().equals(displayCurrency) 
-                    && twj.transaction.getOriginalAmount() != null && twj.transaction.getOriginalAmount().compareTo(BigDecimal.ZERO) != 0) {
+            if (twj.transaction.getCurrency() != null && !twj.transaction.getCurrency().equals(displayCurrency) && twj.transaction.getOriginalAmount() != null && twj.transaction.getOriginalAmount().compareTo(BigDecimal.ZERO) != 0) {
                 vh.originalAmount.setVisibility(View.VISIBLE);
                 vh.originalAmount.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(twj.transaction.getOriginalAmount(), twj.transaction.getCurrency()));
             } else {
@@ -181,7 +180,7 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
                     indicator.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, isDebit ? R.color.color_income : R.color.color_expenses)));
                     typeLabel.setText(isDebit ? R.string.debits : R.string.credits);
                     accountName.setText(ledgerIdToNameMap.getOrDefault(entry.getLedgerId(), "Unknown"));
-                    
+
                     BigDecimal entryDisplayAmount = entry.getAmount().multiply(reportingRate);
                     amount.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(entryDisplayAmount, displayCurrency));
 
@@ -193,8 +192,7 @@ public class TransactionWithJournalEntriesAdapter extends RecyclerView.Adapter<R
 
             holder.itemView.setOnClickListener(v -> {
                 if (context instanceof AppCompatActivity) {
-                    AddEditTransactionDialogFragment.newInstance(twj.transaction.getId())
-                            .show(((AppCompatActivity) context).getSupportFragmentManager(), "edit_transaction");
+                    AddEditTransactionDialogFragment.newInstance(twj.transaction.getId()).show(((AppCompatActivity) context).getSupportFragmentManager(), "edit_transaction");
                 }
             });
         }

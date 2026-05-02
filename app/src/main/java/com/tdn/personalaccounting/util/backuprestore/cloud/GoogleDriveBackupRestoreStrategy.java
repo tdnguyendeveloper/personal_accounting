@@ -19,6 +19,7 @@ import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.services.drive.Drive;
 import com.google.api.services.drive.model.File;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.backuprestore.BackupRestoreManager;
 import com.tdn.personalaccounting.util.backuprestore.BackupRestoreStrategy;
 
@@ -50,7 +51,7 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
             try {
                 CloudBackupHelper.checkpoint(context);
                 Drive driveService = GoogleDriveHelper.getDriveService(context, accountEmail);
-                java.io.File dbFile = context.getDatabasePath("PersonalAccounting");
+                java.io.File dbFile = context.getDatabasePath(Constants.getDatabaseName(context));
 
                 String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
                 String remoteName = String.format(context.getString(R.string.backup_filename), timeStamp);
@@ -139,11 +140,7 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
     }
 
     private void showDeveloperFixDialog() {
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.msg_drive_access_error_title)
-                .setMessage(R.string.msg_drive_403_error)
-                .setPositiveButton(R.string.ok, null)
-                .show();
+        new MaterialAlertDialogBuilder(context).setTitle(R.string.msg_drive_access_error_title).setMessage(R.string.msg_drive_403_error).setPositiveButton(R.string.ok, null).show();
     }
 
     private void showCloudBackupList(List<File> files) {
@@ -155,9 +152,7 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
 
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
 
-        final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
-                .setView(dialogView)
-                .create();
+        final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context).setView(dialogView).create();
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
@@ -167,12 +162,7 @@ public class GoogleDriveBackupRestoreStrategy implements BackupRestoreStrategy {
 
         BackupAdapter adapter = new BackupAdapter(files, cloudFile -> {
             dialog.dismiss();
-            new MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.confirm_restore_title)
-                    .setMessage(R.string.confirm_restore_message)
-                    .setPositiveButton(R.string.yes, (d, w) -> downloadAndRestoreFromCloud(cloudFile))
-                    .setNegativeButton(R.string.no, null)
-                    .show();
+            new MaterialAlertDialogBuilder(context).setTitle(R.string.confirm_restore_title).setMessage(R.string.confirm_restore_message).setPositiveButton(R.string.yes, (d, w) -> downloadAndRestoreFromCloud(cloudFile)).setNegativeButton(R.string.no, null).show();
         });
         recyclerView.setAdapter(adapter);
 

@@ -7,14 +7,14 @@ import androidx.core.content.ContextCompat;
 import com.tdn.personalaccounting.DefaultLedgerIds;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.AppDatabase;
+import com.tdn.personalaccounting.repository.dao.CategoryDao;
 import com.tdn.personalaccounting.repository.dao.LedgerDao;
 import com.tdn.personalaccounting.repository.dao.LedgerIconDao;
 import com.tdn.personalaccounting.repository.dao.LedgerTranslationDao;
-import com.tdn.personalaccounting.repository.dao.CategoryDao;
+import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.LedgerIcon;
 import com.tdn.personalaccounting.repository.entity.LedgerTranslation;
-import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.util.LedgerIconLibrary;
 
 import java.util.ArrayList;
@@ -107,24 +107,10 @@ public class LedgerDataHelper {
 
         String[] names = {"Household", "Food & Drinks", "Transport", "Personal", "Income", "Transfer"};
         String[] icons = {"ic_home", "ic_restaurant", "ic_directions_car", "ic_account_circle", "ic_trending_up", "ic_compare_arrows"};
-        
-        String[] colors = {
-            colorToHex(context, R.color.color_income),
-            colorToHex(context, R.color.color_assets),
-            colorToHex(context, R.color.color_liabilities),
-            colorToHex(context, R.color.color_expenses),
-            colorToHex(context, R.color.color_income),
-            colorToHex(context, R.color.color_liabilities)
-        };
 
-        Category.CategoryType[] types = {
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.INCOME, 
-            Category.CategoryType.TRANSFER
-        };
+        String[] colors = {colorToHex(context, R.color.color_income), colorToHex(context, R.color.color_assets), colorToHex(context, R.color.color_liabilities), colorToHex(context, R.color.color_expenses), colorToHex(context, R.color.color_income), colorToHex(context, R.color.color_liabilities)};
+
+        Category.CategoryType[] types = {Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.INCOME, Category.CategoryType.TRANSFER};
 
         for (int i = 0; i < names.length; i++) {
             long id = categoryDao.insert(new Category(names[i], icons[i], colors[i], types[i]));

@@ -19,6 +19,7 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.ThemeUtils;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -123,10 +124,10 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             hvh.title.setText(title);
             int color = getHeaderColor(title);
             hvh.dot.setBackgroundTintList(ColorStateList.valueOf(color));
-            
+
             boolean isCollapsed = collapsedGroups.contains(title);
             hvh.arrow.setRotation(isCollapsed ? -90 : 0);
-            
+
             hvh.itemView.setOnClickListener(v -> {
                 if (collapsedGroups.contains(title)) {
                     collapsedGroups.remove(title);
@@ -139,10 +140,10 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             LedgerWithTranslation awt = (LedgerWithTranslation) items.get(position);
             AccountViewHolder avh = (AccountViewHolder) holder;
             avh.name.setText(awt.translatedName != null ? awt.translatedName : awt.ledger.getName());
-            
+
             boolean isSelected = awt.ledger.getId() == selectedLedgerId;
-            int typeColor = getThemeColorForAccount(awt.ledger.getType());
-            
+            int typeColor = ThemeUtils.getThemeColorForLedger(context, awt.ledger.getType());
+
             if (isSelected) {
                 avh.card.setCardBackgroundColor(typeColor);
                 avh.name.setTextColor(Color.WHITE);
@@ -176,29 +177,15 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     }
 
     private int getHeaderColor(String title) {
-        if (title.equals(context.getString(R.string.label_assets_equity))) return ContextCompat.getColor(context, R.color.color_assets);
-        if (title.equals(context.getString(R.string.label_liabilities_caps))) return ContextCompat.getColor(context, R.color.color_liabilities);
-        if (title.equals(context.getString(R.string.label_income_caps))) return ContextCompat.getColor(context, R.color.color_income);
-        if (title.equals(context.getString(R.string.label_expenses_caps))) return ContextCompat.getColor(context, R.color.color_expenses);
+        if (title.equals(context.getString(R.string.label_assets_equity)))
+            return ContextCompat.getColor(context, R.color.color_assets);
+        if (title.equals(context.getString(R.string.label_liabilities_caps)))
+            return ContextCompat.getColor(context, R.color.color_liabilities);
+        if (title.equals(context.getString(R.string.label_income_caps)))
+            return ContextCompat.getColor(context, R.color.color_income);
+        if (title.equals(context.getString(R.string.label_expenses_caps)))
+            return ContextCompat.getColor(context, R.color.color_expenses);
         return ContextCompat.getColor(context, R.color.secondary_container);
-    }
-
-    private int getThemeColorForAccount(Ledger.LedgerType type) {
-        switch (type) {
-            case CURRENT_ASSET:
-            case FIX_ASSET:
-            case EQUITY:
-                return ContextCompat.getColor(context, R.color.color_assets);
-            case CURRENT_LIABILITY:
-            case LONG_TERM_LIABILITY:
-                return ContextCompat.getColor(context, R.color.color_liabilities);
-            case INCOME:
-                return ContextCompat.getColor(context, R.color.color_income);
-            case EXPENSE:
-                return ContextCompat.getColor(context, R.color.color_expenses);
-            default:
-                return ContextCompat.getColor(context, R.color.color_income);
-        }
     }
 
     @Override
@@ -210,6 +197,7 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         TextView title;
         View dot;
         ImageView arrow;
+
         HeaderViewHolder(View v) {
             super(v);
             title = v.findViewById(R.id.header_title);
@@ -222,6 +210,7 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         MaterialCardView card, iconContainer;
         TextView name;
         ImageView icon;
+
         AccountViewHolder(View v) {
             super(v);
             card = v.findViewById(R.id.account_card);

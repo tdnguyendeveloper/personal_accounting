@@ -46,11 +46,7 @@ public class SecurityUtils {
 
             if (!keyStore.containsAlias(KEY_ALIAS)) {
                 KeyGenerator keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, AndroidKeyStore);
-                keyGenerator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
-                        KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
-                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                        .build());
+                keyGenerator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
                 keyGenerator.generateKey();
             }
 
@@ -63,10 +59,7 @@ public class SecurityUtils {
             String encryptedString = Base64.encodeToString(encryptedBytes, Base64.NO_WRAP);
             String ivString = Base64.encodeToString(iv, Base64.NO_WRAP);
 
-            context.getSharedPreferences(Constants.GLOBAL_PREFS, Context.MODE_PRIVATE)
-                    .edit()
-                    .putString(Constants.DB_PASSPHRASE_KEY, ivString + ":" + encryptedString)
-                    .apply();
+            context.getSharedPreferences(Constants.GLOBAL_PREFS, Context.MODE_PRIVATE).edit().putString(Constants.DB_PASSPHRASE_KEY, ivString + ":" + encryptedString).apply();
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to encrypt passphrase", e);

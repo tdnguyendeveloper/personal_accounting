@@ -2,20 +2,21 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/icon_card"
-    android:layout_width="48dp"
-    android:layout_height="48dp"
-    android:layout_margin="4dp"
-    app:cardCornerRadius="24dp"
+    android:layout_width="@dimen/spacing_12"
+    android:layout_height="@dimen/spacing_12"
+    android:layout_margin="@dimen/spacing_1"
+    app:cardCornerRadius="@dimen/card_corner_radius_lg"
     app:cardElevation="0dp"
-    app:strokeWidth="2dp"
+    app:strokeWidth="@dimen/spacing_0_5"
     app:strokeColor="@android:color/transparent"
     app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
     <ImageView
         android:id="@+id/icon_view"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="@dimen/icon_size_lg"
+        android:layout_height="@dimen/icon_size_lg"
         android:layout_gravity="center"
-        app:tint="?attr/textColor" />
+        app:tint="?attr/textColor"
+        android:contentDescription="@null" />
 
 </com.google.android.material.card.MaterialCardView>

@@ -10,18 +10,19 @@
     android:background="?attr/selectableItemBackground">
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        app:cardCornerRadius="10dp"
+        android:layout_width="@dimen/spacing_10"
+        android:layout_height="@dimen/spacing_10"
+        app:cardCornerRadius="@dimen/spacing_2_5"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
         app:cardBackgroundColor="?attr/surfaceVariant">
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="8dp"
+            android:padding="@dimen/spacing_2"
             android:src="@drawable/ic_cloud_download"
-            app:tint="?attr/colorPrimary" />
+            app:tint="?attr/colorPrimary"
+            android:contentDescription="@null" />
     </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
@@ -34,7 +35,7 @@
             android:id="@+id/backup_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body_sm"
             android:textStyle="bold"
             android:textColor="?attr/textColor"
             android:ellipsize="middle"
@@ -48,7 +49,7 @@
             android:textColor="?attr/textSecondaryColor"
             android:textAllCaps="true"
             android:letterSpacing="0.05"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="@dimen/spacing_0_5" />
     </LinearLayout>
 
 </LinearLayout>

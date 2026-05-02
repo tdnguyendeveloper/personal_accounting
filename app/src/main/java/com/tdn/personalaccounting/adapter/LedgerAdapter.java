@@ -7,7 +7,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -16,6 +15,7 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.ThemeUtils;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -117,8 +117,8 @@ public class LedgerAdapter extends ListAdapter<LedgerAdapter.AccountListItem, Re
             LedgerWithTranslation awt = ((AccountItem) item).account;
             AccountViewHolder avh = (AccountViewHolder) holder;
             avh.nameTextView.setText(awt.translatedName);
-            
-            int themeColor = getThemeColorForLedger(avh.itemView.getContext(), awt.ledger.getType());
+
+            int themeColor = ThemeUtils.getThemeColorForLedger(avh.itemView.getContext(), awt.ledger.getType());
             if (avh.accentBar != null) {
                 avh.accentBar.setBackgroundColor(themeColor);
             }
@@ -126,36 +126,10 @@ public class LedgerAdapter extends ListAdapter<LedgerAdapter.AccountListItem, Re
             String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
             int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_account_circle;
 
-            avh.iconView.setImageDrawable(IconUtils.getLedgerIcon(avh.itemView.getContext(),
-                    svgPath,
-                    resId,
-                    themeColor));
-            
+            avh.iconView.setImageDrawable(IconUtils.getLedgerIcon(avh.itemView.getContext(), svgPath, resId, themeColor));
+
             avh.itemView.setOnClickListener(v -> listener.onLedgerClick(awt));
         }
-    }
-
-    private int getThemeColorForLedger(android.content.Context context, Ledger.LedgerType type) {
-        int colorRes;
-        switch (type) {
-            case CURRENT_ASSET:
-            case FIX_ASSET:
-            case EQUITY:
-                colorRes = R.color.color_assets;
-                break;
-            case CURRENT_LIABILITY:
-            case LONG_TERM_LIABILITY:
-                colorRes = R.color.color_liabilities;
-                break;
-            case INCOME:
-                colorRes = R.color.color_income;
-                break;
-            case EXPENSE:
-            default:
-                colorRes = R.color.color_expenses;
-                break;
-        }
-        return ContextCompat.getColor(context, colorRes);
     }
 
     public static class HeaderViewHolder extends RecyclerView.ViewHolder {
@@ -184,25 +158,46 @@ public class LedgerAdapter extends ListAdapter<LedgerAdapter.AccountListItem, Re
 
     public abstract static class AccountListItem {
         abstract int getType();
+
         abstract Object getId();
     }
 
     private static class HeaderItem extends AccountListItem {
         final Ledger.LedgerType ledgerType;
         final boolean isCollapsed;
+
         HeaderItem(Ledger.LedgerType ledgerType, boolean isCollapsed) {
             this.ledgerType = ledgerType;
             this.isCollapsed = isCollapsed;
         }
-        @Override int getType() { return TYPE_HEADER; }
-        @Override Object getId() { return "header_" + ledgerType.name(); }
+
+        @Override
+        int getType() {
+            return TYPE_HEADER;
+        }
+
+        @Override
+        Object getId() {
+            return "header_" + ledgerType.name();
+        }
     }
 
     private static class AccountItem extends AccountListItem {
         final LedgerWithTranslation account;
-        AccountItem(LedgerWithTranslation account) { this.account = account; }
-        @Override int getType() { return TYPE_ITEM; }
-        @Override Object getId() { return account.ledger.getId(); }
+
+        AccountItem(LedgerWithTranslation account) {
+            this.account = account;
+        }
+
+        @Override
+        int getType() {
+            return TYPE_ITEM;
+        }
+
+        @Override
+        Object getId() {
+            return account.ledger.getId();
+        }
     }
 
     private static final DiffUtil.ItemCallback<AccountListItem> DIFF_CALLBACK = new DiffUtil.ItemCallback<AccountListItem>() {
@@ -219,10 +214,7 @@ public class LedgerAdapter extends ListAdapter<LedgerAdapter.AccountListItem, Re
             if (oldItem instanceof AccountItem && newItem instanceof AccountItem) {
                 LedgerWithTranslation oldAcc = ((AccountItem) oldItem).account;
                 LedgerWithTranslation newAcc = ((AccountItem) newItem).account;
-                return Objects.equals(oldAcc.translatedName, newAcc.translatedName) &&
-                       oldAcc.ledger.getType() == newAcc.ledger.getType() &&
-                       (oldAcc.icon == null && newAcc.icon == null || 
-                        (oldAcc.icon != null && newAcc.icon != null && oldAcc.icon.getId() == newAcc.icon.getId()));
+                return Objects.equals(oldAcc.translatedName, newAcc.translatedName) && oldAcc.ledger.getType() == newAcc.ledger.getType() && (oldAcc.icon == null && newAcc.icon == null || (oldAcc.icon != null && newAcc.icon != null && oldAcc.icon.getId() == newAcc.icon.getId()));
             }
             return Objects.equals(oldItem, newItem);
         }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"
@@ -9,8 +10,8 @@
 
     <!-- Handle -->
     <View
-        android:layout_width="32dp"
-        android:layout_height="4dp"
+        android:layout_width="@dimen/spacing_8"
+        android:layout_height="@dimen/spacing_1"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="@dimen/spacing_3"
         android:background="?attr/dividerColor"
@@ -30,23 +31,27 @@
             android:layout_centerVertical="true"
             android:text="@string/choose_ledger"
             android:textColor="?attr/textColor"
-            android:textSize="24sp"
+            android:textSize="@dimen/text_headline_sm"
             android:textStyle="bold" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/btn_close"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="@dimen/spacing_9"
+            android:layout_height="@dimen/spacing_9"
             android:layout_alignParentEnd="true"
-            app:cardCornerRadius="18dp"
+            app:cardCornerRadius="@dimen/spacing_4_5"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
+            app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="@dimen/icon_size_md"
+                android:layout_height="@dimen/icon_size_md"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_close"
-                app:tint="?attr/textColor" />
+                app:tint="?attr/textColor"
+                android:contentDescription="@string/cancel" />
         </com.google.android.material.card.MaterialCardView>
     </RelativeLayout>
 
@@ -56,22 +61,23 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/spacing_6"
         android:layout_marginBottom="@dimen/spacing_4"
-        app:cardCornerRadius="12dp"
+        app:cardCornerRadius="@dimen/input_corner_radius"
         app:cardElevation="0dp"
         app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="@dimen/spacing_14"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/spacing_4">
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="@dimen/icon_size_md"
+                android:layout_height="@dimen/icon_size_md"
                 android:src="@drawable/ic_search"
-                app:tint="?attr/textSecondaryColor" />
+                app:tint="?attr/textSecondaryColor"
+                android:contentDescription="@null" />
 
             <EditText
                 android:id="@+id/search_input"
@@ -79,10 +85,11 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="@dimen/spacing_3"
                 android:background="@android:color/transparent"
-                android:hint="Search ledger name..."
+                android:hint="@string/choose_ledger"
                 android:textColor="?attr/textColor"
                 android:textColorHint="?attr/textSecondaryColor"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_md"
+                android:importantForAutofill="no"
                 android:imeOptions="actionSearch"
                 android:inputType="text" />
         </LinearLayout>

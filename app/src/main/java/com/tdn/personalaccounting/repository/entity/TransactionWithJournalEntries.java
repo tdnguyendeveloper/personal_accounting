@@ -9,15 +9,9 @@ public class TransactionWithJournalEntries {
     @Embedded
     public Transaction transaction;
 
-    @Relation(
-            parentColumn = "id",
-            entityColumn = "transactionId"
-    )
+    @Relation(parentColumn = "id", entityColumn = "transactionId")
     public List<JournalEntry> journalEntries;
 
-    @Relation(
-            parentColumn = "categoryId",
-            entityColumn = "id"
-    )
+    @Relation(parentColumn = "categoryId", entityColumn = "id")
     public Category category;
 }

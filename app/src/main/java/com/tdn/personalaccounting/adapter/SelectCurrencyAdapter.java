@@ -2,7 +2,6 @@ package com.tdn.personalaccounting.adapter;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,17 +15,19 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.card.MaterialCardView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.entity.ExchangeRate;
+import com.tdn.personalaccounting.util.ChartColorUtils;
 
 import java.util.ArrayList;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
 
 public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAdapter.ViewHolder> {
 
     public interface OnCurrencyActionListener {
         void onCurrencySelected(String currencyCode);
+
         void onSyncIndividual(String currencyCode);
     }
 
@@ -65,7 +66,7 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         String code = currencies.get(position);
         boolean isSelected = code.equals(selectedCurrency);
         Context context = holder.itemView.getContext();
-        
+
         try {
             Currency currency = Currency.getInstance(code);
             holder.name.setText(String.format("%s - %s", code, currency.getDisplayName()));
@@ -92,8 +93,8 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         if (isSelected) {
             holder.card.setCardBackgroundColor(primaryColor);
             holder.name.setTextColor(onPrimary);
-            holder.rateText.setTextColor(getAlphaColor(onPrimary, 0.8f));
-            holder.iconContainer.setCardBackgroundColor(getAlphaColor(onPrimary, 0.15f));
+            holder.rateText.setTextColor(ChartColorUtils.getAlphaColor(onPrimary, 0.8f));
+            holder.iconContainer.setCardBackgroundColor(ChartColorUtils.getAlphaColor(onPrimary, 0.15f));
             holder.icon.setImageTintList(ColorStateList.valueOf(onPrimary));
             holder.check.setVisibility(View.VISIBLE);
             holder.check.setImageTintList(ColorStateList.valueOf(onPrimary));
@@ -121,10 +122,6 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         return ContextCompat.getColor(context, R.color.black);
     }
 
-    private int getAlphaColor(int color, float alpha) {
-        return Color.argb(Math.round(alpha * 255), Color.red(color), Color.green(color), Color.blue(color));
-    }
-
     @Override
     public int getItemCount() {
         return currencies.size();
@@ -135,6 +132,7 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         TextView name, rateText;
         ImageView icon, check;
         android.widget.ImageButton btnSync;
+
         ViewHolder(View v) {
             super(v);
             card = v.findViewById(R.id.currency_card);

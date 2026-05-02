@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.model.ProfitLossData;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.Ledger;
@@ -22,18 +23,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class ProfitLossViewModel extends AndroidViewModel {
-
-    public static class ProfitLossData {
-        public final BigDecimal income;
-        public final BigDecimal expenses;
-        public final BigDecimal netProfit;
-
-        public ProfitLossData(BigDecimal income, BigDecimal expenses) {
-            this.income = income != null ? income : BigDecimal.ZERO;
-            this.expenses = expenses != null ? expenses : BigDecimal.ZERO;
-            this.netProfit = this.income.subtract(this.expenses);
-        }
-    }
 
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
@@ -59,9 +48,9 @@ public class ProfitLossViewModel extends AndroidViewModel {
         dbObservable = DatabaseClient.getInstance(application).getDbObservable();
 
         currentLocale.setValue(Locale.getDefault().getLanguage());
-        
+
         profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
-        
+
         comparisonProfitLossData = Transformations.switchMap(comparisonPeriod, p -> {
             if (p != null) {
                 return getProfitLossDataForPeriod(p);
@@ -73,27 +62,17 @@ public class ProfitLossViewModel extends AndroidViewModel {
         thisMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH));
         lastMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH));
 
-        incomeLedgers = Transformations.switchMap(dbObservable, db -> 
-            Transformations.switchMap(selectedPeriod, p ->
-                Transformations.switchMap(currentLocale, locale -> {
-                    Date start = DateRangeUtil.getStartDate(application, p);
-                    Date end = DateRangeUtil.getEndDate(application, p);
-                    return db.transactionDao()
-                            .getCategorySummaryBetween(start, end, Ledger.LedgerType.INCOME, locale);
-                })
-            )
-        );
+        incomeLedgers = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> Transformations.switchMap(currentLocale, locale -> {
+            Date start = DateRangeUtil.getStartDate(application, p);
+            Date end = DateRangeUtil.getEndDate(application, p);
+            return db.transactionDao().getCategorySummaryBetween(start, end, Ledger.LedgerType.INCOME, locale);
+        })));
 
-        expenseLedgers = Transformations.switchMap(dbObservable, db ->
-            Transformations.switchMap(selectedPeriod, p ->
-                Transformations.switchMap(currentLocale, locale -> {
-                    Date start = DateRangeUtil.getStartDate(application, p);
-                    Date end = DateRangeUtil.getEndDate(application, p);
-                    return db.transactionDao()
-                            .getCategorySummaryBetween(start, end, Ledger.LedgerType.EXPENSE, locale);
-                })
-            )
-        );
+        expenseLedgers = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> Transformations.switchMap(currentLocale, locale -> {
+            Date start = DateRangeUtil.getStartDate(application, p);
+            Date end = DateRangeUtil.getEndDate(application, p);
+            return db.transactionDao().getCategorySummaryBetween(start, end, Ledger.LedgerType.EXPENSE, locale);
+        })));
 
         // Savings Ratio: Net Profit / Total Income
         MediatorLiveData<BigDecimal> srMediator = new MediatorLiveData<>();
@@ -141,10 +120,8 @@ public class ProfitLossViewModel extends AndroidViewModel {
                 end = DateRangeUtil.getEndDate(application, p);
             }
 
-            LiveData<BigDecimal> incomeSource = db.transactionDao()
-                    .getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
-            LiveData<BigDecimal> expensesSource = db.transactionDao()
-                    .getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
+            LiveData<BigDecimal> incomeSource = db.transactionDao().getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
+            LiveData<BigDecimal> expensesSource = db.transactionDao().getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
 
             Runnable update = () -> {
                 BigDecimal inc = incomeSource.getValue();

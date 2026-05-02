@@ -14,7 +14,8 @@ public class ExchangeRate {
     private BigDecimal rate; // Relative to Base Currency (1 Base = X Local)
     private long lastUpdated;
 
-    public ExchangeRate() {}
+    public ExchangeRate() {
+    }
 
     public ExchangeRate(@NonNull String currencyCode, BigDecimal rate, long lastUpdated) {
         this.currencyCode = currencyCode;

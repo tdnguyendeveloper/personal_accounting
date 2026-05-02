@@ -39,11 +39,7 @@ public class SelectCategoryBottomSheet extends BottomSheetDialogFragment {
     private long selectedCategoryId;
     private SelectCategoryAdapter adapter;
 
-    private static final List<String> CATEGORY_ICONS = Arrays.asList(
-            "ic_dashboard_black_24dp", "ic_restaurant", "ic_directions_car",
-            "ic_savings", "ic_salary", "ic_payments", "ic_credit_card",
-            "ic_home", "ic_book_black_24dp", "ic_assessment_black_24dp"
-    );
+    private static final List<String> CATEGORY_ICONS = Arrays.asList("ic_dashboard_black_24dp", "ic_restaurant", "ic_directions_car", "ic_savings", "ic_salary", "ic_payments", "ic_credit_card", "ic_home", "ic_book_black_24dp", "ic_assessment_black_24dp");
 
     public static SelectCategoryBottomSheet newInstance(List<CategoryWithTranslation> categories, long selectedId) {
         SelectCategoryBottomSheet fragment = new SelectCategoryBottomSheet();
@@ -101,11 +97,7 @@ public class SelectCategoryBottomSheet extends BottomSheetDialogFragment {
         });
         iconGrid.setAdapter(iconAdapter);
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext(), R.style.AppMaterialAlertDialogTheme)
-                .setView(dialogView)
-                .setPositiveButton(R.string.save, null)
-                .setNegativeButton(R.string.cancel, (d, w) -> d.dismiss())
-                .create();
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext(), R.style.AppMaterialAlertDialogTheme).setView(dialogView).setPositiveButton(R.string.save, null).setNegativeButton(R.string.cancel, (d, w) -> d.dismiss()).create();
 
         dialog.setOnShowListener(d -> {
             MaterialButton saveBtn = (MaterialButton) dialog.getButton(AlertDialog.BUTTON_POSITIVE);

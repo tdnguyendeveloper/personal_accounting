@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.TransactionWithJournalEntriesAdapter;
+import com.tdn.personalaccounting.model.ReportingContext;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
@@ -35,7 +36,7 @@ public class TransactionListFragment extends Fragment {
     private LedgerViewModel ledgerViewModel;
     private SettingsViewModel settingsViewModel;
     private TransactionWithJournalEntriesAdapter adapter;
-    
+
     private TextView totalInflowValue, totalOutflowValue;
     private TextView inflowTrendPercent, outflowTrendPercent;
     private ImageView inflowTrendIcon, outflowTrendIcon;
@@ -62,7 +63,7 @@ public class TransactionListFragment extends Fragment {
     private void initViews(View view) {
         totalInflowValue = view.findViewById(R.id.total_inflow_value);
         totalOutflowValue = view.findViewById(R.id.total_outflow_value);
-        
+
         inflowTrendPercent = view.findViewById(R.id.inflow_trend_percent);
         outflowTrendPercent = view.findViewById(R.id.outflow_trend_percent);
         inflowTrendIcon = view.findViewById(R.id.inflow_trend_icon);
@@ -143,10 +144,10 @@ public class TransactionListFragment extends Fragment {
 
         BigDecimal diff = current.subtract(previous);
         BigDecimal percent = diff.multiply(new BigDecimal(100)).divide(previous.abs(), 1, RoundingMode.HALF_UP);
-        
+
         String sign = percent.compareTo(BigDecimal.ZERO) > 0 ? "+" : "";
         text.setText(sign + percent.toString() + "%");
-        
+
         boolean isIncrease = percent.compareTo(BigDecimal.ZERO) > 0;
         boolean isDecrease = percent.compareTo(BigDecimal.ZERO) < 0;
 
@@ -161,20 +162,18 @@ public class TransactionListFragment extends Fragment {
 
         int color;
         if (isIncome) {
-            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.color_income) : 
-                    (isDecrease ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : ContextCompat.getColor(requireContext(), R.color.text_gray));
+            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.color_income) : (isDecrease ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : ContextCompat.getColor(requireContext(), R.color.text_gray));
         } else {
-            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : 
-                    (isDecrease ? ContextCompat.getColor(requireContext(), R.color.color_income) : ContextCompat.getColor(requireContext(), R.color.text_gray));
+            color = isIncrease ? ContextCompat.getColor(requireContext(), R.color.color_expenses) : (isDecrease ? ContextCompat.getColor(requireContext(), R.color.color_income) : ContextCompat.getColor(requireContext(), R.color.text_gray));
         }
-        
+
         text.setTextColor(color);
         icon.setColorFilter(color);
     }
 
     private String formatCurrency(BigDecimal amount) {
         BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        ReportingContext context = settingsViewModel.getReportingContext().getValue();
         String code = context != null ? context.currencyCode : "USD";
         BigDecimal repRate = context != null ? context.rate : BigDecimal.ONE;
         return com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(val.multiply(repRate), code);
@@ -203,12 +202,7 @@ public class TransactionListFragment extends Fragment {
                 Object item = adapter.getItemAt(position);
                 if (item instanceof TransactionWithJournalEntries) {
                     TransactionWithJournalEntries transaction = (TransactionWithJournalEntries) item;
-                    new AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.delete_transaction_title)
-                            .setMessage(R.string.delete_transaction_message)
-                            .setPositiveButton(R.string.yes, (dialog, which) -> CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().transactionDao().delete(transaction.transaction)))
-                            .setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
-                            .show();
+                    new AlertDialog.Builder(requireContext()).setTitle(R.string.delete_transaction_title).setMessage(R.string.delete_transaction_message).setPositiveButton(R.string.yes, (dialog, which) -> CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().transactionDao().delete(transaction.transaction))).setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position)).show();
                 }
             }
         });

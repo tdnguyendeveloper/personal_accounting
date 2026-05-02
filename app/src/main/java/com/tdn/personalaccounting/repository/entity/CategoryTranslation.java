@@ -5,12 +5,7 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "category_translations",
-        foreignKeys = @ForeignKey(entity = Category.class,
-                parentColumns = "id",
-                childColumns = "categoryId",
-                onDelete = ForeignKey.CASCADE),
-        indices = {@Index(value = {"categoryId", "locale"}, unique = true)})
+@Entity(tableName = "category_translations", foreignKeys = @ForeignKey(entity = Category.class, parentColumns = "id", childColumns = "categoryId", onDelete = ForeignKey.CASCADE), indices = {@Index(value = {"categoryId", "locale"}, unique = true)})
 public class CategoryTranslation {
     @PrimaryKey(autoGenerate = true)
     private long id;

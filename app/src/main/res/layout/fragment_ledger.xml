@@ -25,7 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="100dp">
+            android:paddingBottom="@dimen/spacing_25">
 
             <!-- Top Header (Editorial Asymmetric Layout) -->
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -39,9 +39,9 @@
 
                 <ImageView
                     android:id="@+id/btn_back_to_gl"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:padding="12dp"
+                    android:layout_width="@dimen/spacing_12"
+                    android:layout_height="@dimen/spacing_12"
+                    android:padding="@dimen/spacing_3"
                     android:src="@drawable/ic_arrow_back"
                     app:tint="?attr/textColor"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -59,7 +59,7 @@
                     android:layout_marginEnd="@dimen/spacing_4"
                     tools:text="Account Name"
                     android:textColor="?attr/colorPrimary"
-                    android:textSize="22sp"
+                    android:textSize="@dimen/text_title_lg"
                     android:textStyle="bold"
                     android:gravity="start|center_vertical"
                     android:ellipsize="end"
@@ -72,8 +72,8 @@
                 <!-- Account Icon in Top-Right Position -->
                 <ImageView
                     android:id="@+id/detail_header_end_icon"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="@dimen/icon_size_xl"
+                    android:layout_height="@dimen/icon_size_xl"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -102,14 +102,14 @@
                     android:paddingVertical="@dimen/spacing_3">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        app:cardCornerRadius="12dp"
+                        android:layout_width="@dimen/spacing_10"
+                        android:layout_height="@dimen/spacing_10"
+                        app:cardCornerRadius="@dimen/card_corner_radius_md"
                         app:cardElevation="0dp"
                         app:cardBackgroundColor="?attr/surface_container_highest">
                         <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="@dimen/icon_size_md"
+                            android:layout_height="@dimen/icon_size_md"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_calendar_today"
                             app:tint="?attr/colorPrimary"
@@ -145,8 +145,8 @@
                     </LinearLayout>
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="@dimen/icon_size_md"
+                        android:layout_height="@dimen/icon_size_md"
                         android:src="@drawable/ic_expand_more"
                         app:tint="?attr/textColor"
                         android:contentDescription="@null" />
@@ -175,7 +175,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/balance_label"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_label_sm"
                         android:textStyle="bold"
                         android:letterSpacing="0.1"
                         tools:ignore="SmallSp" />
@@ -197,18 +197,18 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/opening_balance"
                                 android:textColor="?attr/textSecondaryColor"
-                                android:textSize="12sp" />
+                                android:textSize="@dimen/text_body_sm" />
                             <TextView
                                 android:id="@+id/detail_opening_balance"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 tools:text="$240,500"
                                 android:textColor="?attr/textColor"
-                                android:textSize="20sp"
+                                android:textSize="@dimen/text_title_md"
                                 android:textStyle="bold"
                                 android:maxLines="1"
                                 app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="12sp"
+                                app:autoSizeMinTextSize="@dimen/text_body_sm"
                                 app:autoSizeStepGranularity="1sp" />
                         </LinearLayout>
 
@@ -223,18 +223,18 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/closing"
                                 android:textColor="?attr/textSecondaryColor"
-                                android:textSize="12sp" />
+                                android:textSize="@dimen/text_body_sm" />
                             <TextView
                                 android:id="@+id/detail_closing_balance"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 tools:text="$248,700"
                                 android:textColor="?attr/colorPrimary"
-                                android:textSize="20sp"
+                                android:textSize="@dimen/text_title_md"
                                 android:textStyle="bold"
                                 android:maxLines="1"
                                 app:autoSizeTextType="uniform"
-                                app:autoSizeMinTextSize="12sp"
+                                app:autoSizeMinTextSize="@dimen/text_body_sm"
                                 app:autoSizeStepGranularity="1sp" />
                         </LinearLayout>
 
@@ -250,7 +250,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/debits"
                                 android:textColor="?attr/textSecondaryColor"
-                                android:textSize="12sp" />
+                                android:textSize="@dimen/text_body_sm" />
                             
                             <LinearLayout
                                 android:layout_width="wrap_content"
@@ -258,11 +258,11 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
                                 <ImageView
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
+                                    android:layout_width="@dimen/icon_size_sm"
+                                    android:layout_height="@dimen/icon_size_sm"
                                     android:src="@drawable/ic_trending_up"
                                     app:tint="?attr/colorPrimary"
-                                    android:layout_marginEnd="4dp"
+                                    android:layout_marginEnd="@dimen/spacing_1"
                                     android:contentDescription="@null" />
                                 <TextView
                                     android:id="@+id/detail_total_debits"
@@ -270,11 +270,11 @@
                                     android:layout_height="wrap_content"
                                     tools:text="+$8,200"
                                     android:textColor="?attr/colorPrimary"
-                                    android:textSize="18sp"
+                                    android:textSize="@dimen/text_title_sm"
                                     android:textStyle="bold"
                                     android:maxLines="1"
                                     app:autoSizeTextType="uniform"
-                                    app:autoSizeMinTextSize="12sp"
+                                    app:autoSizeMinTextSize="@dimen/text_body_sm"
                                     app:autoSizeStepGranularity="1sp" />
                             </LinearLayout>
                         </LinearLayout>
@@ -291,7 +291,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/credits"
                                 android:textColor="?attr/textSecondaryColor"
-                                android:textSize="12sp" />
+                                android:textSize="@dimen/text_body_sm" />
 
                             <LinearLayout
                                 android:layout_width="wrap_content"
@@ -299,12 +299,12 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
                                 <ImageView
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
+                                    android:layout_width="@dimen/icon_size_sm"
+                                    android:layout_height="@dimen/icon_size_sm"
                                     android:src="@drawable/ic_trending_up"
                                     android:rotation="180"
                                     app:tint="@color/tertiary"
-                                    android:layout_marginEnd="4dp"
+                                    android:layout_marginEnd="@dimen/spacing_1"
                                     android:contentDescription="@null" />
                                 <TextView
                                     android:id="@+id/detail_total_credits"
@@ -312,11 +312,11 @@
                                     android:layout_height="wrap_content"
                                     tools:text="-$0"
                                     android:textColor="@color/tertiary"
-                                    android:textSize="18sp"
+                                    android:textSize="@dimen/text_title_sm"
                                     android:textStyle="bold"
                                     android:maxLines="1"
                                     app:autoSizeTextType="uniform"
-                                    app:autoSizeMinTextSize="12sp"
+                                    app:autoSizeMinTextSize="@dimen/text_body_sm"
                                     app:autoSizeStepGranularity="1sp" />
                             </LinearLayout>
                         </LinearLayout>
@@ -332,7 +332,7 @@
                 android:paddingHorizontal="@dimen/spacing_6"
                 android:text="@string/tab_journal"
                 android:textColor="?attr/textColor"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_title_md"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -363,8 +363,8 @@
                     android:padding="@dimen/spacing_8">
                     
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="@dimen/icon_size_xxl"
+                        android:layout_height="@dimen/icon_size_xxl"
                         android:src="@drawable/ic_assessment_black_24dp"
                         android:alpha="0.2"
                         android:contentDescription="@null" />
@@ -376,7 +376,7 @@
                         android:layout_marginTop="@dimen/spacing_4"
                         android:text="@string/no_backups_found_message"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_body_md"
                         android:gravity="center" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

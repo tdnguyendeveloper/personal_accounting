@@ -16,7 +16,7 @@ public class SettingsSectionHelper {
     public static void setupAccountPreferences(View root, SettingsViewModel viewModel, LifecycleOwner lifecycleOwner, Runnable onManageLedgersClicked, Runnable onManageCategoriesClicked) {
         View currencyView = root.findViewById(R.id.setting_currency);
         setupSettingItem(currencyView, R.drawable.ic_currency, R.string.currency, "");
-        
+
         viewModel.getDefaultCurrency().observe(lifecycleOwner, currency -> {
             TextView valueView = currencyView.findViewById(R.id.item_value);
             valueView.setText(currency);
@@ -76,12 +76,11 @@ public class SettingsSectionHelper {
 
     public interface BiometricAuthCallback {
         void onAuthenticated();
+
         void onError(String message);
     }
 
-    public static void setupPrivacySection(View root, SettingsViewModel viewModel, LifecycleOwner lifecycleOwner, 
-                                          BiometricAuthHandler authHandler, View.OnClickListener onDataProtectionClicked, 
-                                          TextView dataProtectionStatus) {
+    public static void setupPrivacySection(View root, SettingsViewModel viewModel, LifecycleOwner lifecycleOwner, BiometricAuthHandler authHandler, View.OnClickListener onDataProtectionClicked, TextView dataProtectionStatus) {
         // Require Login Switch
         View loginView = root.findViewById(R.id.setting_require_login);
         setupSwitchItem(loginView, R.drawable.ic_account_circle, R.string.require_login);
@@ -123,26 +122,20 @@ public class SettingsSectionHelper {
         viewModel.getLocalUri().observe(lifecycleOwner, u -> updateDataProtectionStatus(viewModel, dataProtectionStatus, root.getContext()));
     }
 
-    private static void showEnableLoginWarning(android.content.Context context, SettingsViewModel viewModel, 
-                                              BiometricAuthHandler authHandler, SwitchMaterial loginSwitch) {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.confirm)
-                .setMessage(R.string.warning_enable_login)
-                .setPositiveButton(R.string.yes, (dialog, which) -> {
-                    authHandler.authenticate(new BiometricAuthCallback() {
-                        @Override
-                        public void onAuthenticated() {
-                            viewModel.setRequireLogin(true);
-                        }
+    private static void showEnableLoginWarning(android.content.Context context, SettingsViewModel viewModel, BiometricAuthHandler authHandler, SwitchMaterial loginSwitch) {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context).setTitle(R.string.confirm).setMessage(R.string.warning_enable_login).setPositiveButton(R.string.yes, (dialog, which) -> {
+            authHandler.authenticate(new BiometricAuthCallback() {
+                @Override
+                public void onAuthenticated() {
+                    viewModel.setRequireLogin(true);
+                }
 
-                        @Override
-                        public void onError(String message) {
-                            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                })
-                .setNegativeButton(R.string.no, null)
-                .show();
+                @Override
+                public void onError(String message) {
+                    android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }).setNegativeButton(R.string.no, null).show();
     }
 
     private static void updateDataProtectionStatus(SettingsViewModel viewModel, TextView dataProtectionStatus, android.content.Context context) {
@@ -155,7 +148,7 @@ public class SettingsSectionHelper {
             String localUri = viewModel.getLocalUri().getValue();
             dataProtectionStatus.setText(localUri != null ? context.getString(R.string.label_custom_folder) : context.getString(R.string.label_default_folder));
         }
-        
+
         android.util.TypedValue typedValue = new android.util.TypedValue();
         if (context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)) {
             dataProtectionStatus.setTextColor(typedValue.data);
@@ -184,7 +177,7 @@ public class SettingsSectionHelper {
     private static void showCurrencySelector(android.content.Context context, SettingsViewModel viewModel) {
         String currentCurrency = viewModel.getDefaultCurrency().getValue();
         if (currentCurrency == null) currentCurrency = "USD";
-        
+
         final String oldCurrency = currentCurrency;
         SelectCurrencyBottomSheet bottomSheet = SelectCurrencyBottomSheet.newInstance(oldCurrency);
         bottomSheet.setListener(newCurrency -> {
@@ -199,27 +192,17 @@ public class SettingsSectionHelper {
     }
 
     private static void confirmCurrencyChange(android.content.Context context, SettingsViewModel viewModel, String oldCur, String newCur) {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.confirm)
-                .setMessage(context.getString(R.string.msg_confirm_currency_switch, newCur))
-                .setPositiveButton(R.string.confirm, (dialog, which) -> {
-                    viewModel.changeDefaultCurrencyWithConversion(newCur, success -> {
-                        if (!success) {
-                            new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
-                                    .setTitle(R.string.title_rate_required)
-                                    .setMessage(context.getString(R.string.msg_no_exchange_rate, newCur))
-                                    .setPositiveButton(R.string.action_sync_retry, (d, w) -> {
-                                        viewModel.syncExchangeRates();
-                                        android.widget.Toast.makeText(context, R.string.msg_syncing_wait, android.widget.Toast.LENGTH_LONG).show();
-                                    })
-                                    .setNegativeButton(R.string.cancel, null)
-                                    .show();
-                        } else {
-                            android.widget.Toast.makeText(context, R.string.msg_currency_updated, android.widget.Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context).setTitle(R.string.confirm).setMessage(context.getString(R.string.msg_confirm_currency_switch, newCur)).setPositiveButton(R.string.confirm, (dialog, which) -> {
+            viewModel.changeDefaultCurrencyWithConversion(newCur, success -> {
+                if (!success) {
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(context).setTitle(R.string.title_rate_required).setMessage(context.getString(R.string.msg_no_exchange_rate, newCur)).setPositiveButton(R.string.action_sync_retry, (d, w) -> {
+                        viewModel.syncExchangeRates();
+                        android.widget.Toast.makeText(context, R.string.msg_syncing_wait, android.widget.Toast.LENGTH_LONG).show();
+                    }).setNegativeButton(R.string.cancel, null).show();
+                } else {
+                    android.widget.Toast.makeText(context, R.string.msg_currency_updated, android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }).setNegativeButton(R.string.cancel, null).show();
     }
 }

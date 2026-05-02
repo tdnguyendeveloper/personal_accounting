@@ -9,11 +9,11 @@ public class CurrencyUtils {
 
     public static String formatAmount(BigDecimal amount, String currencyCode) {
         if (amount == null) return getSymbol(currencyCode) + "0";
-        
+
         String symbol = getSymbol(currencyCode);
         boolean isVietnamese = "VND".equalsIgnoreCase(currencyCode);
         String sign = amount.signum() < 0 ? "-" : "";
-        
+
         if (isVietnamese) {
             return String.format(Locale.getDefault(), "%s%,.0f %s", sign, amount.abs(), symbol);
         } else {
@@ -27,11 +27,11 @@ public class CurrencyUtils {
 
     public static String formatCompactAmount(BigDecimal amount, String currencyCode) {
         if (amount == null) return getSymbol(currencyCode) + "0";
-        
+
         String symbol = getSymbol(currencyCode);
         String sign = amount.signum() < 0 ? "-" : "";
         BigDecimal absAmount = amount.abs();
-        
+
         if (absAmount.compareTo(new BigDecimal(1000000)) >= 0) {
             return String.format(Locale.getDefault(), "%s%s%.1fM", sign, symbol, absAmount.divide(new BigDecimal(1000000), 1, RoundingMode.HALF_UP));
         } else if (absAmount.compareTo(new BigDecimal(1000)) >= 0) {

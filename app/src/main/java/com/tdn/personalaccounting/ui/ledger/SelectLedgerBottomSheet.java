@@ -81,9 +81,7 @@ public class SelectLedgerBottomSheet extends BottomSheetDialogFragment {
             selectedId = getArguments().getLong(ARG_SELECTED_ID, -1);
             String[] typeNames = getArguments().getStringArray(ARG_FILTER_TYPES);
             if (typeNames != null) {
-                filterTypes = Arrays.stream(typeNames)
-                        .map(Ledger.LedgerType::valueOf)
-                        .collect(Collectors.toList());
+                filterTypes = Arrays.stream(typeNames).map(Ledger.LedgerType::valueOf).collect(Collectors.toList());
             }
         }
 
@@ -104,22 +102,24 @@ public class SelectLedgerBottomSheet extends BottomSheetDialogFragment {
         if (ledgers != null) {
             List<LedgerWithTranslation> displayList = ledgers;
             if (filterTypes != null && !filterTypes.isEmpty()) {
-                displayList = ledgers.stream()
-                        .filter(awt -> filterTypes.contains(awt.ledger.getType()))
-                        .collect(Collectors.toList());
+                displayList = ledgers.stream().filter(awt -> filterTypes.contains(awt.ledger.getType())).collect(Collectors.toList());
             }
             adapter.setLedgers(displayList, selectedId);
         }
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 adapter.filter(s.toString());
             }
+
             @Override
-            public void afterTextChanged(Editable s) {}
+            public void afterTextChanged(Editable s) {
+            }
         });
     }
 }

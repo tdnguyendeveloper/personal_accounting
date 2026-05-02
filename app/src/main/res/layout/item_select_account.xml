@@ -1,36 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/account_card"
     android:layout_width="match_parent"
-    android:layout_height="72dp"
+    android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_3"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="@dimen/card_corner_radius"
     app:cardElevation="0dp"
     app:strokeWidth="0dp"
     app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/spacing_4">
+        android:paddingHorizontal="@dimen/spacing_4"
+        android:paddingVertical="@dimen/spacing_4">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/icon_container"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            app:cardCornerRadius="8dp"
+            android:layout_width="@dimen/spacing_10"
+            android:layout_height="@dimen/spacing_10"
+            app:cardCornerRadius="@dimen/card_corner_radius_sm"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/surfaceVariant">
             <ImageView
                 android:id="@+id/ledger_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="@dimen/icon_size_lg"
+                android:layout_height="@dimen/icon_size_lg"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_ledger_balance"
-                app:tint="?attr/textColor" />
+                app:tint="?attr/textColor"
+                android:contentDescription="@null" />
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
@@ -39,9 +42,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="@dimen/spacing_4"
-            android:text="Main Savings"
+            tools:text="Main Savings"
             android:textColor="?attr/textColor"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_body_md"
             android:textStyle="bold" />
 
     </LinearLayout>

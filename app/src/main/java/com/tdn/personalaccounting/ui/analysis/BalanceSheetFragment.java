@@ -27,12 +27,14 @@ import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.google.android.material.card.MaterialCardView;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.model.BalanceSheetData;
 import com.tdn.personalaccounting.model.LedgerWithBalance;
+import com.tdn.personalaccounting.model.ReportingContext;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
+import com.tdn.personalaccounting.util.ChartColorUtils;
+import com.tdn.personalaccounting.util.CurrencyUtils;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.util.IconUtils;
-import com.tdn.personalaccounting.util.CurrencyUtils;
-import com.tdn.personalaccounting.util.ChartColorUtils;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
@@ -88,7 +90,7 @@ public class BalanceSheetFragment extends Fragment {
         mRatioDescription = view.findViewById(R.id.ratio_description);
 
         mDetailsContainer = view.findViewById(R.id.balance_sheet_details_container);
-        
+
         mSelectedPeriodText = view.findViewById(R.id.selected_period_text);
         View periodSelectorCard = view.findViewById(R.id.period_selector_card);
         periodSelectorCard.setOnClickListener(v -> {
@@ -109,7 +111,7 @@ public class BalanceSheetFragment extends Fragment {
 
         mComparisonPeriodText = view.findViewById(R.id.comparison_period_text);
         mBtnResetComparison = view.findViewById(R.id.btn_reset_comparison);
-        
+
         View comparisonSelectorCard = view.findViewById(R.id.comparison_selector_card);
         comparisonSelectorCard.setOnClickListener(v -> {
             DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), true, new DateRangePickerDialog.OnDateRangeSelectedListener() {
@@ -142,12 +144,12 @@ public class BalanceSheetFragment extends Fragment {
         chart.getDescription().setEnabled(false);
         chart.setExtraOffsets(5, 5, 5, 5);
         chart.setDragDecelerationFrictionCoef(0.95f);
-        
+
         chart.setDrawHoleEnabled(true);
         chart.setHoleColor(Color.TRANSPARENT);
         chart.setTransparentCircleAlpha(0);
         chart.setHoleRadius(75f);
-        
+
         chart.setDrawCenterText(true);
         chart.setRotationAngle(0);
         chart.setRotationEnabled(true);
@@ -160,7 +162,7 @@ public class BalanceSheetFragment extends Fragment {
         mViewModel.getBalanceSheetData().observe(getViewLifecycleOwner(), data -> {
             if (data != null) {
                 mTotalNetWorthValue.setText(formatLargeCurrency(data.totalEquity));
-                
+
                 int color;
                 if (data.totalEquity.compareTo(BigDecimal.ZERO) > 0) {
                     color = ContextCompat.getColor(requireContext(), R.color.color_assets);
@@ -173,7 +175,7 @@ public class BalanceSheetFragment extends Fragment {
 
                 updateNetWorthTrend();
                 updateDetailedBreakdown(data);
-                
+
                 updateAllocationSection(mAssetsPieChart, mAssetsLegend, data.assetLedgersForChart, true);
                 updateAllocationSection(mLiabilitiesPieChart, mLiabilitiesLegend, data.liabilityLedgersForChart, false);
             }
@@ -185,9 +187,7 @@ public class BalanceSheetFragment extends Fragment {
             if (ratio != null) {
                 float percent = ratio.multiply(new BigDecimal(100)).floatValue();
                 mRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", percent));
-                mRatioDescription.setText(percent < 40 ? 
-                    getString(R.string.msg_ratio_healthy) : 
-                    getString(R.string.msg_ratio_elevated));
+                mRatioDescription.setText(percent < 40 ? getString(R.string.msg_ratio_healthy) : getString(R.string.msg_ratio_elevated));
             }
         });
 
@@ -201,7 +201,7 @@ public class BalanceSheetFragment extends Fragment {
         });
 
         mSettingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
-            BalanceSheetViewModel.BalanceSheetData data = mViewModel.getBalanceSheetData().getValue();
+            BalanceSheetData data = mViewModel.getBalanceSheetData().getValue();
             if (data != null) {
                 mTotalNetWorthValue.setText(formatLargeCurrency(data.totalEquity));
                 updateDetailedBreakdown(data);
@@ -216,7 +216,7 @@ public class BalanceSheetFragment extends Fragment {
                 Date end = DateRangeUtil.getEndDate(requireContext(), periodToFormat);
                 String asOfDate = new java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(end);
                 mComparisonPeriodText.setText(getString(R.string.as_of, asOfDate));
-                
+
                 // Only explicitly set snapshot date if it's manual, 
                 // otherwise BalanceSheetViewModel handles the default
                 if (period != null && Boolean.TRUE.equals(mJournalViewModel.getIsComparisonManual().getValue())) {
@@ -235,35 +235,35 @@ public class BalanceSheetFragment extends Fragment {
     }
 
     private void updateNetWorthTrend() {
-        BalanceSheetViewModel.BalanceSheetData data = mViewModel.getBalanceSheetData().getValue();
-        BalanceSheetViewModel.BalanceSheetData compData = mViewModel.getComparisonBalanceSheetData().getValue();
-        
+        BalanceSheetData data = mViewModel.getBalanceSheetData().getValue();
+        BalanceSheetData compData = mViewModel.getComparisonBalanceSheetData().getValue();
+
         BigDecimal current = data != null ? data.totalEquity : null;
         BigDecimal previous = compData != null ? compData.totalEquity : null;
 
         if (current != null && previous != null && previous.compareTo(BigDecimal.ZERO) != 0) {
             BigDecimal diff = current.subtract(previous);
             BigDecimal percent = diff.multiply(new BigDecimal(100)).divide(previous.abs(), 1, RoundingMode.HALF_UP);
-            
+
             boolean isPositive = percent.compareTo(BigDecimal.ZERO) >= 0;
             String sign = isPositive ? "+" : "";
-            
+
             String label;
             if (mJournalViewModel.getComparisonPeriod().getValue() != null) {
                 label = getString(R.string.label_previous);
             } else {
                 label = getString(R.string.label_lq);
             }
-            
+
             mNetWorthTrendText.setText(String.format(Locale.getDefault(), "%s%.1f%% %s", sign, percent.floatValue(), getString(R.string.vs_label, label)));
-            
+
             int color = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary : R.color.tertiary);
             int bgColor = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary_fixed : R.color.tertiary_fixed);
-            
+
             mNetWorthTrendIcon.setImageResource(isPositive ? R.drawable.ic_trending_up : R.drawable.ic_trending_down);
             mNetWorthTrendIcon.setColorFilter(color);
             mNetWorthTrendIcon.setVisibility(View.VISIBLE);
-            
+
             mNetWorthTrendText.setTextColor(color);
             mNetWorthTrendCard.setBackgroundTintList(ColorStateList.valueOf(bgColor));
             mNetWorthTrendCard.setVisibility(View.VISIBLE);
@@ -275,7 +275,7 @@ public class BalanceSheetFragment extends Fragment {
     private void updateAllocationSection(PieChart chart, LinearLayout legend, List<LedgerWithBalance> list, boolean isAsset) {
         List<PieEntry> entries = new ArrayList<>();
         legend.removeAllViews();
-        
+
         if (list == null) {
             chart.clear();
             chart.setCenterText("");
@@ -296,16 +296,15 @@ public class BalanceSheetFragment extends Fragment {
 
         if (!activeLedgers.isEmpty() && magnitudeTotal.compareTo(BigDecimal.ZERO) > 0) {
             int baseColor = ContextCompat.getColor(requireContext(), isAsset ? R.color.color_assets : R.color.color_liabilities);
-            boolean isDarkMode = (requireContext().getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) 
-                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-            
+            boolean isDarkMode = (requireContext().getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+
             int[] colors = ChartColorUtils.generateMonochromaticPalette(baseColor, activeLedgers.size(), isDarkMode);
             int colorIndex = 0;
 
             for (LedgerWithBalance ledger : activeLedgers) {
                 float val = ledger.balance.abs().floatValue();
                 entries.add(new PieEntry(val, ledger.translatedName));
-                
+
                 float pct = (val / magnitudeTotal.floatValue()) * 100;
                 addLegendItem(legend, ledger.translatedName, String.format(Locale.getDefault(), "%.0f%%", pct), colors[colorIndex]);
                 colorIndex++;
@@ -333,7 +332,7 @@ public class BalanceSheetFragment extends Fragment {
         SpannableString res = new SpannableString(s);
         int textColor = ContextCompat.getColor(requireContext(), R.color.on_surface);
         int labelColor = ContextCompat.getColor(requireContext(), R.color.text_gray);
-        
+
         int labelEnd = label.length();
         res.setSpan(new ForegroundColorSpan(labelColor), 0, labelEnd, 0);
         res.setSpan(new RelativeSizeSpan(0.7f), 0, labelEnd, 0);
@@ -350,25 +349,17 @@ public class BalanceSheetFragment extends Fragment {
         container.addView(item);
     }
 
-    private void updateDetailedBreakdown(BalanceSheetViewModel.BalanceSheetData data) {
+    private void updateDetailedBreakdown(BalanceSheetData data) {
         mDetailsContainer.removeAllViews();
-        
-        addBreakdownCategory(getString(R.string.current_assets), getString(R.string.desc_cash_liquid), 
-            data.currentAssetsSubtotal, data.currentAssetLedgers,
-            R.drawable.ic_ledger_balance, R.color.secondary, R.color.secondary_container);
-        
-        addBreakdownCategory(getString(R.string.fixed_assets), getString(R.string.desc_investments), 
-            data.fixedAssetsSubtotal, data.fixedAssetLedgers,
-            R.drawable.ic_assessment_black_24dp, R.color.secondary, R.color.secondary_container);
-        
-        addBreakdownCategory(getString(R.string.current_liabilities), getString(R.string.desc_payable_short), 
-            data.currentLiabilitiesSubtotal, data.currentLiabilityLedgers,
-            R.drawable.ic_credit_card, R.color.liabilities_slate, R.color.surface_container_highest);
-        
-        addBreakdownCategory(getString(R.string.long_term_liabilities), getString(R.string.desc_loans_mortgages), 
-            data.longTermLiabilitiesSubtotal, data.longTermLiabilityLedgers,
-            R.drawable.ic_ledger_balance, R.color.liabilities_slate, R.color.surface_container_highest);
-        
+
+        addBreakdownCategory(getString(R.string.current_assets), getString(R.string.desc_cash_liquid), data.currentAssetsSubtotal, data.currentAssetLedgers, R.drawable.ic_ledger_balance, R.color.secondary, R.color.secondary_container);
+
+        addBreakdownCategory(getString(R.string.fixed_assets), getString(R.string.desc_investments), data.fixedAssetsSubtotal, data.fixedAssetLedgers, R.drawable.ic_assessment_black_24dp, R.color.secondary, R.color.secondary_container);
+
+        addBreakdownCategory(getString(R.string.current_liabilities), getString(R.string.desc_payable_short), data.currentLiabilitiesSubtotal, data.currentLiabilityLedgers, R.drawable.ic_credit_card, R.color.liabilities_slate, R.color.surface_container_highest);
+
+        addBreakdownCategory(getString(R.string.long_term_liabilities), getString(R.string.desc_loans_mortgages), data.longTermLiabilitiesSubtotal, data.longTermLiabilityLedgers, R.drawable.ic_ledger_balance, R.color.liabilities_slate, R.color.surface_container_highest);
+
         int equityColor;
         int equityBg;
         if (data.totalEquity.compareTo(BigDecimal.ZERO) > 0) {
@@ -382,24 +373,21 @@ public class BalanceSheetFragment extends Fragment {
             equityBg = R.color.surface_container_low;
         }
 
-        addBreakdownCategory(getString(R.string.equity), getString(R.string.desc_retained_earnings),
-            data.totalEquity, data.equityLedgers,
-            R.drawable.ic_assessment_black_24dp, equityColor, equityBg);
+        addBreakdownCategory(getString(R.string.equity), getString(R.string.desc_retained_earnings), data.totalEquity, data.equityLedgers, R.drawable.ic_assessment_black_24dp, equityColor, equityBg);
     }
 
     private void addBreakdownCategory(String title, String subtitle, BigDecimal amount, List<LedgerWithBalance> ledgers, int iconRes, int colorRes, int bgColorRes) {
         View cardView = getLayoutInflater().inflate(R.layout.item_balance_sheet_category, mDetailsContainer, false);
-        
+
         ((TextView) cardView.findViewById(R.id.category_title)).setText(title);
         ((TextView) cardView.findViewById(R.id.category_subtitle)).setText(subtitle);
         ((TextView) cardView.findViewById(R.id.category_total)).setText(formatCurrency(amount));
-        
+
         ImageView icon = cardView.findViewById(R.id.category_icon);
         icon.setImageResource(iconRes);
         icon.setColorFilter(ContextCompat.getColor(requireContext(), colorRes));
-        
-        ((MaterialCardView) cardView.findViewById(R.id.icon_container)).setCardBackgroundColor(
-                ContextCompat.getColor(requireContext(), bgColorRes));
+
+        ((MaterialCardView) cardView.findViewById(R.id.icon_container)).setCardBackgroundColor(ContextCompat.getColor(requireContext(), bgColorRes));
 
         LinearLayout ledgersList = cardView.findViewById(R.id.ledgers_container);
         ImageView expandIcon = cardView.findViewById(R.id.expand_icon);
@@ -434,7 +422,7 @@ public class BalanceSheetFragment extends Fragment {
 
     private String formatLargeCurrency(BigDecimal amount) {
         BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
+        ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
         String code = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
         return CurrencyUtils.formatLargeAmount(val.multiply(rate), code);
@@ -442,7 +430,7 @@ public class BalanceSheetFragment extends Fragment {
 
     private String formatCompactCurrency(BigDecimal amount) {
         BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
+        ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
         String code = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
         return CurrencyUtils.formatCompactAmount(val.multiply(rate), code);
@@ -450,7 +438,7 @@ public class BalanceSheetFragment extends Fragment {
 
     private String formatCurrency(BigDecimal amount) {
         BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
+        ReportingContext context = mSettingsViewModel.getReportingContext().getValue();
         String code = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
         return CurrencyUtils.formatAmount(val.multiply(rate), code);

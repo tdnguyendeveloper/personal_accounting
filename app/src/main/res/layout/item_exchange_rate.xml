@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingVertical="12dp"
+    android:paddingVertical="@dimen/spacing_3"
     android:gravity="center_vertical">
 
     <TextView
@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:text="EUR"
-        android:textSize="16sp"
+        android:textSize="@dimen/text_body_lg"
         android:textStyle="bold"
         android:textColor="?attr/textColor" />
 
@@ -21,7 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="0.85"
-        android:textSize="16sp"
+        android:textSize="@dimen/text_body_lg"
         android:textColor="?attr/colorPrimary"
         android:textStyle="bold" />
 

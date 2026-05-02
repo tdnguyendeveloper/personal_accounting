@@ -9,29 +9,29 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="@dimen/card_corner_radius"
     app:cardElevation="0dp"
     app:strokeWidth="0dp"
     app:cardBackgroundColor="?attr/cardBackgroundColor">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="@dimen/spacing_16"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/spacing_4">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/icon_container"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            app:cardCornerRadius="20dp"
+            android:layout_width="@dimen/spacing_10"
+            android:layout_height="@dimen/spacing_10"
+            app:cardCornerRadius="@dimen/spacing_5"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/surface_container_highest">
             <ImageView
                 android:id="@+id/currency_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="@dimen/icon_size_md"
+                android:layout_height="@dimen/icon_size_md"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_currency"
                 app:tint="?attr/colorPrimary"
@@ -50,7 +50,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/textColor"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_lg"
                 android:textStyle="bold"
                 tools:text="USD - US Dollar" />
 
@@ -59,7 +59,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/textSecondaryColor"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_body_sm"
                 android:textStyle="bold"
                 android:textAllCaps="true"
                 android:letterSpacing="0.05"
@@ -68,8 +68,8 @@
 
         <ImageButton
             android:id="@+id/btn_sync_individual"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/spacing_10"
+            android:layout_height="@dimen/spacing_10"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_compare_arrows"
             app:tint="?attr/colorPrimary"
@@ -77,9 +77,9 @@
 
         <ImageView
             android:id="@+id/check_indicator"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="@dimen/icon_size_lg"
+            android:layout_height="@dimen/icon_size_lg"
+            android:layout_marginStart="@dimen/spacing_2"
             android:src="@drawable/ic_check_circle"
             app:tint="?attr/colorPrimary"
             android:visibility="gone"

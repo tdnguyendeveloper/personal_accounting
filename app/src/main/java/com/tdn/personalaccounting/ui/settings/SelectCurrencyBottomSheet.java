@@ -66,7 +66,7 @@ public class SelectCurrencyBottomSheet extends BottomSheetDialogFragment {
 
         RecyclerView recyclerView = view.findViewById(R.id.currency_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        
+
         SelectCurrencyAdapter adapter = new SelectCurrencyAdapter(new SelectCurrencyAdapter.OnCurrencyActionListener() {
             @Override
             public void onCurrencySelected(String currencyCode) {
@@ -85,7 +85,7 @@ public class SelectCurrencyBottomSheet extends BottomSheetDialogFragment {
         recyclerView.setAdapter(adapter);
 
         List<String> currencies = Arrays.asList("USD", "VND", "EUR", "JPY", "GBP", "CAD", "AUD", "SGD", "CHF", "CNY");
-        
+
         viewModel.getFunctionalCurrency().observe(getViewLifecycleOwner(), functional -> {
             viewModel.getDefaultCurrency().observe(getViewLifecycleOwner(), display -> {
                 viewModel.getExchangeRates().observe(getViewLifecycleOwner(), rates -> {

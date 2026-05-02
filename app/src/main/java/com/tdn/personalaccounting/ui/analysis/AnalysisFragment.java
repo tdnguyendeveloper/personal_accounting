@@ -31,7 +31,7 @@ public class AnalysisFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
+
         // Initialize default periods if not set
         JournalViewModel journalViewModel = new ViewModelProvider(requireActivity()).get(JournalViewModel.class);
         if (journalViewModel.getNetWorthPeriod().getValue() == null) {

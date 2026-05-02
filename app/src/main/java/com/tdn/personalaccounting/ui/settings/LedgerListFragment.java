@@ -18,8 +18,8 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.LedgerAdapter;
 import com.tdn.personalaccounting.adapter.pager.LedgerPagerAdapter;
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
-import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.DatabaseClient;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.ui.AddEditLedgerDialogFragment;
 import com.tdn.personalaccounting.viewmodel.MainViewModel;
 
@@ -71,9 +71,7 @@ public class LedgerListFragment extends Fragment implements LedgerAdapter.OnLedg
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
         viewModel.getAllLedgers().observe(getViewLifecycleOwner(), ledgers -> {
             if (ledgers != null) {
-                List<LedgerWithTranslation> filteredLedgers = ledgers.stream()
-                        .filter(this::isLedgerInGroup)
-                        .collect(Collectors.toList());
+                List<LedgerWithTranslation> filteredLedgers = ledgers.stream().filter(this::isLedgerInGroup).collect(Collectors.toList());
                 adapter.setLedgers(filteredLedgers);
             }
         });
@@ -116,14 +114,9 @@ public class LedgerListFragment extends Fragment implements LedgerAdapter.OnLedg
                 Object item = adapter.getItemAt(position);
                 if (item instanceof LedgerWithTranslation) {
                     LedgerWithTranslation awt = (LedgerWithTranslation) item;
-                    new AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.delete_ledger)
-                            .setMessage(R.string.delete_ledger_message)
-                            .setPositiveButton(R.string.yes, (dialog, which) -> {
-                                CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().ledgerDao().delete(awt.ledger));
-                            })
-                            .setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
-                            .show();
+                    new AlertDialog.Builder(requireContext()).setTitle(R.string.delete_ledger).setMessage(R.string.delete_ledger_message).setPositiveButton(R.string.yes, (dialog, which) -> {
+                        CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().ledgerDao().delete(awt.ledger));
+                    }).setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position)).show();
                 }
             }
         });
@@ -132,7 +125,6 @@ public class LedgerListFragment extends Fragment implements LedgerAdapter.OnLedg
 
     @Override
     public void onLedgerClick(LedgerWithTranslation awt) {
-        AddEditLedgerDialogFragment.newInstance(awt.ledger.getId(), awt.ledger.getType().name())
-                .show(getParentFragmentManager(), "edit_ledger");
+        AddEditLedgerDialogFragment.newInstance(awt.ledger.getId(), awt.ledger.getType().name()).show(getParentFragmentManager(), "edit_ledger");
     }
 }

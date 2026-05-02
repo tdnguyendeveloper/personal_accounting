@@ -1,9 +1,7 @@
 package com.tdn.personalaccounting.ui.settings;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,7 +19,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.backuprestore.cloud.CloudConfigManager;
 import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
@@ -42,16 +39,14 @@ public class CloudStorageConfigFragment extends Fragment {
     }
 
     private void setupActivityLaunchers() {
-        mGoogleAccountPickerLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                        String email = result.getData().getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME);
-                        if (email != null) {
-                            handleAccountSelected(email);
-                        }
-                    }
-                });
+        mGoogleAccountPickerLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                String email = result.getData().getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME);
+                if (email != null) {
+                    handleAccountSelected(email);
+                }
+            }
+        });
     }
 
     @Nullable
@@ -99,15 +94,10 @@ public class CloudStorageConfigFragment extends Fragment {
     }
 
     private void showDisconnectPrompt() {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.title_disconnect_drive)
-                .setMessage(R.string.msg_disconnect_drive_confirm)
-                .setPositiveButton(R.string.action_disconnect, (dialog, which) -> {
-                    mViewModel.disconnectCloudAccount();
-                    updateUI();
-                    Toast.makeText(requireContext(), R.string.msg_drive_disconnected, Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.title_disconnect_drive).setMessage(R.string.msg_disconnect_drive_confirm).setPositiveButton(R.string.action_disconnect, (dialog, which) -> {
+            mViewModel.disconnectCloudAccount();
+            updateUI();
+            Toast.makeText(requireContext(), R.string.msg_drive_disconnected, Toast.LENGTH_SHORT).show();
+        }).setNegativeButton(R.string.cancel, null).show();
     }
 }

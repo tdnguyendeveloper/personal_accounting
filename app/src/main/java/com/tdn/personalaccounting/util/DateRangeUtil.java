@@ -31,7 +31,7 @@ public class DateRangeUtil {
         if (period == null) return "";
 
         // Check for custom range timestamp-timestamp
-        if (period.contains("-") && !period.startsWith("PERIOD_") && !period.startsWith("BS_")) {
+        if (period.contains("-") && !period.startsWith("PERIOD_")) {
             try {
                 String[] dates = period.split("-");
                 long start = Long.parseLong(dates[0]);
@@ -52,28 +52,19 @@ public class DateRangeUtil {
         }
 
         // Handle predefined periods
-        switch (period) {
-            case PERIOD_CURRENT:
-                return context.getString(R.string.period_current);
-            case PERIOD_THIS_MONTH:
-                return context.getString(R.string.period_this_month);
-            case PERIOD_LAST_MONTH:
-                return context.getString(R.string.period_last_month);
-            case PERIOD_THIS_YEAR:
-                return context.getString(R.string.period_this_year);
-            case PERIOD_LAST_YEAR:
-                return context.getString(R.string.period_last_year);
-            case PERIOD_THIS_QUARTER:
-                return context.getString(R.string.this_quarter);
-            case PERIOD_LAST_QUARTER:
-                return context.getString(R.string.last_quarter_nl).replace("\n", " ");
-            case PERIOD_PREVIOUS_YEAR:
-                return context.getString(R.string.period_previous_year);
-            case PERIOD_CUSTOM_RANGE:
-                return context.getString(R.string.period_custom_range);
-        }
-
-        return period;
+        return switch (period) {
+            case PERIOD_CURRENT -> context.getString(R.string.period_current);
+            case PERIOD_THIS_MONTH -> context.getString(R.string.period_this_month);
+            case PERIOD_LAST_MONTH -> context.getString(R.string.period_last_month);
+            case PERIOD_THIS_YEAR -> context.getString(R.string.period_this_year);
+            case PERIOD_LAST_YEAR -> context.getString(R.string.period_last_year);
+            case PERIOD_THIS_QUARTER -> context.getString(R.string.this_quarter);
+            case PERIOD_LAST_QUARTER ->
+                    context.getString(R.string.last_quarter_nl).replace("\n", " ");
+            case PERIOD_PREVIOUS_YEAR -> context.getString(R.string.period_previous_year);
+            case PERIOD_CUSTOM_RANGE -> context.getString(R.string.period_custom_range);
+            default -> period;
+        };
     }
 
     public static String getPreviousPeriod(Context context, String period) {
@@ -87,7 +78,7 @@ public class DateRangeUtil {
         try {
             Date currentStart = getStartDate(context, period);
             Date currentEnd = getEndDate(context, period);
-            
+
             // Special handling for Last Quarter constant to ensure it goes back correctly
             if (PERIOD_LAST_QUARTER.equals(period)) {
                 Calendar cal = Calendar.getInstance();
@@ -119,12 +110,12 @@ public class DateRangeUtil {
         Date end = getEndDate(context, period);
         Calendar cal = Calendar.getInstance();
         cal.setTime(end);
-        
+
         int month = cal.get(Calendar.MONTH);
         // Quarters end at 2, 5, 8, 11 (0-indexed)
         // If we are at a quarter end, go to the previous one
         // If not, go to the nearest quarter end in the past
-        
+
         if (month == Calendar.MARCH || month == Calendar.JUNE || month == Calendar.SEPTEMBER || month == Calendar.DECEMBER) {
             cal.add(Calendar.MONTH, -3);
         } else {
@@ -137,7 +128,7 @@ public class DateRangeUtil {
                 cal.set(Calendar.MONTH, (currentQ * 3) - 1);
             }
         }
-        
+
         cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
         long prevEnd = cal.getTimeInMillis();
         return "0-" + prevEnd; // As of mode uses 0 as start
@@ -147,7 +138,7 @@ public class DateRangeUtil {
         if (period == null) return new Date(0);
         Calendar cal = Calendar.getInstance();
 
-        if (period.contains("-") && !period.startsWith("PERIOD_") && !period.startsWith("BS_")) {
+        if (period.contains("-") && !period.startsWith("PERIOD_")) {
             String[] dates = period.split("-");
             try {
                 long startMillis = Long.parseLong(dates[0]);
@@ -156,42 +147,40 @@ public class DateRangeUtil {
             } catch (NumberFormatException e) {
                 return new Date(0);
             }
-        } else if (period.startsWith("BS_Q_")) {
-            String[] parts = period.split("_");
-            if (parts.length >= 4) {
-                int year = Integer.parseInt(parts[2]);
-                int q = Integer.parseInt(parts[3]);
-                cal.set(Calendar.YEAR, year);
-                cal.set(Calendar.MONTH, (q - 1) * 3);
-                cal.set(Calendar.DAY_OF_MONTH, 1);
-            }
-        } else if (PERIOD_THIS_QUARTER.equals(period)) {
-            int month = cal.get(Calendar.MONTH);
-            cal.set(Calendar.MONTH, (month / 3) * 3);
-            cal.set(Calendar.DAY_OF_MONTH, 1);
-        } else if (PERIOD_LAST_QUARTER.equals(period)) {
-            int month = cal.get(Calendar.MONTH);
-            int lastQuarterStartMonth = ((month / 3) - 1) * 3;
-            cal.set(Calendar.MONTH, lastQuarterStartMonth);
-            cal.set(Calendar.DAY_OF_MONTH, 1);
-        } else if (PERIOD_CURRENT.equals(period) || PERIOD_THIS_MONTH.equals(period)) {
-            cal.set(Calendar.DAY_OF_MONTH, 1);
-        } else if (PERIOD_LAST_MONTH.equals(period)) {
-            cal.add(Calendar.MONTH, -1);
-            cal.set(Calendar.DAY_OF_MONTH, 1);
-        } else if (PERIOD_PREVIOUS_YEAR.equals(period)) {
-            cal.add(Calendar.YEAR, -1);
-            cal.set(Calendar.MONTH, Calendar.JANUARY);
-            cal.set(Calendar.DAY_OF_MONTH, 1);
-        } else if (PERIOD_THIS_YEAR.equals(period)) {
-            cal.set(Calendar.MONTH, Calendar.JANUARY);
-            cal.set(Calendar.DAY_OF_MONTH, 1);
-        } else if (PERIOD_LAST_YEAR.equals(period)) {
-            cal.add(Calendar.YEAR, -1);
-            cal.set(Calendar.MONTH, Calendar.JANUARY);
-            cal.set(Calendar.DAY_OF_MONTH, 1);
         } else {
-            return new Date(0);
+            switch (period) {
+                case PERIOD_THIS_QUARTER:
+                    int month = cal.get(Calendar.MONTH);
+                    cal.set(Calendar.MONTH, (month / 3) * 3);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case PERIOD_LAST_QUARTER:
+                    int lastMonth = cal.get(Calendar.MONTH);
+                    int lastQuarterStartMonth = ((lastMonth / 3) - 1) * 3;
+                    cal.set(Calendar.MONTH, lastQuarterStartMonth);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case PERIOD_CURRENT:
+                case PERIOD_THIS_MONTH:
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case PERIOD_LAST_MONTH:
+                    cal.add(Calendar.MONTH, -1);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case PERIOD_PREVIOUS_YEAR:
+                case PERIOD_LAST_YEAR:
+                    cal.add(Calendar.YEAR, -1);
+                    cal.set(Calendar.MONTH, Calendar.JANUARY);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                case PERIOD_THIS_YEAR:
+                    cal.set(Calendar.MONTH, Calendar.JANUARY);
+                    cal.set(Calendar.DAY_OF_MONTH, 1);
+                    break;
+                default:
+                    return new Date(0);
+            }
         }
 
         resetTime(cal);
@@ -202,85 +191,70 @@ public class DateRangeUtil {
         if (period == null) return new Date();
         Calendar cal = Calendar.getInstance();
 
-        if (period.contains("-") && !period.startsWith("PERIOD_") && !period.startsWith("BS_")) {
+        if (period.contains("-") && !period.startsWith("PERIOD_")) {
             String[] dates = period.split("-");
             try {
                 cal.setTimeInMillis(Long.parseLong(dates[1]));
             } catch (NumberFormatException e) {
                 return new Date();
             }
-        } else if (period.startsWith("BS_Q_")) {
-            String[] parts = period.split("_");
-            if (parts.length >= 4) {
-                int year = Integer.parseInt(parts[2]);
-                int q = Integer.parseInt(parts[3]);
-                cal.set(Calendar.YEAR, year);
-                switch (q) {
-                    case 1:
-                        cal.set(Calendar.MONTH, Calendar.MARCH);
-                        cal.set(Calendar.DAY_OF_MONTH, 31);
-                        break;
-                    case 2:
-                        cal.set(Calendar.MONTH, Calendar.JUNE);
-                        cal.set(Calendar.DAY_OF_MONTH, 30);
-                        break;
-                    case 3:
-                        cal.set(Calendar.MONTH, Calendar.SEPTEMBER);
-                        cal.set(Calendar.DAY_OF_MONTH, 30);
-                        break;
-                    case 4:
+        } else {
+            switch (period) {
+                case PERIOD_CURRENT:
+                    break;
+                case PERIOD_THIS_MONTH:
+                    cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                    break;
+                case PERIOD_THIS_QUARTER:
+                    int month = cal.get(Calendar.MONTH);
+                    cal.set(Calendar.MONTH, (month / 3) * 3 + 2);
+                    cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                    break;
+                case PERIOD_LAST_QUARTER:
+                    int lMonth = cal.get(Calendar.MONTH);
+                    int lastQuarterStartMonth = ((lMonth / 3) - 1) * 3;
+                    cal.set(Calendar.MONTH, lastQuarterStartMonth + 2);
+                    cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                    break;
+                case PERIOD_LAST_MONTH:
+                    cal.add(Calendar.MONTH, -1);
+                    cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
+                    break;
+                case PERIOD_PREVIOUS_QUARTER_END:
+                    int currentMonth = cal.get(Calendar.MONTH);
+                    int currentQuarter = (currentMonth / 3) + 1;
+                    if (currentQuarter == 1) {
+                        cal.add(Calendar.YEAR, -1);
                         cal.set(Calendar.MONTH, Calendar.DECEMBER);
                         cal.set(Calendar.DAY_OF_MONTH, 31);
-                        break;
-                }
+                    } else if (currentQuarter == 2) {
+                        cal.set(Calendar.MONTH, Calendar.MARCH);
+                        cal.set(Calendar.DAY_OF_MONTH, 31);
+                    } else if (currentQuarter == 3) {
+                        cal.set(Calendar.MONTH, Calendar.JUNE);
+                        cal.set(Calendar.DAY_OF_MONTH, 30);
+                    } else {
+                        cal.set(Calendar.MONTH, Calendar.SEPTEMBER);
+                        cal.set(Calendar.DAY_OF_MONTH, 30);
+                    }
+                    break;
+                case PERIOD_PREVIOUS_YEAR:
+                case PERIOD_LAST_YEAR:
+                    cal.add(Calendar.YEAR, -1);
+                    cal.set(Calendar.MONTH, Calendar.DECEMBER);
+                    cal.set(Calendar.DAY_OF_MONTH, 31);
+                    break;
+                case PERIOD_THIS_YEAR:
+                    cal.set(Calendar.MONTH, Calendar.DECEMBER);
+                    cal.set(Calendar.DAY_OF_MONTH, 31);
+                    break;
+                default:
+                    return new Date();
             }
-        } else if (PERIOD_CURRENT.equals(period)) {
-            // End of today
-        } else if (PERIOD_THIS_MONTH.equals(period)) {
-            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-        } else if (PERIOD_THIS_QUARTER.equals(period)) {
-            int month = cal.get(Calendar.MONTH);
-            cal.set(Calendar.MONTH, (month / 3) * 3 + 2);
-            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-        } else if (PERIOD_LAST_QUARTER.equals(period)) {
-            int month = cal.get(Calendar.MONTH);
-            int lastQuarterStartMonth = ((month / 3) - 1) * 3;
-            cal.set(Calendar.MONTH, lastQuarterStartMonth + 2);
-            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-        } else if (PERIOD_LAST_MONTH.equals(period)) {
-            cal.add(Calendar.MONTH, -1);
-            cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH));
-        } else if (PERIOD_PREVIOUS_QUARTER_END.equals(period)) {
-            int currentMonth = cal.get(Calendar.MONTH);
-            int currentQuarter = (currentMonth / 3) + 1;
-
-            if (currentQuarter == 1) {
-                cal.add(Calendar.YEAR, -1);
-                cal.set(Calendar.MONTH, Calendar.DECEMBER);
-                cal.set(Calendar.DAY_OF_MONTH, 31);
-            } else if (currentQuarter == 2) {
-                cal.set(Calendar.MONTH, Calendar.MARCH);
-                cal.set(Calendar.DAY_OF_MONTH, 31);
-            } else if (currentQuarter == 3) {
-                cal.set(Calendar.MONTH, Calendar.JUNE);
-                cal.set(Calendar.DAY_OF_MONTH, 30);
-            } else {
-                cal.set(Calendar.MONTH, Calendar.SEPTEMBER);
-                cal.set(Calendar.DAY_OF_MONTH, 30);
-            }
-        } else if (PERIOD_PREVIOUS_YEAR.equals(period) || PERIOD_LAST_YEAR.equals(period)) {
-            cal.add(Calendar.YEAR, -1);
-            cal.set(Calendar.MONTH, Calendar.DECEMBER);
-            cal.set(Calendar.DAY_OF_MONTH, 31);
-        } else if (PERIOD_THIS_YEAR.equals(period)) {
-            cal.set(Calendar.MONTH, Calendar.DECEMBER);
-            cal.set(Calendar.DAY_OF_MONTH, 31);
-        } else {
-            return new Date();
         }
 
         setToEndOfDay(cal);
-        
+
         Date result = cal.getTime();
         Date now = new Date();
         if (result.after(now)) {

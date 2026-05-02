@@ -9,8 +9,8 @@
 
     <View
         android:id="@+id/legend_dot"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
+        android:layout_width="@dimen/spacing_2"
+        android:layout_height="@dimen/spacing_2"
         android:background="@drawable/bg_circle_light" />
 
     <TextView

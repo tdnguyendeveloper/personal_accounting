@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:text="@string/select_period"
             android:textColor="?attr/textColor"
-            android:textSize="28sp"
+            android:textSize="@dimen/text_headline_md"
             android:textStyle="bold" />
 
         <TextView
@@ -26,12 +26,12 @@
             android:layout_marginBottom="@dimen/spacing_6"
             android:text="@string/desc_refine_ledger"
             android:textColor="?attr/textSecondaryColor"
-            android:textSize="14sp" />
+            android:textSize="@dimen/text_body_sm" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="8dp"
+            app:cardCornerRadius="@dimen/card_corner_radius"
             app:cardElevation="0dp"
             app:strokeWidth="0dp"
             app:cardBackgroundColor="?attr/cardBackgroundColor">
@@ -49,7 +49,7 @@
                     android:layout_marginBottom="@dimen/spacing_4"
                     android:text="@string/title_quick_presets"
                     android:textColor="@color/primary"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body_md"
                     android:textStyle="bold" />
 
                 <!-- Comparison Toggle -->
@@ -66,7 +66,7 @@
                         android:layout_weight="1"
                         android:text="@string/label_compare_period"
                         android:textColor="?attr/textColor"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_body_sm"
                         android:textStyle="bold" />
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/compare_switch"
@@ -88,7 +88,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/label_comparing_period_caps"
                         android:textColor="@color/secondary"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_sm"
                         android:textStyle="bold"
                         android:letterSpacing="0.05"
                         android:layout_marginBottom="@dimen/spacing_2" />
@@ -98,8 +98,8 @@
                         style="@style/DateSelectorCardStyle">
                         <LinearLayout style="@style/DateSelectorContentStyle">
                             <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:layout_width="@dimen/icon_size_md"
+                                android:layout_height="@dimen/icon_size_md"
                                 android:src="@drawable/ic_calendar_today"
                                 app:tint="@color/secondary" />
                             <TextView
@@ -109,7 +109,7 @@
                                 android:layout_marginStart="@dimen/spacing_3"
                                 android:text="@string/select_date_range"
                                 android:textColor="?attr/textColor"
-                                android:textSize="16sp" />
+                                android:textSize="@dimen/text_body_md" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
@@ -128,14 +128,14 @@
                         android:layout_height="wrap_content"
                         android:text="@string/label_select_year_caps"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_sm"
                         android:textStyle="bold"
                         android:letterSpacing="0.05" />
                     <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
                     <ImageView
                         android:id="@+id/btn_prev_year"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="@dimen/spacing_8"
+                        android:layout_height="@dimen/spacing_8"
                         android:src="@drawable/ic_chevron_left"
                         app:tint="?attr/textColor"
                         android:background="?attr/selectableItemBackgroundBorderless" />
@@ -146,12 +146,12 @@
                         android:layout_marginHorizontal="@dimen/spacing_4"
                         android:text="2023"
                         android:textColor="?attr/textColor"
-                        android:textSize="18sp"
+                        android:textSize="@dimen/text_title_md"
                         android:textStyle="bold" />
                     <ImageView
                         android:id="@+id/btn_next_year"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="@dimen/spacing_8"
+                        android:layout_height="@dimen/spacing_8"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="?attr/textColor"
                         android:background="?attr/selectableItemBackgroundBorderless" />
@@ -233,7 +233,7 @@
                         android:layout_marginBottom="@dimen/spacing_4"
                         android:text="@string/label_custom_range"
                         android:textColor="@color/primary"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_body_lg"
                         android:textStyle="bold" />
 
                     <TextView
@@ -242,7 +242,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/label_from_date_caps"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_xs"
                         android:textStyle="bold" />
 
                     <com.google.android.material.card.MaterialCardView
@@ -250,8 +250,8 @@
                         style="@style/DateSelectorCardStyle">
                         <LinearLayout style="@style/DateSelectorContentStyle">
                             <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:layout_width="@dimen/icon_size_md"
+                                android:layout_height="@dimen/icon_size_md"
                                 android:src="@drawable/ic_calendar_today"
                                 app:tint="@color/primary" />
                             <TextView
@@ -261,7 +261,7 @@
                                 android:layout_marginStart="@dimen/spacing_3"
                                 android:text="Oct 01, 2023"
                                 android:textColor="?attr/textColor"
-                                android:textSize="16sp" />
+                                android:textSize="@dimen/text_body_lg" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -272,7 +272,7 @@
                         android:layout_marginTop="@dimen/spacing_4"
                         android:text="@string/label_to_date_caps"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_xs"
                         android:textStyle="bold" />
 
                     <com.google.android.material.card.MaterialCardView
@@ -280,8 +280,8 @@
                         style="@style/DateSelectorCardStyle">
                         <LinearLayout style="@style/DateSelectorContentStyle">
                             <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:layout_width="@dimen/icon_size_md"
+                                android:layout_height="@dimen/icon_size_md"
                                 android:src="@drawable/ic_calendar_today"
                                 app:tint="@color/primary" />
                             <TextView
@@ -291,7 +291,7 @@
                                 android:layout_marginStart="@dimen/spacing_3"
                                 android:text="Oct 31, 2023"
                                 android:textColor="?attr/textColor"
-                                android:textSize="16sp" />
+                                android:textSize="@dimen/text_body_lg" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
@@ -306,24 +306,24 @@
                         android:id="@+id/btn_cancel"
                         style="@style/Widget.MaterialComponents.Button.TextButton"
                         android:layout_width="0dp"
-                        android:layout_height="56dp"
+                        android:layout_height="@dimen/spacing_14"
                         android:layout_weight="1"
                         android:layout_marginEnd="@dimen/spacing_4"
                         android:text="@string/cancel"
                         android:textAllCaps="false"
                         android:textColor="?attr/textColor"
                         app:backgroundTint="?attr/cardSecondaryBackgroundColor"
-                        app:cornerRadius="28dp" />
+                        app:cornerRadius="@dimen/button_corner_radius" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_apply"
                         android:layout_width="0dp"
-                        android:layout_height="56dp"
+                        android:layout_height="@dimen/spacing_14"
                         android:layout_weight="1"
                         android:text="@string/action_apply_period"
                         android:textAllCaps="false"
                         app:backgroundTint="@color/primary"
-                        app:cornerRadius="28dp" />
+                        app:cornerRadius="@dimen/button_corner_radius" />
                 </LinearLayout>
 
             </LinearLayout>
@@ -334,7 +334,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_6"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="@dimen/card_corner_radius"
             app:cardElevation="0dp"
             app:cardBackgroundColor="@color/primary_fixed">
 
@@ -346,14 +346,14 @@
                 android:padding="@dimen/spacing_4">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:cardCornerRadius="24dp"
+                    android:layout_width="@dimen/spacing_12"
+                    android:layout_height="@dimen/spacing_12"
+                    app:cardCornerRadius="@dimen/card_corner_radius_lg"
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="@color/primary">
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="@dimen/icon_size_lg"
+                        android:layout_height="@dimen/icon_size_lg"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_trending_up"
                         app:tint="@color/white" />
@@ -371,7 +371,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/title_smart_comparison"
                         android:textColor="?attr/textColor"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_body_lg"
                         android:textStyle="bold" />
 
                     <TextView
@@ -379,7 +379,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/desc_smart_comparison"
                         android:textColor="?attr/textSecondaryColor"
-                        android:textSize="12sp" />
+                        android:textSize="@dimen/text_body_sm" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

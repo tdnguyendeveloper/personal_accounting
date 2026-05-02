@@ -15,15 +15,41 @@ public class FinancialLabels {
     private int outflowRelativePercentLabel;
     private int netResultLabel;
 
-    public int getInflowFoundationTitle() { return inflowFoundationTitle; }
-    public int getInflowRelativeTitle() { return inflowRelativeTitle; }
-    public int getInflowFoundationPercentLabel() { return inflowFoundationPercentLabel; }
-    public int getInflowRelativePercentLabel() { return inflowRelativePercentLabel; }
-    public int getOutflowFoundationTitle() { return outflowFoundationTitle; }
-    public int getOutflowRelativeTitle() { return outflowRelativeTitle; }
-    public int getOutflowFoundationPercentLabel() { return outflowFoundationPercentLabel; }
-    public int getOutflowRelativePercentLabel() { return outflowRelativePercentLabel; }
-    public int getNetResultLabel() { return netResultLabel; }
+    public int getInflowFoundationTitle() {
+        return inflowFoundationTitle;
+    }
+
+    public int getInflowRelativeTitle() {
+        return inflowRelativeTitle;
+    }
+
+    public int getInflowFoundationPercentLabel() {
+        return inflowFoundationPercentLabel;
+    }
+
+    public int getInflowRelativePercentLabel() {
+        return inflowRelativePercentLabel;
+    }
+
+    public int getOutflowFoundationTitle() {
+        return outflowFoundationTitle;
+    }
+
+    public int getOutflowRelativeTitle() {
+        return outflowRelativeTitle;
+    }
+
+    public int getOutflowFoundationPercentLabel() {
+        return outflowFoundationPercentLabel;
+    }
+
+    public int getOutflowRelativePercentLabel() {
+        return outflowRelativePercentLabel;
+    }
+
+    public int getNetResultLabel() {
+        return netResultLabel;
+    }
 
     public static class Builder {
         private final FinancialLabels labels = new FinancialLabels();
@@ -49,6 +75,8 @@ public class FinancialLabels {
             return this;
         }
 
-        public FinancialLabels build() { return labels; }
+        public FinancialLabels build() {
+            return labels;
+        }
     }
 }

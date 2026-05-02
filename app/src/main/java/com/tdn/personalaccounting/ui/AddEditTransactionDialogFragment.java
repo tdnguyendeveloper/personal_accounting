@@ -25,14 +25,16 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.model.CategoryWithTranslation;
+import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.TransactionType;
 import com.tdn.personalaccounting.ui.ledger.SelectLedgerBottomSheet;
+import com.tdn.personalaccounting.util.ChartColorUtils;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.ThemeUtils;
 import com.tdn.personalaccounting.viewmodel.AddTransactionViewModel;
 
 import java.math.BigDecimal;
@@ -148,7 +150,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             if (isChecked) {
                 if (checkedId == R.id.btn_type_expense) currentType = TransactionType.EXPENSE;
                 else if (checkedId == R.id.btn_type_income) currentType = TransactionType.INCOME;
-                else if (checkedId == R.id.btn_type_transfer) currentType = TransactionType.TRANSFER;
+                else if (checkedId == R.id.btn_type_transfer)
+                    currentType = TransactionType.TRANSFER;
                 viewModel.setTransactionType(currentType);
                 updateTypeUI();
                 updateConfirmButtonState();
@@ -156,18 +159,31 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         });
 
         amountInput.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
                 updateConfirmButtonState();
                 updateConvertedAmountDisplay();
             }
-            @Override public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         });
 
         if (exchangeRateInput != null) {
             exchangeRateInput.addTextChangedListener(new TextWatcher() {
-                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
                 @Override
                 public void afterTextChanged(Editable s) {
                     try {
@@ -175,7 +191,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                             viewModel.setExchangeRate(new BigDecimal(s.toString()));
                             updateConvertedAmountDisplay();
                         }
-                    } catch (NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
             });
         }
@@ -206,11 +223,11 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                 double amount = Double.parseDouble(amountStr);
                 isValid = amount > 0;
             }
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException ignored) {
+        }
 
         if (isValid) {
-            isValid = viewModel.getSelectedDebitLedger().getValue() != null &&
-                      viewModel.getSelectedCreditLedger().getValue() != null;
+            isValid = viewModel.getSelectedDebitLedger().getValue() != null && viewModel.getSelectedCreditLedger().getValue() != null;
         }
 
         btnConfirm.setEnabled(isValid);
@@ -233,8 +250,10 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
 
     private void setupObservers() {
         // Observe lists to keep LiveData active, allowing getValue() to work on clicks
-        viewModel.getLedgerList().observe(getViewLifecycleOwner(), ledgers -> {});
-        viewModel.getCategoryList().observe(getViewLifecycleOwner(), categories -> {});
+        viewModel.getLedgerList().observe(getViewLifecycleOwner(), ledgers -> {
+        });
+        viewModel.getCategoryList().observe(getViewLifecycleOwner(), categories -> {
+        });
 
         viewModel.getSelectedDebitLedger().observe(getViewLifecycleOwner(), awt -> {
             updateDebitLedgerUI(awt);
@@ -274,24 +293,24 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private void updateDebitLedgerUI(LedgerWithTranslation awt) {
         if (awt != null) {
             debitLedgerName.setText(awt.translatedName);
-            int color = getThemeColorForLedger(awt.ledger.getType());
+            int color = ThemeUtils.getThemeColorForLedger(requireContext(), awt.ledger.getType());
             String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
             int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_ledger_balance;
             debitIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, color));
             debitIcon.setImageTintList(ColorStateList.valueOf(color));
-            debitIconContainer.setCardBackgroundColor(getAlphaColor(color, 0.15f));
+            debitIconContainer.setCardBackgroundColor(ChartColorUtils.getAlphaColor(color, 0.15f));
         }
     }
 
     private void updateCreditLedgerUI(LedgerWithTranslation awt) {
         if (awt != null) {
             creditLedgerName.setText(awt.translatedName);
-            int color = getThemeColorForLedger(awt.ledger.getType());
+            int color = ThemeUtils.getThemeColorForLedger(requireContext(), awt.ledger.getType());
             String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
             int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_ledger_balance;
             creditIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, color));
             creditIcon.setImageTintList(ColorStateList.valueOf(color));
-            creditIconContainer.setCardBackgroundColor(getAlphaColor(color, 0.15f));
+            creditIconContainer.setCardBackgroundColor(ChartColorUtils.getAlphaColor(color, 0.15f));
         }
     }
 
@@ -315,8 +334,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         Calendar selected = Calendar.getInstance();
         selected.setTime(date);
 
-        if (today.get(Calendar.YEAR) == selected.get(Calendar.YEAR) &&
-                today.get(Calendar.DAY_OF_YEAR) == selected.get(Calendar.DAY_OF_YEAR)) {
+        if (today.get(Calendar.YEAR) == selected.get(Calendar.YEAR) && today.get(Calendar.DAY_OF_YEAR) == selected.get(Calendar.DAY_OF_YEAR)) {
             dateText.setText(R.string.label_today);
         } else {
             dateText.setText(sdf.format(date));
@@ -377,7 +395,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     private void showCurrencySelection() {
         String currentCurrency = viewModel.getSelectedCurrency().getValue();
         if (currentCurrency == null) currentCurrency = "USD";
-        
+
         com.tdn.personalaccounting.ui.settings.SelectCurrencyBottomSheet bottomSheet = com.tdn.personalaccounting.ui.settings.SelectCurrencyBottomSheet.newInstance(currentCurrency);
         bottomSheet.setListener(currencyCode -> {
             viewModel.selectCurrency(currencyCode);
@@ -419,13 +437,13 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                     originalAmount = t.journalEntries.get(0).getAmount();
                 }
                 amountInput.setText(originalAmount.toPlainString());
-                
+
                 descriptionInput.setText(t.transaction.getDescription());
                 viewModel.selectDate(t.transaction.getDate());
-                
+
                 if (t.transaction.getCurrency() != null) {
                     viewModel.selectCurrency(t.transaction.getCurrency());
-                    
+
                     // The saved rate is Functional / Transaction. 
                     // We need to convert it to Display / Transaction for the UI.
                     BigDecimal savedRate = t.transaction.getExchangeRate();
@@ -433,15 +451,15 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                         // Calculate UI rate relative to current reporting currency
                         android.content.SharedPreferences prefs = requireContext().getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
                         String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
-                        
+
                         CompletableFuture.runAsync(() -> {
                             AppDatabase db = DatabaseClient.getInstance(requireContext()).getAppDatabase();
                             com.tdn.personalaccounting.repository.entity.ExchangeRate displayRateEntity = db.exchangeRateDao().getByCurrency(displayCurrency);
                             BigDecimal fToD = (displayRateEntity != null) ? displayRateEntity.getRate() : BigDecimal.ONE;
-                            
+
                             // UI Rate (Display/Trans) = Saved Rate (Functional/Trans) * (Display/Functional)
                             BigDecimal uiRate = savedRate.multiply(fToD).setScale(6, java.math.RoundingMode.HALF_UP);
-                            
+
                             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                                 viewModel.setExchangeRate(uiRate);
                                 updateConvertedAmountDisplay();
@@ -453,7 +471,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                     currentType = t.transaction.getType();
                     int checkedId = R.id.btn_type_expense;
                     if (currentType == TransactionType.INCOME) checkedId = R.id.btn_type_income;
-                    else if (currentType == TransactionType.TRANSFER) checkedId = R.id.btn_type_transfer;
+                    else if (currentType == TransactionType.TRANSFER)
+                        checkedId = R.id.btn_type_transfer;
                     typeToggle.check(checkedId);
                     viewModel.setTransactionType(currentType);
                 }
@@ -493,12 +512,13 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         String amountStr = amountInput.getText().toString().trim();
         String desc = descriptionInput.getText().toString();
         Date date = viewModel.getSelectedDate().getValue();
-        
+
         String rateStr = exchangeRateInput != null ? exchangeRateInput.getText().toString().trim() : "1";
         BigDecimal rate = BigDecimal.ONE;
         try {
             if (!rateStr.isEmpty()) rate = new BigDecimal(rateStr);
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException ignored) {
+        }
 
         if (amountStr.isEmpty()) {
             Toast.makeText(requireContext(), R.string.msg_enter_amount, Toast.LENGTH_SHORT).show();
@@ -535,7 +555,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             if (convertedAmountContainer != null) {
                 convertedAmountContainer.setVisibility(isDifferent ? View.VISIBLE : View.GONE);
             }
-            
+
             if (isDifferent) {
                 if (exchangeRateLabel != null) {
                     // Show rate: 1 Transaction = X Display
@@ -551,10 +571,10 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
 
     private void updateConvertedAmountDisplay() {
         if (convertedAmountText == null) return;
-        
+
         String amountStr = amountInput.getText().toString().trim();
         BigDecimal uiRate = viewModel.getExchangeRate().getValue();
-        
+
         if (amountStr.isEmpty() || uiRate == null || uiRate.compareTo(BigDecimal.ZERO) <= 0) {
             convertedAmountText.setText("0.00");
             return;
@@ -564,35 +584,14 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             BigDecimal originalAmount = new BigDecimal(amountStr);
             // Converted (Display) = Amount (Trans) * Rate
             BigDecimal convertedInDisplay = originalAmount.multiply(uiRate);
-            
+
             android.content.SharedPreferences prefs = requireContext().getSharedPreferences(com.tdn.personalaccounting.util.Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
             String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
-            
+
             convertedAmountText.setText(com.tdn.personalaccounting.util.CurrencyUtils.formatAmount(convertedInDisplay, displayCurrency));
         } catch (Exception ignored) {
             convertedAmountText.setText("0.00");
         }
     }
 
-    private int getThemeColorForLedger(Ledger.LedgerType type) {
-        switch (type) {
-            case CURRENT_ASSET:
-            case FIX_ASSET:
-            case EQUITY:
-                return ContextCompat.getColor(requireContext(), R.color.color_assets);
-            case CURRENT_LIABILITY:
-            case LONG_TERM_LIABILITY:
-                return ContextCompat.getColor(requireContext(), R.color.color_liabilities);
-            case INCOME:
-                return ContextCompat.getColor(requireContext(), R.color.color_income);
-            case EXPENSE:
-                return ContextCompat.getColor(requireContext(), R.color.color_expenses);
-            default:
-                return ContextCompat.getColor(requireContext(), R.color.primary);
-        }
-    }
-
-    private int getAlphaColor(int color, float alpha) {
-        return Color.argb(Math.round(Color.alpha(color) * alpha), Color.red(color), Color.green(color), Color.blue(color));
-    }
 }

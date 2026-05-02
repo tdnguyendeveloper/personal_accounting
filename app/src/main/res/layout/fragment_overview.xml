@@ -12,9 +12,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="120dp">
+        android:paddingHorizontal="@dimen/spacing_6"
+        android:paddingTop="@dimen/spacing_6"
+        android:paddingBottom="@dimen/spacing_20">
 
         <!-- Top Navigation Bar -->
         <LinearLayout
@@ -22,14 +22,14 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="32dp">
+            android:layout_marginBottom="@dimen/spacing_8">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/financial_snapshot"
-                android:textSize="22sp"
+                android:textSize="@dimen/text_title_lg"
                 android:fontFamily="sans-serif-medium"
                 android:textStyle="bold"
                 android:textColor="?attr/textColor"
@@ -37,14 +37,14 @@
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/profile_image_container"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="@dimen/spacing_11"
+                android:layout_height="@dimen/spacing_11"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:cardCornerRadius="22dp"
+                app:cardCornerRadius="@dimen/card_corner_radius_lg"
                 app:cardElevation="0dp"
-                app:strokeWidth="1dp"
+                app:strokeWidth="@dimen/spacing_0_5"
                 app:strokeColor="?attr/dividerColor"
                 app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
@@ -52,7 +52,7 @@
                     android:id="@+id/profile_image"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:padding="8dp"
+                    android:padding="@dimen/spacing_2"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_account_circle"
                     app:tint="?attr/colorPrimary"
@@ -73,8 +73,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                app:cardCornerRadius="24dp"
+                android:layout_marginEnd="@dimen/spacing_2"
+                app:cardCornerRadius="@dimen/card_corner_radius_lg"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="?attr/cardBackgroundColor">
 
@@ -82,14 +82,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="@dimen/spacing_5">
 
                     <TextView
                         android:id="@+id/net_worth_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/net_worth_label_caps"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor"
                         android:textAllCaps="true"
@@ -99,51 +99,51 @@
                         android:id="@+id/net_worth_value"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="$0"
-                        android:textSize="24sp"
+                        android:layout_marginTop="@dimen/spacing_1"
+                        android:text="@string/default_money_amount"
+                        android:textSize="@dimen/text_headline_sm"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
-                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeMinTextSize="@dimen/text_body_sm"
                         app:autoSizeStepGranularity="1sp" />
 
                     <TextView
                         android:id="@+id/assets_trend"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/spacing_2"
                         android:text="@string/assets"
-                        android:textSize="11sp" />
+                        android:textSize="@dimen/text_label_sm" />
 
                     <TextView
                         android:id="@+id/liabilities_trend"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/liabilities"
-                        android:textSize="11sp"
+                        android:textSize="@dimen/text_label_sm"
                         android:textColor="@color/color_liabilities" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="@dimen/spacing_3"
                         android:gravity="center_vertical">
                         <ImageView
                             android:id="@+id/net_worth_trend_icon"
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
+                            android:layout_width="@dimen/icon_size_xs"
+                            android:layout_height="@dimen/icon_size_xs"
                             android:src="@drawable/ic_trending_up"
                             app:tint="@color/primary" />
                         <TextView
                             android:id="@+id/net_worth_trend_percent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:text="+0.0% vs LQ"
-                            android:textSize="11sp"
+                            android:layout_marginStart="@dimen/spacing_1"
+                            tools:text="+0.0% vs LQ"
+                            android:textSize="@dimen/text_label_sm"
                             android:textStyle="bold"
                             android:textColor="@color/primary" />
                     </LinearLayout>
@@ -155,8 +155,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                app:cardCornerRadius="24dp"
+                android:layout_marginStart="@dimen/spacing_2"
+                app:cardCornerRadius="@dimen/card_corner_radius_lg"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="?attr/cardBackgroundColor">
 
@@ -164,14 +164,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="@dimen/spacing_5">
 
                     <TextView
                         android:id="@+id/net_savings_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/net_savings_label_caps"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor"
                         android:textAllCaps="true"
@@ -181,50 +181,50 @@
                         android:id="@+id/net_savings_value"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="$0"
-                        android:textSize="24sp"
+                        android:layout_marginTop="@dimen/spacing_1"
+                        android:text="@string/default_money_amount"
+                        android:textSize="@dimen/text_headline_sm"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
-                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeMinTextSize="@dimen/text_body_sm"
                         app:autoSizeStepGranularity="1sp" />
 
                     <TextView
                         android:id="@+id/income_trend"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/spacing_2"
                         android:text="@string/income_label"
-                        android:textSize="11sp" />
+                        android:textSize="@dimen/text_label_sm" />
 
                     <TextView
                         android:id="@+id/expenses_trend"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/expenses_label"
-                        android:textSize="11sp" />
+                        android:textSize="@dimen/text_label_sm" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="@dimen/spacing_3"
                         android:gravity="center_vertical">
                         <ImageView
                             android:id="@+id/net_savings_trend_icon"
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
+                            android:layout_width="@dimen/icon_size_xs"
+                            android:layout_height="@dimen/icon_size_xs"
                             android:src="@drawable/ic_trending_up"
                             app:tint="@color/primary" />
                         <TextView
                             android:id="@+id/net_savings_trend_percent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:text="+0.0% vs LM"
-                            android:textSize="11sp"
+                            android:layout_marginStart="@dimen/spacing_1"
+                            tools:text="+0.0% vs LM"
+                            android:textSize="@dimen/text_label_sm"
                             android:textStyle="bold"
                             android:textColor="@color/primary" />
                     </LinearLayout>
@@ -236,8 +236,8 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            app:cardCornerRadius="24dp"
+            android:layout_marginTop="@dimen/spacing_8"
+            app:cardCornerRadius="@dimen/card_corner_radius_lg"
             app:cardElevation="0dp"
             app:strokeWidth="0dp"
             app:cardBackgroundColor="?attr/cardBackgroundColor">
@@ -246,17 +246,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:padding="@dimen/spacing_6">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/capital_allocation_label"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body_md"
                     android:textStyle="bold"
                     android:textColor="?attr/textSecondaryColor"
                     android:letterSpacing="0.05"
-                    android:layout_marginBottom="24dp" />
+                    android:layout_marginBottom="@dimen/spacing_6" />
 
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -266,7 +266,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/assets"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
                     <TextView
@@ -276,12 +276,12 @@
                         android:layout_alignParentEnd="true"
                         android:layout_toEndOf="@id/capital_assets_label"
                         android:gravity="end"
-                        android:text="$0"
-                        android:textSize="16sp"
+                        android:text="@string/default_money_amount"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor"
                         android:maxLines="1"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="10sp"
                         app:autoSizeStepGranularity="1sp" />
@@ -290,7 +290,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
+                    android:layout_marginTop="@dimen/spacing_4">
                     <TextView
                         android:id="@+id/total_assets_percent_label"
                         android:layout_width="wrap_content"
@@ -298,7 +298,7 @@
                         android:layout_alignParentStart="true"
                         android:layout_toStartOf="@+id/negative_net_worth_percent_label"
                         android:text="@string/label_total_assets_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_assets"
                         android:letterSpacing="0.05"
@@ -309,9 +309,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         android:text="@string/label_net_worth_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_liabilities"
                         android:letterSpacing="0.05"
@@ -323,9 +323,9 @@
                     android:id="@+id/total_assets_progress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:trackThickness="12dp"
-                    app:trackCornerRadius="6dp"
+                    android:layout_marginTop="@dimen/spacing_2"
+                    app:trackThickness="@dimen/spacing_3"
+                    app:trackCornerRadius="@dimen/spacing_1_5"
                     app:indicatorColor="@color/color_assets"
                     app:trackColor="?attr/cardSecondaryBackgroundColor"
                     android:progress="0" />
@@ -333,13 +333,13 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp">
+                    android:layout_marginTop="@dimen/spacing_8">
                     <TextView
                         android:id="@+id/capital_liabilities_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/liabilities"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_liabilities" />
                     <TextView
@@ -349,12 +349,12 @@
                         android:layout_alignParentEnd="true"
                         android:layout_toEndOf="@id/capital_liabilities_label"
                         android:gravity="end"
-                        android:text="$0"
-                        android:textSize="16sp"
+                        android:text="@string/default_money_amount"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_liabilities"
                         android:maxLines="1"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="10sp"
                         app:autoSizeStepGranularity="1sp" />
@@ -363,7 +363,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp">
+                    android:layout_marginTop="@dimen/spacing_4">
                     <TextView
                         android:id="@+id/liab_percent_label"
                         android:layout_width="wrap_content"
@@ -371,7 +371,7 @@
                         android:layout_alignParentStart="true"
                         android:layout_toStartOf="@+id/net_worth_percent_label"
                         android:text="@string/label_liab_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_liabilities"
                         android:letterSpacing="0.05"
@@ -382,9 +382,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         android:text="@string/label_net_worth_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_assets"
                         android:letterSpacing="0.05"
@@ -396,9 +396,9 @@
                     android:id="@+id/liab_net_worth_progress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:trackThickness="12dp"
-                    app:trackCornerRadius="6dp"
+                    android:layout_marginTop="@dimen/spacing_2"
+                    app:trackThickness="@dimen/spacing_3"
+                    app:trackCornerRadius="@dimen/spacing_1_5"
                     app:indicatorColor="@color/color_liabilities"
                     app:trackColor="@color/liabilities_fixed"
                     android:progress="0" />
@@ -406,10 +406,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="@dimen/spacing_6"
                     android:layout_gravity="center_horizontal"
                     android:text="@string/accounting_identity_label"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label_md"
                     android:textColor="?attr/textSecondaryColor" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -418,8 +418,8 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:cardCornerRadius="24dp"
+            android:layout_marginTop="@dimen/spacing_6"
+            app:cardCornerRadius="@dimen/card_corner_radius_lg"
             app:cardElevation="0dp"
             app:strokeWidth="0dp"
             app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
@@ -428,7 +428,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:padding="@dimen/spacing_6">
 
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -437,7 +437,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/monthly_flow_label"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textSecondaryColor"
                         android:letterSpacing="0.05" />
@@ -447,8 +447,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:text="Oct 1 - Oct 31"
-                        android:textSize="12sp"
+                        tools:text="Oct 1 - Oct 31"
+                        android:textSize="@dimen/text_label_md"
                         android:textColor="?attr/textSecondaryColor" />
                 </RelativeLayout>
 
@@ -456,13 +456,13 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp">
+                    android:layout_marginTop="@dimen/spacing_6">
                     <TextView
                         android:id="@+id/flow_income_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/income_label"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
                     <TextView
@@ -472,12 +472,12 @@
                         android:layout_alignParentEnd="true"
                         android:layout_toEndOf="@id/flow_income_label"
                         android:gravity="end"
-                        android:text="$0"
-                        android:textSize="16sp"
+                        android:text="@string/default_money_amount"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor"
                         android:maxLines="1"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="10sp"
                         app:autoSizeStepGranularity="1sp" />
@@ -486,7 +486,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_marginTop="@dimen/spacing_3">
                     <TextView
                         android:id="@+id/total_income_percent_label"
                         android:layout_width="wrap_content"
@@ -494,7 +494,7 @@
                         android:layout_alignParentStart="true"
                         android:layout_toStartOf="@+id/negative_savings_percent_label"
                         android:text="@string/label_total_income_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_income"
                         android:letterSpacing="0.05"
@@ -505,9 +505,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         android:text="@string/label_savings_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_expenses"
                         android:letterSpacing="0.05"
@@ -519,9 +519,9 @@
                     android:id="@+id/income_progress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:trackThickness="12dp"
-                    app:trackCornerRadius="6dp"
+                    android:layout_marginTop="@dimen/spacing_2"
+                    app:trackThickness="@dimen/spacing_3"
+                    app:trackCornerRadius="@dimen/spacing_1_5"
                     app:indicatorColor="@color/color_income"
                     app:trackColor="?attr/cardSecondaryBackgroundColor"
                     android:progress="0" />
@@ -530,13 +530,13 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp">
+                    android:layout_marginTop="@dimen/spacing_8">
                     <TextView
                         android:id="@+id/flow_outflow_savings_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/expenses_label"
-                        android:textSize="16sp"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
                     <TextView
@@ -546,12 +546,12 @@
                         android:layout_alignParentEnd="true"
                         android:layout_toEndOf="@id/flow_outflow_savings_label"
                         android:gravity="end"
-                        android:text="$0"
-                        android:textSize="16sp"
+                        android:text="@string/default_money_amount"
+                        android:textSize="@dimen/text_body_md"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor"
                         android:maxLines="1"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="10sp"
                         app:autoSizeStepGranularity="1sp" />
@@ -560,7 +560,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
+                    android:layout_marginTop="@dimen/spacing_3">
                     <TextView
                         android:id="@+id/expense_percent_label"
                         android:layout_width="wrap_content"
@@ -568,7 +568,7 @@
                         android:layout_alignParentStart="true"
                         android:layout_toStartOf="@+id/savings_percent_label"
                         android:text="@string/label_exp_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_expenses"
                         android:letterSpacing="0.05"
@@ -579,9 +579,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="@dimen/spacing_2"
                         android:text="@string/label_savings_percent"
-                        android:textSize="10sp"
+                        android:textSize="@dimen/text_label_md"
                         android:textStyle="bold"
                         android:textColor="@color/color_income"
                         android:letterSpacing="0.05"
@@ -593,9 +593,9 @@
                     android:id="@+id/outflow_savings_progress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:trackThickness="12dp"
-                    app:trackCornerRadius="6dp"
+                    android:layout_marginTop="@dimen/spacing_2"
+                    app:trackThickness="@dimen/spacing_3"
+                    app:trackCornerRadius="@dimen/spacing_1_5"
                     app:indicatorColor="@color/color_expenses"
                     app:trackColor="?attr/cardBackgroundColor"
                     android:progress="0" />
@@ -603,10 +603,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="@dimen/spacing_6"
                     android:layout_gravity="center_horizontal"
                     android:text="@string/income_minus_expenses_label"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label_md"
                     android:textStyle="italic"
                     android:textColor="?attr/textSecondaryColor" />
             </LinearLayout>

@@ -18,9 +18,6 @@ public interface ExchangeRateDao {
     @Query("SELECT * FROM exchange_rates WHERE currencyCode = :currencyCode")
     ExchangeRate getByCurrency(String currencyCode);
 
-    @Query("SELECT * FROM exchange_rates WHERE currencyCode = :currencyCode")
-    LiveData<ExchangeRate> getByCurrencyLive(String currencyCode);
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(ExchangeRate exchangeRate);
 

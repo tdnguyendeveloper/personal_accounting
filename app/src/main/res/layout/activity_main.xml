@@ -11,7 +11,7 @@
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingBottom="100dp" />
+        android:paddingBottom="@dimen/spacing_25" />
 
     <!-- Editorial Floating Bottom Bar -->
     <com.google.android.material.card.MaterialCardView
@@ -20,7 +20,7 @@
         android:layout_gravity="bottom"
         android:layout_marginHorizontal="@dimen/spacing_4"
         android:layout_marginBottom="@dimen/spacing_4"
-        app:cardCornerRadius="24dp"
+        app:cardCornerRadius="@dimen/card_corner_radius_lg"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
         app:cardBackgroundColor="@color/bottom_nav_glass">
@@ -28,10 +28,10 @@
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_navigation_view"
             android:layout_width="match_parent"
-            android:layout_height="80dp"
+            android:layout_height="@dimen/spacing_20"
             app:backgroundTint="@android:color/transparent"
             app:elevation="0dp"
-            app:itemIconSize="24dp"
+            app:itemIconSize="@dimen/icon_size_lg"
             app:itemIconTint="@color/bottom_nav_colors"
             app:itemTextColor="@color/bottom_nav_colors"
             app:labelVisibilityMode="labeled"
@@ -49,14 +49,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="80dp"
+        android:layout_marginBottom="@dimen/spacing_20"
         android:visibility="gone"
         app:srcCompat="@drawable/ic_add"
         app:backgroundTint="@color/primary"
         app:tint="@color/on_primary"
-        app:elevation="8dp"
-        app:maxImageSize="32dp"
-        app:fabCustomSize="64dp"
+        app:elevation="@dimen/spacing_2"
+        app:maxImageSize="@dimen/icon_size_xl"
+        app:fabCustomSize="@dimen/spacing_16"
         app:borderWidth="0dp"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Pill" />
 
@@ -78,8 +78,8 @@
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="@dimen/spacing_20"
+                android:layout_height="@dimen/spacing_20"
                 android:src="@drawable/ic_account_circle"
                 app:tint="?attr/colorPrimary"
                 android:alpha="0.2" />
@@ -88,10 +88,10 @@
                 android:id="@+id/btn_unlock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/spacing_6"
                 android:text="@string/unlock"
                 android:textAllCaps="false"
-                app:cornerRadius="24dp" />
+                app:cornerRadius="@dimen/card_corner_radius_lg" />
         </LinearLayout>
     </FrameLayout>
 

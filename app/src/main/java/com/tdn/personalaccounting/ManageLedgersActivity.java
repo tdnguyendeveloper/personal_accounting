@@ -34,20 +34,12 @@ public class ManageLedgersActivity extends BaseActivity {
 
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
             LedgerPagerAdapter.LedgerGroup group = LedgerPagerAdapter.LedgerGroup.values()[position];
-            switch (group) {
-                case ASSETS:
-                    tab.setText(R.string.assets);
-                    break;
-                case LIABILITIES:
-                    tab.setText(R.string.liabilities);
-                    break;
-                case INCOMES:
-                    tab.setText(R.string.incomes);
-                    break;
-                case EXPENSES:
-                    tab.setText(R.string.expenses_label);
-                    break;
-            }
+            tab.setText(switch (group) {
+                case ASSETS -> R.string.assets;
+                case LIABILITIES -> R.string.liabilities;
+                case INCOMES -> R.string.incomes;
+                case EXPENSES -> R.string.expenses_label;
+            });
         }).attach();
 
         FloatingActionButton fab = findViewById(R.id.add_ledger_fab);
@@ -55,25 +47,14 @@ public class ManageLedgersActivity extends BaseActivity {
             int currentItem = viewPager.getCurrentItem();
             LedgerPagerAdapter.LedgerGroup currentGroup = LedgerPagerAdapter.LedgerGroup.values()[currentItem];
 
-            Ledger.LedgerType defaultType;
-            switch (currentGroup) {
-                case ASSETS:
-                    defaultType = Ledger.LedgerType.CURRENT_ASSET;
-                    break;
-                case LIABILITIES:
-                    defaultType = Ledger.LedgerType.CURRENT_LIABILITY;
-                    break;
-                case INCOMES:
-                    defaultType = Ledger.LedgerType.INCOME;
-                    break;
-                case EXPENSES:
-                default:
-                    defaultType = Ledger.LedgerType.EXPENSE;
-                    break;
-            }
+            Ledger.LedgerType defaultType = switch (currentGroup) {
+                case ASSETS -> Ledger.LedgerType.CURRENT_ASSET;
+                case LIABILITIES -> Ledger.LedgerType.CURRENT_LIABILITY;
+                case INCOMES -> Ledger.LedgerType.INCOME;
+                case EXPENSES -> Ledger.LedgerType.EXPENSE;
+            };
 
-            AddEditLedgerDialogFragment.newInstance(-1, defaultType.name())
-                    .show(getSupportFragmentManager(), "add_ledger");
+            AddEditLedgerDialogFragment.newInstance(-1, defaultType.name()).show(getSupportFragmentManager(), "add_ledger");
         });
     }
 }

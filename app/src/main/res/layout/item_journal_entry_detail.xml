@@ -3,22 +3,22 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingVertical="4dp"
+    android:paddingVertical="@dimen/spacing_1"
     android:gravity="center_vertical">
 
     <View
         android:id="@+id/entry_indicator"
-        android:layout_width="4dp"
-        android:layout_height="4dp"
+        android:layout_width="@dimen/spacing_1"
+        android:layout_height="@dimen/spacing_1"
         android:background="@drawable/bg_circle_light"
-        android:layout_marginEnd="8dp" />
+        android:layout_marginEnd="@dimen/spacing_2" />
 
     <TextView
         android:id="@+id/entry_type_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/debits"
-        android:textSize="12sp"
+        android:textSize="@dimen/text_body_sm"
         android:textColor="?attr/textSecondaryColor"
         android:fontFamily="sans-serif-medium" />
 
@@ -27,9 +27,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="@dimen/spacing_1"
         android:text="Groceries"
-        android:textSize="12sp"
+        android:textSize="@dimen/text_body_sm"
         android:textColor="?attr/textColor"
         android:textStyle="bold" />
 
@@ -37,9 +37,9 @@
         android:id="@+id/entry_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="@dimen/spacing_1"
         android:text="$142.50"
-        android:textSize="12sp"
+        android:textSize="@dimen/text_body_sm"
         android:textStyle="bold"
         android:textColor="@color/color_income"
         android:maxLines="1"

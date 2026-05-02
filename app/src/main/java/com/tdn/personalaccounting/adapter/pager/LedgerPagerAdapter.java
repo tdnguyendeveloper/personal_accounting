@@ -8,12 +8,9 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
 import com.tdn.personalaccounting.ui.settings.LedgerListFragment;
 
 public class LedgerPagerAdapter extends FragmentStateAdapter {
-    
+
     public enum LedgerGroup {
-        ASSETS,
-        LIABILITIES,
-        INCOMES,
-        EXPENSES
+        ASSETS, LIABILITIES, INCOMES, EXPENSES
     }
 
     public LedgerPagerAdapter(@NonNull FragmentActivity activity) {

@@ -17,14 +17,13 @@ import java.io.OutputStream;
 public class CloudBackupHelper {
 
     private static final String TAG = "CloudBackupHelper";
-    private static final String DATABASE_NAME = "PersonalAccounting";
 
     public interface BackupCallback {
         void onComplete(boolean success, String message);
     }
 
     public static void backupDatabaseToUri(Context context, Uri uri, BackupCallback callback) {
-        File dbFile = context.getDatabasePath(DATABASE_NAME);
+        File dbFile = context.getDatabasePath(com.tdn.personalaccounting.util.Constants.getDatabaseName(context));
         if (!dbFile.exists()) {
             callback.onComplete(false, context.getString(R.string.msg_db_not_found));
             return;
@@ -32,8 +31,7 @@ public class CloudBackupHelper {
         try {
             checkpoint(context);
 
-            try (FileInputStream fis = new FileInputStream(dbFile);
-                 OutputStream os = getOutputStream(context, uri)) {
+            try (FileInputStream fis = new FileInputStream(dbFile); OutputStream os = getOutputStream(context, uri)) {
 
                 if (os == null) {
                     callback.onComplete(false, context.getString(R.string.msg_backup_failed, "Could not open output stream"));
@@ -50,7 +48,7 @@ public class CloudBackupHelper {
     }
 
     public static void restoreDatabaseFromUri(Context context, Uri uri, BackupCallback callback) {
-        File dbFile = context.getDatabasePath(DATABASE_NAME);
+        File dbFile = context.getDatabasePath(com.tdn.personalaccounting.util.Constants.getDatabaseName(context));
 
         try (InputStream is = getInputStream(context, uri)) {
             if (is == null) {
@@ -100,15 +98,14 @@ public class CloudBackupHelper {
             return;
         }
 
-        File dbFile = context.getDatabasePath(DATABASE_NAME);
+        File dbFile = context.getDatabasePath(com.tdn.personalaccounting.util.Constants.getDatabaseName(context));
 
         try {
             DatabaseClient.getInstance(context).getAppDatabase().close();
 
             deleteAncillaryFiles(context);
 
-            try (FileInputStream fis = new FileInputStream(sourceFile);
-                 FileOutputStream fos = new FileOutputStream(dbFile)) {
+            try (FileInputStream fis = new FileInputStream(sourceFile); FileOutputStream fos = new FileOutputStream(dbFile)) {
                 copyStream(fis, fos);
             }
 
@@ -121,16 +118,15 @@ public class CloudBackupHelper {
 
     public static void checkpoint(Context context) {
         try {
-            DatabaseClient.getInstance(context).getAppDatabase().getOpenHelper()
-                    .getWritableDatabase().query("PRAGMA wal_checkpoint(FULL)").close();
+            DatabaseClient.getInstance(context).getAppDatabase().getOpenHelper().getWritableDatabase().query("PRAGMA wal_checkpoint(FULL)").close();
         } catch (Exception e) {
             Log.e(TAG, "WAL Checkpoint failed", e);
         }
     }
 
     private static void deleteAncillaryFiles(Context context) {
-        File shm = new File(context.getDatabasePath(DATABASE_NAME).getPath() + "-shm");
-        File wal = new File(context.getDatabasePath(DATABASE_NAME).getPath() + "-wal");
+        File shm = new File(context.getDatabasePath(com.tdn.personalaccounting.util.Constants.getDatabaseName(context)).getPath() + "-shm");
+        File wal = new File(context.getDatabasePath(com.tdn.personalaccounting.util.Constants.getDatabaseName(context)).getPath() + "-wal");
         if (shm.exists()) shm.delete();
         if (wal.exists()) wal.delete();
     }

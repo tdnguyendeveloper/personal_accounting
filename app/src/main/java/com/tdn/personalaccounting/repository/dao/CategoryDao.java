@@ -15,9 +15,6 @@ import java.util.List;
 
 @Dao
 public interface CategoryDao {
-    @Query("SELECT * FROM categories")
-    LiveData<List<Category>> getAll();
-
     @Transaction
     @Query("SELECT c.*, t.name as translatedName " +
             "FROM categories c " +

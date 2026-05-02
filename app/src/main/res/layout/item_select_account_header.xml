@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
@@ -10,8 +11,8 @@
 
     <View
         android:id="@+id/header_dot"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
+        android:layout_width="@dimen/spacing_2"
+        android:layout_height="@dimen/spacing_2"
         android:background="@drawable/bg_circle_light"
         android:backgroundTint="@color/primary" />
 
@@ -21,17 +22,18 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="@dimen/spacing_3"
-        android:text="@string/assets"
+        tools:text="@string/assets"
         android:textColor="?attr/textSecondaryColor"
-        android:textSize="11sp"
+        android:textSize="@dimen/text_label_sm"
         android:textStyle="bold"
         android:letterSpacing="0.1" />
 
     <ImageView
         android:id="@+id/header_arrow"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="@dimen/icon_size_md"
+        android:layout_height="@dimen/icon_size_md"
         android:src="@drawable/ic_expand_more"
-        app:tint="?attr/textSecondaryColor" />
+        app:tint="?attr/textSecondaryColor"
+        android:contentDescription="@null" />
 
 </LinearLayout>

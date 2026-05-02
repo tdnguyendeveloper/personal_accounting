@@ -9,12 +9,7 @@ import androidx.room.PrimaryKey;
 import java.math.BigDecimal;
 import java.util.Date;
 
-@Entity(tableName = "transactions",
-        foreignKeys = @ForeignKey(entity = Category.class,
-                parentColumns = "id",
-                childColumns = "categoryId",
-                onDelete = ForeignKey.SET_NULL),
-        indices = {@Index("categoryId")})
+@Entity(tableName = "transactions", foreignKeys = @ForeignKey(entity = Category.class, parentColumns = "id", childColumns = "categoryId", onDelete = ForeignKey.SET_NULL), indices = {@Index("categoryId")})
 public class Transaction {
     @PrimaryKey(autoGenerate = true)
     private long id;

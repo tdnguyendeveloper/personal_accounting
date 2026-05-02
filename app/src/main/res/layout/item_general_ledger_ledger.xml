@@ -18,7 +18,7 @@
         <!-- Left Accent Bar per DESIGN.md -->
         <View
             android:id="@+id/ledger_type_accent"
-            android:layout_width="4dp"
+            android:layout_width="@dimen/spacing_1"
             android:layout_height="match_parent"
             android:background="@color/primary" />
 
@@ -36,17 +36,17 @@
                 android:layout_marginBottom="@dimen/spacing_4">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="@dimen/spacing_10"
+                    android:layout_height="@dimen/spacing_10"
                     android:layout_marginEnd="@dimen/spacing_4"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="@dimen/card_corner_radius_sm"
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
                     <ImageView
                         android:id="@+id/ledger_icon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="@dimen/icon_size_lg"
+                        android:layout_height="@dimen/icon_size_lg"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_savings"
                         app:tint="@color/primary"
@@ -59,7 +59,7 @@
                     android:layout_height="wrap_content"
                     tools:text="Main Savings"
                     android:textColor="?attr/textColor"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/text_body_md"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -86,7 +86,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/opening"
                             android:textColor="?attr/textSecondaryColor"
-                            android:textSize="11sp"
+                            android:textSize="@dimen/text_label_sm"
                             android:textStyle="bold"
                             android:textAllCaps="true"
                             android:letterSpacing="0.05" />
@@ -96,7 +96,7 @@
                             android:layout_height="wrap_content"
                             tools:text="$240,500.00"
                             android:textColor="?attr/textColor"
-                            android:textSize="16sp"
+                            android:textSize="@dimen/text_body_md"
                             android:textStyle="bold"
                             android:maxLines="1"
                             app:autoSizeTextType="uniform"
@@ -114,7 +114,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/closing"
                             android:textColor="?attr/textSecondaryColor"
-                            android:textSize="11sp"
+                            android:textSize="@dimen/text_label_sm"
                             android:textStyle="bold"
                             android:textAllCaps="true"
                             android:letterSpacing="0.05" />
@@ -124,7 +124,7 @@
                             android:layout_height="wrap_content"
                             tools:text="$248,700.00"
                             android:textColor="?attr/textColor"
-                            android:textSize="16sp"
+                            android:textSize="@dimen/text_body_md"
                             android:textStyle="bold"
                             android:maxLines="1"
                             app:autoSizeTextType="uniform"
@@ -152,7 +152,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/debits"
                             android:textColor="?attr/textSecondaryColor"
-                            android:textSize="11sp"
+                            android:textSize="@dimen/text_label_sm"
                             android:textStyle="bold"
                             android:textAllCaps="true"
                             android:letterSpacing="0.05" />
@@ -162,7 +162,7 @@
                             android:layout_height="wrap_content"
                             tools:text="+$8,200.00"
                             android:textColor="@color/color_income"
-                            android:textSize="16sp"
+                            android:textSize="@dimen/text_body_md"
                             android:textStyle="bold"
                             android:maxLines="1"
                             app:autoSizeTextType="uniform"
@@ -181,7 +181,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/credits"
                             android:textColor="?attr/textSecondaryColor"
-                            android:textSize="11sp"
+                            android:textSize="@dimen/text_label_sm"
                             android:textStyle="bold"
                             android:textAllCaps="true"
                             android:letterSpacing="0.05" />
@@ -191,7 +191,7 @@
                             android:layout_height="wrap_content"
                             tools:text="-$0.00"
                             android:textColor="@color/tertiary"
-                            android:textSize="16sp"
+                            android:textSize="@dimen/text_body_md"
                             android:textStyle="bold"
                             android:maxLines="1"
                             app:autoSizeTextType="uniform"

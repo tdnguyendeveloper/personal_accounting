@@ -10,10 +10,10 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.tdn.personalaccounting.model.ReportingContext;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.util.Constants;
-import com.tdn.personalaccounting.util.backuprestore.cloud.CloudConfigManager;
 import com.tdn.personalaccounting.util.data.DataHelper;
 
 import java.math.BigDecimal;
@@ -29,31 +29,23 @@ public class SettingsViewModel extends AndroidViewModel {
 
     private final SharedPreferences mGlobalPrefs;
     private SharedPreferences mProfilePrefs;
-    
+
     private final MutableLiveData<Boolean> mDarkMode = new MutableLiveData<>();
     private final MutableLiveData<String> mLanguage = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mRequireLogin = new MutableLiveData<>();
     private final MutableLiveData<String> mDefaultCurrency = new MutableLiveData<>();
     private final MutableLiveData<String> mFunctionalCurrency = new MutableLiveData<>();
     private final MutableLiveData<BigDecimal> mReportingRate = new MutableLiveData<>(BigDecimal.ONE);
-    
-    public static class ReportingContext {
-        public final String currencyCode;
-        public final BigDecimal rate;
-        public ReportingContext(String currencyCode, BigDecimal rate) {
-            this.currencyCode = currencyCode;
-            this.rate = rate;
-        }
-    }
+
     private final MutableLiveData<ReportingContext> mReportingContext = new MutableLiveData<>(new ReportingContext("USD", BigDecimal.ONE));
-    
+
     private final MutableLiveData<String> mStorageStrategy = new MutableLiveData<>();
     private final MutableLiveData<String> mCloudAccount = new MutableLiveData<>();
     private final MutableLiveData<String> mLastCloudAccount = new MutableLiveData<>();
     private final MutableLiveData<String> mLocalUri = new MutableLiveData<>();
     private final MutableLiveData<String> mCurrentProfile = new MutableLiveData<>();
     private final MutableLiveData<List<String>> mProfiles = new MutableLiveData<>();
-    
+
     private final MutableLiveData<String> mProfileIcon = new MutableLiveData<>();
     private final MutableLiveData<String> mProfileDescription = new MutableLiveData<>();
     private final MutableLiveData<List<com.tdn.personalaccounting.repository.entity.ExchangeRate>> mExchangeRates = new MutableLiveData<>();
@@ -68,7 +60,7 @@ public class SettingsViewModel extends AndroidViewModel {
         mDarkMode.setValue(mGlobalPrefs.getBoolean(Constants.DARK_MODE_KEY, false));
         mLanguage.setValue(mGlobalPrefs.getString(Constants.LANGUAGE_KEY, "en"));
         mRequireLogin.setValue(mGlobalPrefs.getBoolean(Constants.REQUIRE_LOGIN_KEY, false));
-        
+
         String defaultCurrency = mGlobalPrefs.getString(Constants.CURRENCY_KEY, "USD");
         mDefaultCurrency.setValue(defaultCurrency);
 
@@ -78,22 +70,22 @@ public class SettingsViewModel extends AndroidViewModel {
             mGlobalPrefs.edit().putString(Constants.FUNCTIONAL_CURRENCY_KEY, functionalCurrency).apply();
         }
         mFunctionalCurrency.setValue(functionalCurrency);
-        
+
         String currentProfile = mGlobalPrefs.getString(Constants.CURRENT_PROFILE_KEY, "Default");
         mCurrentProfile.setValue(currentProfile);
-        
+
         mProfilePrefs = getApplication().getSharedPreferences(Constants.getProfilePrefsName(currentProfile), Context.MODE_PRIVATE);
-        
+
         mStorageStrategy.setValue(mProfilePrefs.getString(Constants.PREFERRED_STORAGE_STRATEGY, Constants.STRATEGY_LOCAL));
         mCloudAccount.setValue(mProfilePrefs.getString(Constants.CLOUD_ACCOUNT_EMAIL, null));
         mLastCloudAccount.setValue(mProfilePrefs.getString(Constants.LAST_CLOUD_ACCOUNT_EMAIL, null));
         mLocalUri.setValue(mProfilePrefs.getString(Constants.LOCAL_STORAGE_URI, null));
-        
+
         mProfileIcon.setValue(mProfilePrefs.getString(Constants.PROFILE_ICON_KEY, "ic_account_circle"));
         mProfileDescription.setValue(mProfilePrefs.getString(Constants.PROFILE_DESC_KEY, "New Accounting Profile"));
-        
+
         loadExchangeRates();
-        
+
         // Initialize Reporting Context
         mReportingContext.setValue(new ReportingContext(defaultCurrency, BigDecimal.ONE));
         updateReportingRate(defaultCurrency);
@@ -155,7 +147,7 @@ public class SettingsViewModel extends AndroidViewModel {
     private void updateReportingRate(String displayOverride) {
         String display = displayOverride != null ? displayOverride : mDefaultCurrency.getValue();
         String functional = mFunctionalCurrency.getValue();
-        
+
         if (display == null) display = "USD";
         if (functional == null) functional = "USD";
 
@@ -170,7 +162,7 @@ public class SettingsViewModel extends AndroidViewModel {
             AppDatabase db = DatabaseClient.getInstance(getApplication()).getAppDatabase();
             com.tdn.personalaccounting.repository.entity.ExchangeRate rateEntity = db.exchangeRateDao().getByCurrency(finalDisplay);
             BigDecimal rate = (rateEntity != null) ? rateEntity.getRate() : BigDecimal.ONE;
-            
+
             mReportingRate.postValue(rate);
             mReportingContext.postValue(new ReportingContext(finalDisplay, rate));
         });
@@ -184,7 +176,7 @@ public class SettingsViewModel extends AndroidViewModel {
         // PER USER REQUEST: Data in database should not be changed.
         // We only change the Display Currency preference.
         // ViewModels will handle dynamic conversion using stored Functional Currency.
-        
+
         CompletableFuture.runAsync(() -> {
             AppDatabase db = DatabaseClient.getInstance(getApplication()).getAppDatabase();
             String functional = mFunctionalCurrency.getValue();
@@ -206,7 +198,7 @@ public class SettingsViewModel extends AndroidViewModel {
 
             // Just update display preference
             mGlobalPrefs.edit().putString(Constants.CURRENCY_KEY, newCurrency).apply();
-            
+
             // Post everything together to ensure consistency on the main thread
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                 mDefaultCurrency.setValue(newCurrency);
@@ -214,7 +206,7 @@ public class SettingsViewModel extends AndroidViewModel {
                 mReportingContext.setValue(new ReportingContext(newCurrency, finalRate));
                 callback.onResult(true);
             });
-            
+
             // Sync rates relative to Functional Currency
             syncExchangeRates();
         });
@@ -249,10 +241,7 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public void saveCloudAccount(String email) {
-        mProfilePrefs.edit()
-                .putString(Constants.CLOUD_ACCOUNT_EMAIL, email)
-                .putString(Constants.LAST_CLOUD_ACCOUNT_EMAIL, email)
-                .apply();
+        mProfilePrefs.edit().putString(Constants.CLOUD_ACCOUNT_EMAIL, email).putString(Constants.LAST_CLOUD_ACCOUNT_EMAIL, email).apply();
         mCloudAccount.setValue(email);
         mLastCloudAccount.setValue(email);
         // Automatically switch to cloud strategy
@@ -301,7 +290,7 @@ public class SettingsViewModel extends AndroidViewModel {
             newProfilesSet.remove(oldName);
             newProfilesSet.add(name);
             mGlobalPrefs.edit().putStringSet(Constants.PROFILES_LIST_KEY, newProfilesSet).apply();
-            
+
             SharedPreferences oldPrefs = getApplication().getSharedPreferences(Constants.getProfilePrefsName(oldName), Context.MODE_PRIVATE);
             SharedPreferences newPrefs = getApplication().getSharedPreferences(Constants.getProfilePrefsName(name), Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = newPrefs.edit();
@@ -309,7 +298,8 @@ public class SettingsViewModel extends AndroidViewModel {
             for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
                 Object value = entry.getValue();
                 if (value instanceof String) editor.putString(entry.getKey(), (String) value);
-                else if (value instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) value);
+                else if (value instanceof Boolean)
+                    editor.putBoolean(entry.getKey(), (Boolean) value);
                 else if (value instanceof Integer) editor.putInt(entry.getKey(), (Integer) value);
                 else if (value instanceof Long) editor.putLong(entry.getKey(), (Long) value);
                 else if (value instanceof Float) editor.putFloat(entry.getKey(), (Float) value);
@@ -325,11 +315,8 @@ public class SettingsViewModel extends AndroidViewModel {
         }
 
         SharedPreferences currentPrefs = getApplication().getSharedPreferences(Constants.getProfilePrefsName(name), Context.MODE_PRIVATE);
-        currentPrefs.edit()
-                .putString(Constants.PROFILE_ICON_KEY, icon)
-                .putString(Constants.PROFILE_DESC_KEY, description)
-                .apply();
-        
+        currentPrefs.edit().putString(Constants.PROFILE_ICON_KEY, icon).putString(Constants.PROFILE_DESC_KEY, description).apply();
+
         if (name.equals(mCurrentProfile.getValue())) {
             mProfileIcon.setValue(icon);
             mProfileDescription.setValue(description);
@@ -344,15 +331,14 @@ public class SettingsViewModel extends AndroidViewModel {
 
         Set<String> newProfilesSet = new HashSet<>(currentProfiles);
         newProfilesSet.remove(profileName);
-        
+
         mGlobalPrefs.edit().putStringSet(Constants.PROFILES_LIST_KEY, newProfilesSet).apply();
-        
-        getApplication().getSharedPreferences(Constants.getProfilePrefsName(profileName), Context.MODE_PRIVATE)
-                .edit().clear().apply();
-        
+
+        getApplication().getSharedPreferences(Constants.getProfilePrefsName(profileName), Context.MODE_PRIVATE).edit().clear().apply();
+
         String dbName = "PersonalAccounting_" + profileName;
         getApplication().deleteDatabase(dbName);
-                
+
         mProfiles.setValue(new ArrayList<>(newProfilesSet));
     }
 
@@ -365,20 +351,17 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public boolean addProfile(String profileName, String description, String icon) {
         if (profileName == null || profileName.trim().isEmpty()) return false;
-        
+
         Set<String> currentProfiles = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList("Default")));
         Set<String> newProfilesSet = new HashSet<>(currentProfiles);
-        
+
         if (newProfilesSet.contains(profileName)) return false;
-        
+
         newProfilesSet.add(profileName);
         mGlobalPrefs.edit().putStringSet(Constants.PROFILES_LIST_KEY, newProfilesSet).apply();
-        
+
         SharedPreferences newProfilePrefs = getApplication().getSharedPreferences(Constants.getProfilePrefsName(profileName), Context.MODE_PRIVATE);
-        newProfilePrefs.edit()
-                .putString(Constants.PROFILE_DESC_KEY, description != null && !description.isEmpty() ? description : "New Accounting Profile")
-                .putString(Constants.PROFILE_ICON_KEY, icon != null ? icon : "ic_account_circle")
-                .apply();
+        newProfilePrefs.edit().putString(Constants.PROFILE_DESC_KEY, description != null && !description.isEmpty() ? description : "New Accounting Profile").putString(Constants.PROFILE_ICON_KEY, icon != null ? icon : "ic_account_circle").apply();
 
         mProfiles.setValue(new ArrayList<>(newProfilesSet));
         return true;
@@ -398,30 +381,30 @@ public class SettingsViewModel extends AndroidViewModel {
     public void syncExchangeRates() {
         String baseCurrency = mFunctionalCurrency.getValue();
         if (baseCurrency == null) baseCurrency = "USD";
-        
+
         final String finalBase = baseCurrency;
         CompletableFuture.runAsync(() -> {
             try {
                 java.net.URL url = new java.net.URL("https://open.er-api.com/v6/latest/" + finalBase);
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
-                
+
                 if (conn.getResponseCode() == 200) {
                     java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
                     StringBuilder response = new StringBuilder();
                     String line;
                     while ((line = reader.readLine()) != null) response.append(line);
                     reader.close();
-                    
+
                     org.json.JSONObject json = new org.json.JSONObject(response.toString());
                     org.json.JSONObject rates = json.getJSONObject("rates");
-                    
+
                     List<com.tdn.personalaccounting.repository.entity.ExchangeRate> rateList = new ArrayList<>();
                     java.util.Iterator<String> keys = rates.keys();
                     long now = System.currentTimeMillis();
-                    
+
                     List<String> supported = Arrays.asList("USD", "VND", "EUR", "JPY", "GBP", "CAD", "AUD", "SGD", "CHF", "CNY");
-                    
+
                     while (keys.hasNext()) {
                         String currencyCode = keys.next();
                         if (supported.contains(currencyCode)) {
@@ -429,7 +412,7 @@ public class SettingsViewModel extends AndroidViewModel {
                             rateList.add(new com.tdn.personalaccounting.repository.entity.ExchangeRate(currencyCode, rate, now));
                         }
                     }
-                    
+
                     AppDatabase db = DatabaseClient.getInstance(getApplication()).getAppDatabase();
                     db.exchangeRateDao().insertAll(rateList);
                     updateReportingRate();
@@ -443,24 +426,24 @@ public class SettingsViewModel extends AndroidViewModel {
     public void syncIndividualExchangeRate(String currencyCode) {
         String baseCurrency = mFunctionalCurrency.getValue();
         if (baseCurrency == null) baseCurrency = "USD";
-        
+
         final String finalBase = baseCurrency;
         CompletableFuture.runAsync(() -> {
             try {
                 java.net.URL url = new java.net.URL("https://open.er-api.com/v6/latest/" + finalBase);
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
-                
+
                 if (conn.getResponseCode() == 200) {
                     java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
                     StringBuilder response = new StringBuilder();
                     String line;
                     while ((line = reader.readLine()) != null) response.append(line);
                     reader.close();
-                    
+
                     org.json.JSONObject json = new org.json.JSONObject(response.toString());
                     org.json.JSONObject rates = json.getJSONObject("rates");
-                    
+
                     if (rates.has(currencyCode)) {
                         BigDecimal rate = new BigDecimal(rates.getString(currencyCode));
                         AppDatabase db = DatabaseClient.getInstance(getApplication()).getAppDatabase();

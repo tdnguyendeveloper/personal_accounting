@@ -14,9 +14,7 @@ public class Category {
     private CategoryType type;
 
     public enum CategoryType {
-        INCOME,
-        EXPENSE,
-        TRANSFER
+        INCOME, EXPENSE, TRANSFER
     }
 
     public Category() {

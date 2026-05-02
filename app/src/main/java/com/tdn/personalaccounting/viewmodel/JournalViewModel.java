@@ -9,8 +9,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.R;
-import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.Ledger;
@@ -28,11 +28,10 @@ public class JournalViewModel extends AndroidViewModel {
     private final MutableLiveData<String> comparisonPeriod = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isComparisonManual = new MutableLiveData<>(false);
     private final MutableLiveData<String> netWorthPeriod = new MutableLiveData<>();
-    private final MutableLiveData<Long> selectedLedgerId = new MutableLiveData<>();
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final SingleLiveEvent<Void> showDateRangePicker = new SingleLiveEvent<>();
     private final LiveData<AppDatabase> dbObservable;
-    
+
     private final LiveData<List<LedgerWithTranslation>> ledgers;
     private final LiveData<BigDecimal> income;
     private final LiveData<BigDecimal> expenses;
@@ -45,55 +44,39 @@ public class JournalViewModel extends AndroidViewModel {
         dbObservable = DatabaseClient.getInstance(application).getDbObservable();
         currentLocale.setValue(Locale.getDefault().getLanguage());
 
-        ledgers = Transformations.switchMap(dbObservable, db -> 
-            Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale))
-        );
+        ledgers = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale)));
 
-        selectedLedgerId.setValue(-1L);
+        income = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> {
+            Date start = DateRangeUtil.getStartDate(application, p);
+            Date end = DateRangeUtil.getEndDate(application, p);
+            return db.transactionDao().getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
+        }));
 
-        income = Transformations.switchMap(dbObservable, db -> 
-            Transformations.switchMap(selectedPeriod, p -> {
-                Date start = DateRangeUtil.getStartDate(application, p);
-                Date end = DateRangeUtil.getEndDate(application, p);
-                return db.transactionDao().getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
-            })
-        );
+        expenses = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> {
+            Date start = DateRangeUtil.getStartDate(application, p);
+            Date end = DateRangeUtil.getEndDate(application, p);
+            return db.transactionDao().getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
+        }));
 
-        expenses = Transformations.switchMap(dbObservable, db ->
-            Transformations.switchMap(selectedPeriod, p -> {
-                Date start = DateRangeUtil.getStartDate(application, p);
-                Date end = DateRangeUtil.getEndDate(application, p);
-                return db.transactionDao().getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
-            })
-        );
+        prevIncome = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> {
+            String prevPeriod = DateRangeUtil.getPreviousPeriod(application, p);
+            Date start = DateRangeUtil.getStartDate(application, prevPeriod);
+            Date end = DateRangeUtil.getEndDate(application, prevPeriod);
+            return db.transactionDao().getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
+        }));
 
-        prevIncome = Transformations.switchMap(dbObservable, db ->
-            Transformations.switchMap(selectedPeriod, p -> {
-                String prevPeriod = DateRangeUtil.getPreviousPeriod(application, p);
-                Date start = DateRangeUtil.getStartDate(application, prevPeriod);
-                Date end = DateRangeUtil.getEndDate(application, prevPeriod);
-                return db.transactionDao().getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
-            })
-        );
+        prevExpenses = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> {
+            String prevPeriod = DateRangeUtil.getPreviousPeriod(application, p);
+            Date start = DateRangeUtil.getStartDate(application, prevPeriod);
+            Date end = DateRangeUtil.getEndDate(application, prevPeriod);
+            return db.transactionDao().getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
+        }));
 
-        prevExpenses = Transformations.switchMap(dbObservable, db ->
-            Transformations.switchMap(selectedPeriod, p -> {
-                String prevPeriod = DateRangeUtil.getPreviousPeriod(application, p);
-                Date start = DateRangeUtil.getStartDate(application, prevPeriod);
-                Date end = DateRangeUtil.getEndDate(application, prevPeriod);
-                return db.transactionDao().getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
-            })
-        );
-
-        categorySummaries = Transformations.switchMap(dbObservable, db ->
-            Transformations.switchMap(selectedPeriod, p ->
-                Transformations.switchMap(currentLocale, l -> {
-                    Date start = DateRangeUtil.getStartDate(application, p);
-                    Date end = DateRangeUtil.getEndDate(application, p);
-                    return db.transactionDao().getCategorySummaryBetween(start, end, Ledger.LedgerType.EXPENSE, l);
-                })
-            )
-        );
+        categorySummaries = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> Transformations.switchMap(currentLocale, l -> {
+            Date start = DateRangeUtil.getStartDate(application, p);
+            Date end = DateRangeUtil.getEndDate(application, p);
+            return db.transactionDao().getCategorySummaryBetween(start, end, Ledger.LedgerType.EXPENSE, l);
+        })));
     }
 
     public void refreshLocale() {
@@ -161,10 +144,6 @@ public class JournalViewModel extends AndroidViewModel {
         updateAutoComparison(period, true);
     }
 
-    public void selectLedger(long ledgerId) {
-        selectedLedgerId.setValue(ledgerId);
-    }
-
     public LiveData<String> getSelectedPeriod() {
         return selectedPeriod;
     }
@@ -179,10 +158,6 @@ public class JournalViewModel extends AndroidViewModel {
 
     public LiveData<String> getNetWorthPeriod() {
         return netWorthPeriod;
-    }
-
-    public LiveData<Long> getSelectedLedgerId() {
-        return selectedLedgerId;
     }
 
     public LiveData<List<LedgerWithTranslation>> getLedgers() {

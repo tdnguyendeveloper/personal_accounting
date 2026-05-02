@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_2"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="@dimen/card_corner_radius"
     app:cardElevation="0dp"
     app:strokeWidth="1dp"
     app:strokeColor="?attr/dividerColor"
@@ -22,8 +22,8 @@
 
         <ImageView
             android:id="@+id/profile_icon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/spacing_10"
+            android:layout_height="@dimen/spacing_10"
             android:src="@drawable/ic_account_circle"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -47,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/textColor"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_md"
                 android:textStyle="bold"
                 tools:text="Default Profile" />
 
@@ -56,7 +56,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/textSecondaryColor"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_label_md"
                 tools:text="Primary Accounting Ledger" />
         </LinearLayout>
 
@@ -72,29 +72,29 @@
 
             <ImageButton
                 android:id="@+id/btn_delete_profile"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="@dimen/spacing_9"
+                android:layout_height="@dimen/spacing_9"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="8dp"
+                android:padding="@dimen/spacing_2"
                 android:src="@drawable/ic_delete"
                 app:tint="@color/tertiary"
                 android:contentDescription="@string/action_delete" />
 
             <ImageButton
                 android:id="@+id/btn_edit_profile"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="@dimen/spacing_9"
+                android:layout_height="@dimen/spacing_9"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="8dp"
+                android:padding="@dimen/spacing_2"
                 android:src="@drawable/ic_edit"
                 app:tint="?attr/textSecondaryColor"
                 android:contentDescription="@string/edit_profile" />
 
             <ImageView
                 android:id="@+id/check_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="4dp"
+                android:layout_width="@dimen/icon_size_lg"
+                android:layout_height="@dimen/icon_size_lg"
+                android:layout_marginStart="@dimen/spacing_1"
                 android:src="@drawable/ic_check_circle"
                 android:visibility="gone"
                 app:tint="?attr/colorPrimary"

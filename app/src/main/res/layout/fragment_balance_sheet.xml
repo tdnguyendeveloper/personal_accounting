@@ -35,14 +35,14 @@
                 android:paddingVertical="@dimen/spacing_3">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    app:cardCornerRadius="12dp"
+                    android:layout_width="@dimen/spacing_10"
+                    android:layout_height="@dimen/spacing_10"
+                    app:cardCornerRadius="@dimen/card_corner_radius_md"
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="?attr/surface_container_highest">
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="@dimen/icon_size_md"
+                        android:layout_height="@dimen/icon_size_md"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_calendar_today"
                         app:tint="?attr/colorPrimary"
@@ -78,8 +78,8 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="@dimen/icon_size_md"
+                    android:layout_height="@dimen/icon_size_md"
                     android:src="@drawable/ic_expand_more"
                     app:tint="?attr/textColor"
                     android:contentDescription="@null" />
@@ -107,14 +107,14 @@
                 android:paddingVertical="@dimen/spacing_3">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    app:cardCornerRadius="12dp"
+                    android:layout_width="@dimen/spacing_10"
+                    android:layout_height="@dimen/spacing_10"
+                    app:cardCornerRadius="@dimen/card_corner_radius_md"
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="?attr/surface_container_highest">
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="@dimen/icon_size_md"
+                        android:layout_height="@dimen/icon_size_md"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_compare_arrows"
                         app:tint="@color/secondary"
@@ -151,9 +151,9 @@
 
                 <ImageView
                     android:id="@+id/btn_reset_comparison"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:padding="6dp"
+                    android:layout_width="@dimen/spacing_8"
+                    android:layout_height="@dimen/spacing_8"
+                    android:padding="@dimen/spacing_1_5"
                     android:src="@drawable/ic_close"
                     app:tint="?attr/textSecondaryColor"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -162,8 +162,8 @@
 
                 <ImageView
                     android:id="@+id/comparison_expand_icon"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="@dimen/icon_size_md"
+                    android:layout_height="@dimen/icon_size_md"
                     android:src="@drawable/ic_expand_more"
                     app:tint="?attr/textColor"
                     android:contentDescription="@null" />
@@ -176,7 +176,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_6"
             android:layout_marginTop="@dimen/spacing_2"
-            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardCornerRadius="@dimen/card_corner_radius_lg"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/cardBackgroundColor">
 
@@ -229,8 +229,8 @@
                         android:paddingVertical="@dimen/spacing_1">
                         <ImageView
                             android:id="@+id/net_worth_trend_icon"
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
+                            android:layout_width="@dimen/icon_size_xs"
+                            android:layout_height="@dimen/icon_size_xs"
                             android:src="@drawable/ic_trending_up"
                             app:tint="@color/primary"
                             android:contentDescription="@null" />
@@ -254,7 +254,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_6"
             android:layout_marginTop="@dimen/spacing_4"
-            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardCornerRadius="@dimen/card_corner_radius_lg"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
@@ -270,8 +270,8 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
                     <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="@dimen/icon_size_sm"
+                        android:layout_height="@dimen/icon_size_sm"
                         android:src="@drawable/ic_assessment_black_24dp"
                         app:tint="@color/secondary"
                         android:contentDescription="@null" />
@@ -280,7 +280,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/spacing_2"
                         android:text="@string/assets_distribution"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_body_sm"
                         android:textStyle="bold"
                         android:textColor="?attr/textColor" />
                 </LinearLayout>
@@ -294,8 +294,8 @@
 
                     <com.github.mikephil.charting.charts.PieChart
                         android:id="@+id/assets_pie_chart"
-                        android:layout_width="140dp"
-                        android:layout_height="140dp" />
+                        android:layout_width="@dimen/chart_height_md"
+                        android:layout_height="@dimen/chart_height_md" />
 
                     <LinearLayout
                         android:id="@+id/assets_legend"
@@ -314,7 +314,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_6"
             android:layout_marginTop="@dimen/spacing_4"
-            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardCornerRadius="@dimen/card_corner_radius_lg"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
@@ -330,8 +330,8 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
                     <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="@dimen/icon_size_sm"
+                        android:layout_height="@dimen/icon_size_sm"
                         android:src="@drawable/ic_ledger_balance"
                         app:tint="@color/color_liabilities"
                         android:contentDescription="@null" />
@@ -340,7 +340,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/spacing_2"
                         android:text="@string/liabilities_distribution"
-                        android:textSize="14sp"
+                        android:textSize="@dimen/text_body_sm"
                         android:textStyle="bold"
                         android:textColor="@color/color_liabilities" />
                 </LinearLayout>
@@ -354,8 +354,8 @@
                     
                     <com.github.mikephil.charting.charts.PieChart
                         android:id="@+id/liabilities_pie_chart"
-                        android:layout_width="140dp"
-                        android:layout_height="140dp" />
+                        android:layout_width="@dimen/chart_height_md"
+                        android:layout_height="@dimen/chart_height_md" />
 
                     <LinearLayout
                         android:id="@+id/liabilities_legend"
@@ -375,7 +375,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/spacing_6"
             android:layout_marginTop="@dimen/spacing_4"
-            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardCornerRadius="@dimen/card_corner_radius_lg"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/colorPrimary">
 
@@ -427,7 +427,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/balance_sheet_details"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_title_md"
                 android:textStyle="bold"
                 android:textColor="?attr/textColor"
                 app:layout_constraintStart_toStartOf="parent"

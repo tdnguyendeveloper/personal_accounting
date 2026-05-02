@@ -17,10 +17,10 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        SharedPreferences sharedPreferences = newBase.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences sharedPreferences = newBase.getSharedPreferences(Constants.GLOBAL_PREFS, Context.MODE_PRIVATE);
         String languageCode = sharedPreferences.getString(Constants.LANGUAGE_KEY, "en");
 
-        Locale locale = new Locale(languageCode);
+        Locale locale = Locale.forLanguageTag(languageCode);
         Locale.setDefault(locale);
 
         Configuration config = new Configuration(newBase.getResources().getConfiguration());
@@ -31,7 +31,7 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        SharedPreferences sharedPreferences = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences sharedPreferences = getSharedPreferences(Constants.GLOBAL_PREFS, Context.MODE_PRIVATE);
         if (sharedPreferences.getBoolean(Constants.DARK_MODE_KEY, false)) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         } else {

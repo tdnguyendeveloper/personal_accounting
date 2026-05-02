@@ -25,7 +25,7 @@ public class DataHelper {
             if (ledgerCount == 0) {
                 // Seed basic structure
                 DefaultLedgerIds ids = LedgerDataHelper.createLedgers(context, db);
-                
+
                 // Only seed sample transactions for the very first "Default" profile
                 if ("Default".equalsIgnoreCase(currentProfile)) {
                     GeneralLedger generalLedger = new GeneralLedger(db);

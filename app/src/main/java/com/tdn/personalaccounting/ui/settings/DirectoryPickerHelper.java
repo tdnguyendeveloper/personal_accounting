@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Build;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.view.LayoutInflater;
@@ -23,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.model.FileItem;
 import com.tdn.personalaccounting.util.Constants;
 
 import java.io.File;
@@ -41,7 +41,8 @@ public class DirectoryPickerHelper {
 
     public static void showDirectoryPicker(Context context, OnDirectorySelectedListener listener, ActivityResultLauncher<Intent> externalFolderLauncher) {
         File internalDir = context.getFilesDir();
-        SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        String profile = Constants.getCurrentProfileName(context);
+        SharedPreferences prefs = Constants.getProfilePrefs(context, profile);
         String localUriStr = prefs.getString(Constants.LOCAL_STORAGE_URI, null);
 
         final Object[] currentRoot = {internalDir};
@@ -92,9 +93,7 @@ public class DirectoryPickerHelper {
         final DirectoryPickerAdapter adapter = new DirectoryPickerAdapter(new ArrayList<>(), null);
         recyclerView.setAdapter(adapter);
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(context)
-                .setView(pickerLayout)
-                .create();
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(context).setView(pickerLayout).create();
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
@@ -111,7 +110,7 @@ public class DirectoryPickerHelper {
                 File root = (File) currentRoot[0];
                 String rootPath = root.getAbsolutePath();
                 displayPath = path.equals(rootPath) ? "/" : path.substring(rootPath.length());
-                
+
                 File[] files = f.listFiles(File::isDirectory);
                 if (files != null) {
                     for (File child : files) items.add(new FileItem(child));
@@ -125,7 +124,7 @@ public class DirectoryPickerHelper {
                 if (currentUri.startsWith(rootUri) && currentUri.length() > rootUri.length()) {
                     displayPath = Uri.decode(currentUri.substring(rootUri.length()));
                 }
-                
+
                 for (DocumentFile child : doc.listFiles()) {
                     if (child.isDirectory()) items.add(new FileItem(child));
                 }
@@ -148,11 +147,10 @@ public class DirectoryPickerHelper {
 
         adapter.setOnItemLongClickListener(item -> {
             String[] options = {context.getString(R.string.action_rename), context.getString(R.string.action_delete)};
-            new MaterialAlertDialogBuilder(context)
-                    .setItems(options, (d, which) -> {
-                        if (which == 0) showRenameDialog(context, item, refreshList);
-                        else showDeleteConfirmDialog(context, item, refreshList);
-                    }).show();
+            new MaterialAlertDialogBuilder(context).setItems(options, (d, which) -> {
+                if (which == 0) showRenameDialog(context, item, refreshList);
+                else showDeleteConfirmDialog(context, item, refreshList);
+            }).show();
         });
 
         backBtn.setOnClickListener(v -> {
@@ -192,24 +190,20 @@ public class DirectoryPickerHelper {
 
         newFolderBtn.setOnClickListener(v -> {
             EditText input = new EditText(context);
-            new MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.title_new_folder)
-                    .setView(input)
-                    .setPositiveButton(R.string.action_create, (d, w) -> {
-                        String name = input.getText().toString().trim();
-                        if (!name.isEmpty()) {
-                            boolean success;
-                            if (currentPos[0] instanceof File) {
-                                success = new File((File) currentPos[0], name).mkdir();
-                            } else {
-                                success = ((DocumentFile) currentPos[0]).createDirectory(name) != null;
-                            }
-                            if (success) refreshList.run();
-                            else Toast.makeText(context, R.string.msg_failed_create_folder, Toast.LENGTH_SHORT).show();
-                        }
-                    })
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+            new MaterialAlertDialogBuilder(context).setTitle(R.string.title_new_folder).setView(input).setPositiveButton(R.string.action_create, (d, w) -> {
+                String name = input.getText().toString().trim();
+                if (!name.isEmpty()) {
+                    boolean success;
+                    if (currentPos[0] instanceof File) {
+                        success = new File((File) currentPos[0], name).mkdir();
+                    } else {
+                        success = ((DocumentFile) currentPos[0]).createDirectory(name) != null;
+                    }
+                    if (success) refreshList.run();
+                    else
+                        Toast.makeText(context, R.string.msg_failed_create_folder, Toast.LENGTH_SHORT).show();
+                }
+            }).setNegativeButton(R.string.cancel, null).show();
         });
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
@@ -245,47 +239,33 @@ public class DirectoryPickerHelper {
             return;
         }
 
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.title_select_storage)
-                .setItems(names.toArray(new String[0]), (d, which) -> {
-                    File selectedDir = validDirs.get(which);
-                    currentRoot[0] = selectedDir;
-                    currentPos[0] = selectedDir;
-                    rootLabel[0] = names.get(which);
-                    refreshList.run();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        new MaterialAlertDialogBuilder(context).setTitle(R.string.title_select_storage).setItems(names.toArray(new String[0]), (d, which) -> {
+            File selectedDir = validDirs.get(which);
+            currentRoot[0] = selectedDir;
+            currentPos[0] = selectedDir;
+            rootLabel[0] = names.get(which);
+            refreshList.run();
+        }).setNegativeButton(R.string.cancel, null).show();
     }
 
     private static void showRenameDialog(Context context, FileItem item, Runnable onDone) {
         EditText input = new EditText(context);
         input.setText(item.getName());
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.action_rename)
-                .setView(input)
-                .setPositiveButton(R.string.ok, (d, w) -> {
-                    String newName = input.getText().toString().trim();
-                    if (!newName.isEmpty() && !newName.equals(item.getName())) {
-                        boolean success = item.isDocument ? item.documentFile.renameTo(newName) : item.file.renameTo(new File(item.file.getParentFile(), newName));
-                        if (success) onDone.run();
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        new MaterialAlertDialogBuilder(context).setTitle(R.string.action_rename).setView(input).setPositiveButton(R.string.ok, (d, w) -> {
+            String newName = input.getText().toString().trim();
+            if (!newName.isEmpty() && !newName.equals(item.getName())) {
+                boolean success = item.isDocument ? item.documentFile.renameTo(newName) : item.file.renameTo(new File(item.file.getParentFile(), newName));
+                if (success) onDone.run();
+            }
+        }).setNegativeButton(R.string.cancel, null).show();
     }
 
     private static void showDeleteConfirmDialog(Context context, FileItem item, Runnable onDone) {
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.action_delete)
-                .setMessage(context.getString(R.string.msg_confirm_delete, item.getName()))
-                .setPositiveButton(R.string.yes, (d, w) -> {
-                    boolean success = item.isDocument ? item.documentFile.delete() : deleteRecursive(item.file);
-                    if (success) onDone.run();
-                    else Toast.makeText(context, R.string.msg_failed_delete, Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(R.string.no, null)
-                .show();
+        new MaterialAlertDialogBuilder(context).setTitle(R.string.action_delete).setMessage(context.getString(R.string.msg_confirm_delete, item.getName())).setPositiveButton(R.string.yes, (d, w) -> {
+            boolean success = item.isDocument ? item.documentFile.delete() : deleteRecursive(item.file);
+            if (success) onDone.run();
+            else Toast.makeText(context, R.string.msg_failed_delete, Toast.LENGTH_SHORT).show();
+        }).setNegativeButton(R.string.no, null).show();
     }
 
     private static boolean deleteRecursive(File fileOrDirectory) {

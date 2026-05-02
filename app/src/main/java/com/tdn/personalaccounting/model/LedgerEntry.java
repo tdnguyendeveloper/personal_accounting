@@ -2,8 +2,8 @@ package com.tdn.personalaccounting.model;
 
 import androidx.room.Embedded;
 
-import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 
 import java.math.BigDecimal;
 import java.util.Date;

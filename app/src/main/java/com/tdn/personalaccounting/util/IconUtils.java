@@ -28,7 +28,7 @@ public class IconUtils {
         if (imageView == null || iconPath == null) return;
 
         Context context = imageView.getContext();
-        
+
         // Reset tint for custom images
         imageView.setImageTintList(null);
 
@@ -37,10 +37,10 @@ public class IconUtils {
                 android.net.Uri uri = android.net.Uri.parse(iconPath);
                 // Try to take persistable URI permission if it's a content URI
                 try {
-                    context.getContentResolver().takePersistableUriPermission(uri, 
-                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } catch (Exception ignored) {}
-                
+                    context.getContentResolver().takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+
                 imageView.setImageURI(uri);
                 return;
             } catch (Exception e) {
@@ -51,7 +51,7 @@ public class IconUtils {
         // Fallback to drawable resource
         int resId = context.getResources().getIdentifier(iconPath, "drawable", context.getPackageName());
         imageView.setImageResource(resId != 0 ? resId : R.drawable.ic_account_circle);
-        
+
         TypedValue typedValue = new TypedValue();
         int color;
         if (context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)) {
@@ -63,32 +63,9 @@ public class IconUtils {
     }
 
     public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId, Ledger.LedgerType type) {
-        int colorRes;
-        switch (type) {
-            case CURRENT_ASSET:
-            case FIX_ASSET:
-                colorRes = R.color.color_assets;
-                break;
-            case CURRENT_LIABILITY:
-            case LONG_TERM_LIABILITY:
-                colorRes = R.color.color_liabilities;
-                break;
-            case INCOME:
-                colorRes = R.color.color_income;
-                break;
-            case EXPENSE:
-                colorRes = R.color.color_expenses;
-                break;
-            default:
-                TypedValue typedValue = new TypedValue();
-                if (context.getTheme().resolveAttribute(R.attr.textColor, typedValue, true)) {
-                    return getLedgerIcon(context, svgPathData, iconResId, typedValue.data);
-                } else {
-                    context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, typedValue, true);
-                    return getLedgerIcon(context, svgPathData, iconResId, typedValue.data);
-                }
-        }
-        return getLedgerIcon(context, svgPathData, iconResId, ContextCompat.getColor(context, colorRes));
+        if (type == null) return getLedgerIcon(context, svgPathData, iconResId);
+        int color = ThemeUtils.getThemeColorForLedger(context, type);
+        return getLedgerIcon(context, svgPathData, iconResId, color);
     }
 
     public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId) {

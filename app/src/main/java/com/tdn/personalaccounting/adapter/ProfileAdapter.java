@@ -20,7 +20,9 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.ProfileV
 
     public interface OnProfileClickListener {
         void onProfileClick(String profileName);
+
         void onEditClick(String profileName);
+
         void onDeleteClick(String profileName);
     }
 
@@ -56,7 +58,7 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.ProfileV
     public void onBindViewHolder(@NonNull ProfileViewHolder holder, int position) {
         String profile = profiles.get(position);
         holder.name.setText(profile);
-        
+
         if (viewModel != null) {
             holder.description.setText(viewModel.getProfileDescription(profile));
             com.tdn.personalaccounting.util.IconUtils.setProfileIcon(holder.icon, viewModel.getProfileIcon(profile));
@@ -65,10 +67,10 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.ProfileV
         boolean isCurrent = profile.equals(currentProfile);
         holder.checkIcon.setVisibility(isCurrent ? View.VISIBLE : View.GONE);
         holder.card.setStrokeWidth(isCurrent ? 4 : 1);
-        
+
         // Only show delete if allowed and it's NOT the current active profile
         holder.deleteButton.setVisibility(allowDelete && !isCurrent ? View.VISIBLE : View.GONE);
-        
+
         holder.itemView.setOnClickListener(v -> listener.onProfileClick(profile));
         holder.editButton.setOnClickListener(v -> listener.onEditClick(profile));
         holder.deleteButton.setOnClickListener(v -> listener.onDeleteClick(profile));

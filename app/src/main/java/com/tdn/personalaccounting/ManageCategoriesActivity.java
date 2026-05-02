@@ -1,8 +1,10 @@
 package com.tdn.personalaccounting;
 
 import android.os.Bundle;
+
 import androidx.appcompat.widget.Toolbar;
 import androidx.viewpager2.widget.ViewPager2;
+
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -32,17 +34,11 @@ public class ManageCategoriesActivity extends BaseActivity {
 
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
             CategoryPagerAdapter.CategoryGroup group = CategoryPagerAdapter.CategoryGroup.values()[position];
-            switch (group) {
-                case INCOME:
-                    tab.setText(R.string.incomes);
-                    break;
-                case EXPENSE:
-                    tab.setText(R.string.expenses_label);
-                    break;
-                case TRANSFER:
-                    tab.setText(R.string.type_transfer);
-                    break;
-            }
+            tab.setText(switch (group) {
+                case INCOME -> R.string.incomes;
+                case EXPENSE -> R.string.expenses_label;
+                case TRANSFER -> R.string.type_transfer;
+            });
         }).attach();
 
         FloatingActionButton fab = findViewById(R.id.add_category_fab);
@@ -50,22 +46,13 @@ public class ManageCategoriesActivity extends BaseActivity {
             int currentItem = viewPager.getCurrentItem();
             CategoryPagerAdapter.CategoryGroup currentGroup = CategoryPagerAdapter.CategoryGroup.values()[currentItem];
 
-            Category.CategoryType defaultType;
-            switch (currentGroup) {
-                case INCOME:
-                    defaultType = Category.CategoryType.INCOME;
-                    break;
-                case TRANSFER:
-                    defaultType = Category.CategoryType.TRANSFER;
-                    break;
-                case EXPENSE:
-                default:
-                    defaultType = Category.CategoryType.EXPENSE;
-                    break;
-            }
+            Category.CategoryType defaultType = switch (currentGroup) {
+                case INCOME -> Category.CategoryType.INCOME;
+                case TRANSFER -> Category.CategoryType.TRANSFER;
+                case EXPENSE -> Category.CategoryType.EXPENSE;
+            };
 
-            AddEditCategoryDialogFragment.newInstance(-1, defaultType.name())
-                    .show(getSupportFragmentManager(), "add_category");
+            AddEditCategoryDialogFragment.newInstance(-1, defaultType.name()).show(getSupportFragmentManager(), "add_category");
         });
     }
 }

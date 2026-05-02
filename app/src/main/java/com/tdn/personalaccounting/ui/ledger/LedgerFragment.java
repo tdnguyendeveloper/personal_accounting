@@ -1,6 +1,5 @@
 package com.tdn.personalaccounting.ui.ledger;
 
-import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
@@ -21,17 +20,18 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.tdn.personalaccounting.ManageLedgersActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.adapter.LedgerEntryAdapter;
+import com.tdn.personalaccounting.model.LedgerPeriodSummary;
 import com.tdn.personalaccounting.model.LedgerSummary;
 import com.tdn.personalaccounting.model.LedgerWithTranslation;
-import com.tdn.personalaccounting.repository.entity.Ledger;
+import com.tdn.personalaccounting.model.ReportingContext;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
+import com.tdn.personalaccounting.util.CurrencyUtils;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.util.IconUtils;
-import com.tdn.personalaccounting.util.CurrencyUtils;
+import com.tdn.personalaccounting.util.ThemeUtils;
 import com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.LedgerViewModel;
@@ -40,7 +40,6 @@ import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.List;
-import java.util.Locale;
 
 public class LedgerFragment extends Fragment {
 
@@ -51,12 +50,12 @@ public class LedgerFragment extends Fragment {
     private LedgerEntryAdapter adapter;
 
     private View detailedLedgerContent, glContainer;
-    
+
     private LinearLayout assetContainer, liabilityContainer, incomeContainer, expenseContainer;
     private View assetHeader, liabilityHeader, incomeHeader, expenseHeader;
     private TextView detailHeaderTitle;
     private ImageView detailHeaderEndIcon;
-    
+
     private TextView detailOpeningBalance, detailClosingBalance, detailTotalDebits, detailTotalCredits;
     private View emptyStateCard;
     private TextView detailPeriodRangeDisplay;
@@ -79,7 +78,7 @@ public class LedgerFragment extends Fragment {
         setupDetailedView(view);
         setupGeneralLedgerView(glContainer.findViewById(R.id.general_ledger_root));
         setupObservers();
-        
+
         initDefaultPeriod();
     }
 
@@ -109,12 +108,12 @@ public class LedgerFragment extends Fragment {
         detailHeaderTitle = view.findViewById(R.id.detail_header_title);
         detailHeaderEndIcon = view.findViewById(R.id.detail_header_end_icon);
         View btnBackToGl = view.findViewById(R.id.btn_back_to_gl);
-        
+
         detailOpeningBalance = view.findViewById(R.id.detail_opening_balance);
         detailClosingBalance = view.findViewById(R.id.detail_closing_balance);
         detailTotalDebits = view.findViewById(R.id.detail_total_debits);
         detailTotalCredits = view.findViewById(R.id.detail_total_credits);
-        
+
         emptyStateCard = view.findViewById(R.id.empty_state_card);
         View detailHeaderBar = view.findViewById(R.id.detail_header_bar);
 
@@ -127,14 +126,14 @@ public class LedgerFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         adapter.setOnItemClickListener(id -> AddEditTransactionDialogFragment.newInstance(id).show(getParentFragmentManager(), "edit_transaction"));
-        
+
         btnBackToGl.setOnClickListener(v -> {
             detailedLedgerContent.setVisibility(View.GONE);
             glContainer.setVisibility(View.VISIBLE);
             setTabLayoutVisibility(View.VISIBLE);
             setPeriodSelectorVisibility(View.VISIBLE);
         });
-        
+
         detailHeaderBar.setOnClickListener(v -> showLedgerSelectionDialog());
 
         detailPeriodSelectorCard.setOnClickListener(v -> {
@@ -182,10 +181,16 @@ public class LedgerFragment extends Fragment {
         expenseHeader = view.findViewById(R.id.section_expenses);
 
         EditText searchLedgerInput = view.findViewById(R.id.search_ledger_input);
-        
+
         searchLedgerInput.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
             @Override
             public void afterTextChanged(Editable s) {
                 glSummaryViewModel.setSearchQuery(s.toString());
@@ -203,7 +208,7 @@ public class LedgerFragment extends Fragment {
         ((TextView) headerView.findViewById(R.id.section_balance_label)).setText(balanceLabel);
         headerView.findViewById(R.id.section_indicator_bar).setBackgroundColor(color);
         ((TextView) headerView.findViewById(R.id.section_total_amount)).setTextColor(color);
-        
+
         ImageView icon = headerView.findViewById(R.id.section_expand_icon);
         if (icon != null) {
             icon.setImageTintList(ColorStateList.valueOf(color));
@@ -221,17 +226,17 @@ public class LedgerFragment extends Fragment {
 
     private void setupObservers() {
         journalViewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period -> {
-             glSummaryViewModel.selectPeriod(period);
-             if (detailPeriodRangeDisplay != null) {
-                 detailPeriodRangeDisplay.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period, true));
-             }
-             
-             if (detailedLedgerContent.getVisibility() == View.VISIBLE) {
-                 long currentLedgerId = ledgerViewModel.getCurrentLedgerId();
-                 if (currentLedgerId != -1) {
-                     ledgerViewModel.loadTransactions(period, currentLedgerId);
-                 }
-             }
+            glSummaryViewModel.selectPeriod(period);
+            if (detailPeriodRangeDisplay != null) {
+                detailPeriodRangeDisplay.setText(DateRangeUtil.getFormattedPeriod(requireContext(), period, true));
+            }
+
+            if (detailedLedgerContent.getVisibility() == View.VISIBLE) {
+                long currentLedgerId = ledgerViewModel.getCurrentLedgerId();
+                if (currentLedgerId != -1) {
+                    ledgerViewModel.loadTransactions(period, currentLedgerId);
+                }
+            }
         });
 
         glSummaryViewModel.getAssetSummaries().observe(getViewLifecycleOwner(), list -> populateSummaryList(assetContainer, list, ContextCompat.getColor(requireContext(), R.color.color_assets)));
@@ -245,7 +250,7 @@ public class LedgerFragment extends Fragment {
         glSummaryViewModel.getTotalExpensesInPeriod().observe(getViewLifecycleOwner(), val -> updateSectionBalance(expenseHeader, val));
 
         ledgerViewModel.getLedgerEntries().observe(getViewLifecycleOwner(), entries -> {
-            adapter.setLedgerEntries(entries);
+            adapter.submitList(entries);
             if (emptyStateCard != null) {
                 emptyStateCard.setVisibility(entries == null || entries.isEmpty() ? View.VISIBLE : View.GONE);
             }
@@ -253,7 +258,7 @@ public class LedgerFragment extends Fragment {
         ledgerViewModel.getLedgerSummary().observe(getViewLifecycleOwner(), this::updateDetailedSummaryUI);
 
         settingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
-            LedgerViewModel.LedgerSummary summary = ledgerViewModel.getLedgerSummary().getValue();
+            LedgerPeriodSummary summary = ledgerViewModel.getLedgerSummary().getValue();
             if (summary != null) {
                 updateDetailedSummaryUI(summary);
             }
@@ -288,33 +293,16 @@ public class LedgerFragment extends Fragment {
         long currentId = ledgerViewModel.getCurrentLedgerId();
         SelectLedgerBottomSheet bottomSheet = SelectLedgerBottomSheet.newInstance(ledgers, currentId);
         bottomSheet.setListener(awt -> {
-            int themeColor = getThemeColorForLedger(awt.ledger.getType());
+            int themeColor = ThemeUtils.getThemeColorForLedger(requireContext(), awt.ledger.getType());
             showDetailedLedgerFromLedger(awt, themeColor);
         });
         bottomSheet.show(getChildFragmentManager(), "SELECT_LEDGER");
     }
 
-    private int getThemeColorForLedger(Ledger.LedgerType type) {
-        switch (type) {
-            case CURRENT_ASSET:
-            case FIX_ASSET:
-            case EQUITY:
-                return ContextCompat.getColor(requireContext(), R.color.color_assets);
-            case CURRENT_LIABILITY:
-            case LONG_TERM_LIABILITY:
-                return ContextCompat.getColor(requireContext(), R.color.color_liabilities);
-            case INCOME:
-                return ContextCompat.getColor(requireContext(), R.color.color_income);
-            case EXPENSE:
-            default:
-                return ContextCompat.getColor(requireContext(), R.color.color_expenses);
-        }
-    }
-
     private void showDetailedLedgerFromLedger(LedgerWithTranslation awt, int themeColor) {
         detailHeaderTitle.setText(awt.translatedName);
         detailHeaderTitle.setTextColor(themeColor);
-        
+
         String svgPath = (awt.icon != null) ? awt.icon.getSvgPath() : null;
         int resId = (awt.icon != null) ? awt.icon.getResId() : R.drawable.ic_account_circle;
         detailHeaderEndIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, themeColor));
@@ -322,7 +310,7 @@ public class LedgerFragment extends Fragment {
 
         String period = journalViewModel.getSelectedPeriod().getValue();
         ledgerViewModel.loadTransactions(period, awt.ledger.getId());
-        
+
         glContainer.setVisibility(View.GONE);
         setTabLayoutVisibility(View.GONE);
         setPeriodSelectorVisibility(View.GONE);
@@ -363,7 +351,7 @@ public class LedgerFragment extends Fragment {
     private void showDetailedLedger(LedgerSummary summary, int themeColor) {
         detailHeaderTitle.setText(summary.translatedName);
         detailHeaderTitle.setTextColor(themeColor);
-        
+
         String svgPath = (summary.icon != null) ? summary.icon.getSvgPath() : null;
         int resId = (summary.icon != null) ? summary.icon.getResId() : R.drawable.ic_account_circle;
         detailHeaderEndIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, themeColor));
@@ -371,14 +359,14 @@ public class LedgerFragment extends Fragment {
 
         String period = journalViewModel.getSelectedPeriod().getValue();
         ledgerViewModel.loadTransactions(period, summary.ledger.getId());
-        
+
         glContainer.setVisibility(View.GONE);
         setTabLayoutVisibility(View.GONE);
         setPeriodSelectorVisibility(View.GONE);
         detailedLedgerContent.setVisibility(View.VISIBLE);
     }
 
-    private void updateDetailedSummaryUI(LedgerViewModel.LedgerSummary summary) {
+    private void updateDetailedSummaryUI(LedgerPeriodSummary summary) {
         detailOpeningBalance.setText(formatCurrencyNoDecimal(summary.openingBalance));
         detailClosingBalance.setText(formatCurrencyNoDecimal(summary.closingBalance));
         detailTotalDebits.setText(getString(R.string.format_positive_amount, formatCurrencyNoDecimal(summary.totalDebits)));
@@ -387,16 +375,16 @@ public class LedgerFragment extends Fragment {
 
     private String formatCurrency(BigDecimal balance) {
         BigDecimal val = balance != null ? balance : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        ReportingContext context = settingsViewModel.getReportingContext().getValue();
         String currencyCode = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
-        
+
         return CurrencyUtils.formatAmount(val.multiply(rate), currencyCode);
     }
-    
+
     private String formatCurrencyNoDecimal(BigDecimal val) {
         BigDecimal amount = val != null ? val : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        ReportingContext context = settingsViewModel.getReportingContext().getValue();
         String currencyCode = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
 

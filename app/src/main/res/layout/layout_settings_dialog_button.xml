@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="start|center_vertical"
-    android:padding="12dp"
+    android:padding="@dimen/spacing_3"
     android:textAllCaps="false"
     android:textColor="?attr/textColor"
     app:iconTint="?attr/colorPrimary"
-    app:iconPadding="16dp" />
+    app:iconPadding="@dimen/spacing_4" />

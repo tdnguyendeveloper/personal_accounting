@@ -26,17 +26,15 @@ public class DatabaseClient {
 
     private void initializeDatabase() {
         net.sqlcipher.database.SQLiteDatabase.loadLibs(context);
-        SharedPreferences prefs = context.getSharedPreferences(Constants.GLOBAL_PREFS, Context.MODE_PRIVATE);
-        String profile = prefs.getString(Constants.CURRENT_PROFILE_KEY, "Default");
-        String dbName = "PersonalAccounting_" + profile;
-        
+        String dbName = Constants.getDatabaseName(context);
+
         if (appDatabase != null) {
             appDatabase.close();
         }
 
         java.io.File dbFile = context.getDatabasePath(dbName);
         byte[] passphrase = SecurityUtils.getDatabasePassphrase(context);
-        
+
         StringBuilder hexKeyBuilder = new StringBuilder();
         for (byte b : passphrase) {
             hexKeyBuilder.append(String.format("%02x", b));
@@ -47,26 +45,24 @@ public class DatabaseClient {
             if (isPlainSQLite(dbFile)) {
                 try {
                     // It's a plain SQLite database. Encrypt it using SQLCipher.
-                    net.sqlcipher.database.SQLiteDatabase db = net.sqlcipher.database.SQLiteDatabase.openDatabase(
-                            dbFile.getAbsolutePath(), "", null, net.sqlcipher.database.SQLiteDatabase.OPEN_READWRITE);
-                    
+                    net.sqlcipher.database.SQLiteDatabase db = net.sqlcipher.database.SQLiteDatabase.openDatabase(dbFile.getAbsolutePath(), "", null, net.sqlcipher.database.SQLiteDatabase.OPEN_READWRITE);
+
                     // Disable WAL and merge into main file before export
                     db.rawExecSQL("PRAGMA journal_mode = DELETE;");
-                    
+
                     java.io.File tempDbFile = new java.io.File(dbFile.getAbsolutePath() + "_temp");
                     if (tempDbFile.exists()) tempDbFile.delete();
-                    
-                    db.rawExecSQL(String.format("ATTACH DATABASE '%s' AS encrypted KEY \"x'%s'\";", 
-                            tempDbFile.getAbsolutePath(), hexKey));
+
+                    db.rawExecSQL(String.format("ATTACH DATABASE '%s' AS encrypted KEY \"x'%s'\";", tempDbFile.getAbsolutePath(), hexKey));
                     db.rawExecSQL("SELECT sqlcipher_export('encrypted');");
                     db.rawExecSQL("DETACH DATABASE encrypted;");
                     db.close();
-                    
+
                     // Delete the plain DB and its sidecars if any
                     dbFile.delete();
                     new java.io.File(dbFile.getAbsolutePath() + "-wal").delete();
                     new java.io.File(dbFile.getAbsolutePath() + "-shm").delete();
-                    
+
                     if (!tempDbFile.renameTo(dbFile)) {
                         android.util.Log.e("DatabaseClient", "Failed to rename temp encrypted database");
                     }
@@ -78,10 +74,7 @@ public class DatabaseClient {
 
         SupportFactory factory = new SupportFactory(passphrase);
 
-        appDatabase = Room.databaseBuilder(context, AppDatabase.class, dbName)
-                .openHelperFactory(factory)
-                .fallbackToDestructiveMigration()
-                .build();
+        appDatabase = Room.databaseBuilder(context, AppDatabase.class, dbName).openHelperFactory(factory).fallbackToDestructiveMigration().build();
         dbObservable.postValue(appDatabase);
     }
 
@@ -92,7 +85,8 @@ public class DatabaseClient {
                 String s = new String(header, java.nio.charset.StandardCharsets.US_ASCII);
                 return s.startsWith("SQLite format 3");
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
         return false;
     }
 

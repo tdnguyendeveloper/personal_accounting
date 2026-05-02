@@ -18,8 +18,8 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.tdn.personalaccounting.ManageLedgersActivity;
 import com.tdn.personalaccounting.ManageCategoriesActivity;
+import com.tdn.personalaccounting.ManageLedgersActivity;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.util.backuprestore.BackupRestoreManager;
 import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
@@ -78,30 +78,24 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        
-        SettingsSectionHelper.setupAccountPreferences(view, mViewModel, getViewLifecycleOwner(),
-            () -> {
-                Intent intent = new Intent(requireContext(), ManageLedgersActivity.class);
-                startActivity(intent);
-            }, 
-            () -> {
-                Intent intent = new Intent(requireContext(), ManageCategoriesActivity.class);
-                startActivity(intent);
-            }
-        );
+
+        SettingsSectionHelper.setupAccountPreferences(view, mViewModel, getViewLifecycleOwner(), () -> {
+            Intent intent = new Intent(requireContext(), ManageLedgersActivity.class);
+            startActivity(intent);
+        }, () -> {
+            Intent intent = new Intent(requireContext(), ManageCategoriesActivity.class);
+            startActivity(intent);
+        });
 
         setupProfileCard(view);
-        
+
         SettingsSectionHelper.setupSystemSettings(view, mViewModel, getViewLifecycleOwner(), () -> {
             mViewModel.toggleLanguage();
             requireActivity().recreate();
         });
-        
+
         TextView dataProtectionStatus = view.findViewById(R.id.data_protection_status);
-        SettingsSectionHelper.setupPrivacySection(view, mViewModel, getViewLifecycleOwner(), 
-            this::authenticateForSetting,
-            v -> SettingsDialogHelper.showConfigureStorageDialog(requireContext(), mViewModel, this, mBackupRestoreManager),
-            dataProtectionStatus);
+        SettingsSectionHelper.setupPrivacySection(view, mViewModel, getViewLifecycleOwner(), this::authenticateForSetting, v -> SettingsDialogHelper.showConfigureStorageDialog(requireContext(), mViewModel, this, mBackupRestoreManager), dataProtectionStatus);
 
         View btnSignOut = view.findViewById(R.id.btn_sign_out);
         mViewModel.getRequireLogin().observe(getViewLifecycleOwner(), required -> {
@@ -115,8 +109,7 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
     }
 
     private void authenticateForSetting(SettingsSectionHelper.BiometricAuthCallback callback) {
-        BiometricPrompt biometricPrompt = new BiometricPrompt(this,
-                ContextCompat.getMainExecutor(requireContext()), new BiometricPrompt.AuthenticationCallback() {
+        BiometricPrompt biometricPrompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(requireContext()), new BiometricPrompt.AuthenticationCallback() {
             @Override
             public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                 super.onAuthenticationError(errorCode, errString);
@@ -137,11 +130,7 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
             }
         });
 
-        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
-                .setTitle(getString(R.string.require_login))
-                .setSubtitle(getString(R.string.unlock_subtitle))
-                .setNegativeButtonText(getString(R.string.cancel))
-                .build();
+        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder().setTitle(getString(R.string.require_login)).setSubtitle(getString(R.string.unlock_subtitle)).setNegativeButtonText(getString(R.string.cancel)).build();
 
         biometricPrompt.authenticate(promptInfo);
     }
@@ -182,10 +171,23 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
         dialog.show(getChildFragmentManager(), "PROFILE_MGMT");
     }
 
-    @Override public void onSwitchToCloud() { navigateToCloudConfig(); }
-    @Override public void onBackupRequested() { mBackupRestoreManager.processDataAction(true, mBackupLauncher, mRestoreLauncher); }
-    @Override public void onRestoreRequested() { mBackupRestoreManager.processDataAction(false, mBackupLauncher, mRestoreLauncher); }
-    @Override public void onExternalFolderPickerRequested() {
+    @Override
+    public void onSwitchToCloud() {
+        navigateToCloudConfig();
+    }
+
+    @Override
+    public void onBackupRequested() {
+        mBackupRestoreManager.processDataAction(true, mBackupLauncher, mRestoreLauncher);
+    }
+
+    @Override
+    public void onRestoreRequested() {
+        mBackupRestoreManager.processDataAction(false, mBackupLauncher, mRestoreLauncher);
+    }
+
+    @Override
+    public void onExternalFolderPickerRequested() {
         DirectoryPickerHelper.showDirectoryPicker(requireContext(), uri -> mViewModel.setLocalUri(uri.toString()), mExternalFolderLauncher);
     }
 
@@ -194,6 +196,13 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
         transaction.replace(R.id.fragment_container, new CloudStorageConfigFragment()).addToBackStack(null).commit();
     }
 
-    @Override public void onConfigCloudRequested() { navigateToCloudConfig(); }
-    @Override public void onRecoverableAuthRequested(Intent intent) { mAuthLauncher.launch(intent); }
+    @Override
+    public void onConfigCloudRequested() {
+        navigateToCloudConfig();
+    }
+
+    @Override
+    public void onRecoverableAuthRequested(Intent intent) {
+        mAuthLauncher.launch(intent);
+    }
 }

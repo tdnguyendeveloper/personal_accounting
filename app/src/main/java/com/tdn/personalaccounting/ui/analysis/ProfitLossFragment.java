@@ -28,11 +28,13 @@ import com.github.mikephil.charting.data.PieEntry;
 import com.google.android.material.card.MaterialCardView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.CategorySummary;
+import com.tdn.personalaccounting.model.ProfitLossData;
+import com.tdn.personalaccounting.model.ReportingContext;
 import com.tdn.personalaccounting.ui.DateRangePickerDialog;
+import com.tdn.personalaccounting.util.ChartColorUtils;
+import com.tdn.personalaccounting.util.CurrencyUtils;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 import com.tdn.personalaccounting.util.IconUtils;
-import com.tdn.personalaccounting.util.CurrencyUtils;
-import com.tdn.personalaccounting.util.ChartColorUtils;
 import com.tdn.personalaccounting.viewmodel.JournalViewModel;
 import com.tdn.personalaccounting.viewmodel.ProfitLossViewModel;
 import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
@@ -87,7 +89,7 @@ public class ProfitLossFragment extends Fragment {
         savingsRatioDescription = view.findViewById(R.id.savings_ratio_description);
 
         detailsContainer = view.findViewById(R.id.pl_details_container);
-        
+
         selectedPeriodText = view.findViewById(R.id.selected_period_text);
         View periodSelectorCard = view.findViewById(R.id.period_selector_card);
         periodSelectorCard.setOnClickListener(v -> {
@@ -108,7 +110,7 @@ public class ProfitLossFragment extends Fragment {
 
         comparisonPeriodText = view.findViewById(R.id.comparison_period_text);
         btnResetComparison = view.findViewById(R.id.btn_reset_comparison);
-        
+
         View comparisonSelectorCard = view.findViewById(R.id.comparison_selector_card);
         comparisonSelectorCard.setOnClickListener(v -> {
             DateRangePickerDialog picker = new DateRangePickerDialog(requireContext(), new DateRangePickerDialog.OnDateRangeSelectedListener() {
@@ -139,12 +141,12 @@ public class ProfitLossFragment extends Fragment {
         chart.getDescription().setEnabled(false);
         chart.setExtraOffsets(5, 5, 5, 5);
         chart.setDragDecelerationFrictionCoef(0.95f);
-        
+
         chart.setDrawHoleEnabled(true);
         chart.setHoleColor(Color.TRANSPARENT);
         chart.setTransparentCircleAlpha(0);
         chart.setHoleRadius(75f);
-        
+
         chart.setDrawCenterText(true);
         chart.setRotationAngle(0);
         chart.setRotationEnabled(true);
@@ -157,21 +159,17 @@ public class ProfitLossFragment extends Fragment {
         viewModel.getProfitLossData().observe(getViewLifecycleOwner(), data -> {
             if (data != null) {
                 totalNetIncomeValue.setText(formatLargeCurrency(data.netProfit));
-                totalNetIncomeValue.setTextColor(data.netProfit.compareTo(BigDecimal.ZERO) >= 0 ? 
-                        ContextCompat.getColor(requireContext(), R.color.color_income) : 
-                        ContextCompat.getColor(requireContext(), R.color.color_expenses));
-                
+                totalNetIncomeValue.setTextColor(data.netProfit.compareTo(BigDecimal.ZERO) >= 0 ? ContextCompat.getColor(requireContext(), R.color.color_income) : ContextCompat.getColor(requireContext(), R.color.color_expenses));
+
                 if (data.income.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal ratio = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 1, RoundingMode.HALF_UP);
                     savingsRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", ratio.floatValue()));
-                    savingsRatioDescription.setText(ratio.floatValue() > 20 ? 
-                        getString(R.string.msg_savings_healthy) : 
-                        getString(R.string.msg_savings_low));
+                    savingsRatioDescription.setText(ratio.floatValue() > 20 ? getString(R.string.msg_savings_healthy) : getString(R.string.msg_savings_low));
                 } else {
                     savingsRatioValue.setText("0.0%");
                     savingsRatioDescription.setText(R.string.msg_no_income_recorded);
                 }
-                
+
                 updateTrendUI();
                 refreshDetailedBreakdown();
             }
@@ -192,7 +190,7 @@ public class ProfitLossFragment extends Fragment {
         });
 
         settingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
-            ProfitLossViewModel.ProfitLossData data = viewModel.getProfitLossData().getValue();
+            ProfitLossData data = viewModel.getProfitLossData().getValue();
             if (data != null) {
                 totalNetIncomeValue.setText(formatLargeCurrency(data.netProfit));
                 refreshDetailedBreakdown();
@@ -224,29 +222,28 @@ public class ProfitLossFragment extends Fragment {
     }
 
     private void updateTrendUI() {
-        ProfitLossViewModel.ProfitLossData current = viewModel.getProfitLossData().getValue();
-        ProfitLossViewModel.ProfitLossData previous = viewModel.getComparisonProfitLossData().getValue();
+        ProfitLossData current = viewModel.getProfitLossData().getValue();
+        ProfitLossData previous = viewModel.getComparisonProfitLossData().getValue();
 
         if (current != null && previous != null && previous.netProfit.compareTo(BigDecimal.ZERO) != 0) {
             BigDecimal diff = current.netProfit.subtract(previous.netProfit);
             BigDecimal percent = diff.multiply(new BigDecimal(100)).divide(previous.netProfit.abs(), 1, RoundingMode.HALF_UP);
-            
+
             boolean isPositive = percent.compareTo(BigDecimal.ZERO) >= 0;
             String sign = isPositive ? "+" : "";
-            
-            String label = (journalViewModel.getComparisonPeriod().getValue() != null) ? 
-                    getString(R.string.label_previous) : getString(R.string.label_lm);
+
+            String label = (journalViewModel.getComparisonPeriod().getValue() != null) ? getString(R.string.label_previous) : getString(R.string.label_lm);
             String vsLabelText = getString(R.string.vs_label, label);
 
             netIncomeTrendText.setText(String.format(Locale.getDefault(), "%s%.1f%% %s", sign, percent.floatValue(), vsLabelText));
-            
+
             int color = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary : R.color.tertiary);
             int bgColor = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary_fixed : R.color.tertiary_fixed);
-            
+
             netIncomeTrendIcon.setImageResource(isPositive ? R.drawable.ic_trending_up : R.drawable.ic_trending_down);
             netIncomeTrendIcon.setColorFilter(color);
             netIncomeTrendIcon.setVisibility(View.VISIBLE);
-            
+
             netIncomeTrendText.setTextColor(color);
             netIncomeTrendCard.setBackgroundTintList(ColorStateList.valueOf(bgColor));
             netIncomeTrendCard.setVisibility(View.VISIBLE);
@@ -256,39 +253,37 @@ public class ProfitLossFragment extends Fragment {
     }
 
     private void refreshDetailedBreakdown() {
-        ProfitLossViewModel.ProfitLossData data = viewModel.getProfitLossData().getValue();
+        ProfitLossData data = viewModel.getProfitLossData().getValue();
         if (data == null || detailsContainer == null) return;
 
         detailsContainer.removeAllViews();
-        
-        addBreakdownCategory(getString(R.string.incomes), getString(R.string.desc_revenue_sources), 
-            data.income, viewModel.getIncomeLedgers().getValue(), R.drawable.ic_trending_up, R.color.primary, R.color.primary_fixed);
-        
-        addBreakdownCategory(getString(R.string.expenses_label), getString(R.string.desc_operational_spend), 
-            data.expenses, viewModel.getExpenseLedgers().getValue(), R.drawable.ic_trending_down, R.color.tertiary, R.color.tertiary_fixed);
+
+        addBreakdownCategory(getString(R.string.incomes), getString(R.string.desc_revenue_sources), data.income, viewModel.getIncomeLedgers().getValue(), R.drawable.ic_trending_up, R.color.primary, R.color.primary_fixed);
+
+        addBreakdownCategory(getString(R.string.expenses_label), getString(R.string.desc_operational_spend), data.expenses, viewModel.getExpenseLedgers().getValue(), R.drawable.ic_trending_down, R.color.tertiary, R.color.tertiary_fixed);
 
         addNetIncomeSummaryCard(data.netProfit);
     }
 
     private void addNetIncomeSummaryCard(BigDecimal netProfit) {
         View cardView = getLayoutInflater().inflate(R.layout.item_analysis_breakdown_group, detailsContainer, false);
-        
+
         ((TextView) cardView.findViewById(R.id.group_title)).setText(R.string.net_income);
         ((TextView) cardView.findViewById(R.id.group_subtitle)).setText(R.string.desc_net_result);
         ((TextView) cardView.findViewById(R.id.group_total)).setText(formatCurrency(netProfit));
-        
+
         ImageView icon = cardView.findViewById(R.id.group_icon);
         boolean isPositive = netProfit.compareTo(BigDecimal.ZERO) >= 0;
         icon.setImageResource(isPositive ? R.drawable.ic_trending_up : R.drawable.ic_trending_down);
-        
+
         int color = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary : R.color.tertiary);
         int bgColor = ContextCompat.getColor(requireContext(), isPositive ? R.color.primary_fixed : R.color.tertiary_fixed);
-        
+
         icon.setColorFilter(color);
         ((MaterialCardView) cardView.findViewById(R.id.icon_container)).setCardBackgroundColor(bgColor);
-        
+
         cardView.findViewById(R.id.expand_icon).setVisibility(View.GONE);
-        
+
         TextView totalText = cardView.findViewById(R.id.group_total);
         totalText.setTextColor(color);
         totalText.setTextSize(18);
@@ -299,7 +294,7 @@ public class ProfitLossFragment extends Fragment {
     private void updateAllocationSection(PieChart chart, LinearLayout legend, List<CategorySummary> list, boolean isIncome) {
         List<PieEntry> entries = new ArrayList<>();
         legend.removeAllViews();
-        
+
         if (list == null) {
             chart.clear();
             chart.setCenterText("");
@@ -317,16 +312,15 @@ public class ProfitLossFragment extends Fragment {
 
         if (!activeItems.isEmpty() && total.compareTo(BigDecimal.ZERO) > 0) {
             int baseColor = ContextCompat.getColor(requireContext(), isIncome ? R.color.color_income : R.color.color_expenses);
-            boolean isDarkMode = (requireContext().getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) 
-                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-            
+            boolean isDarkMode = (requireContext().getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+
             int[] colors = ChartColorUtils.generateMonochromaticPalette(baseColor, activeItems.size(), isDarkMode);
             int colorIndex = 0;
 
             for (CategorySummary summary : activeItems) {
                 float val = summary.getTotalAmount().abs().floatValue();
                 entries.add(new PieEntry(val, summary.getCategoryName()));
-                
+
                 float pct = (val / total.floatValue()) * 100;
                 addLegendItem(legend, summary.getCategoryName(), String.format(Locale.getDefault(), "%.0f%%", pct), colors[colorIndex]);
                 colorIndex++;
@@ -354,7 +348,7 @@ public class ProfitLossFragment extends Fragment {
         SpannableString res = new SpannableString(s);
         int textColor = ContextCompat.getColor(requireContext(), R.color.on_surface);
         int labelColor = ContextCompat.getColor(requireContext(), R.color.text_gray);
-        
+
         int labelEnd = label.length();
         res.setSpan(new ForegroundColorSpan(labelColor), 0, labelEnd, 0);
         res.setSpan(new RelativeSizeSpan(0.7f), 0, labelEnd, 0);
@@ -373,17 +367,16 @@ public class ProfitLossFragment extends Fragment {
 
     private void addBreakdownCategory(String title, String subtitle, BigDecimal amount, List<CategorySummary> ledgers, int iconRes, int colorRes, int bgColorRes) {
         View cardView = getLayoutInflater().inflate(R.layout.item_analysis_breakdown_group, detailsContainer, false);
-        
+
         ((TextView) cardView.findViewById(R.id.group_title)).setText(title);
         ((TextView) cardView.findViewById(R.id.group_subtitle)).setText(subtitle);
         ((TextView) cardView.findViewById(R.id.group_total)).setText(formatCurrency(amount));
-        
+
         ImageView icon = cardView.findViewById(R.id.group_icon);
         icon.setImageResource(iconRes);
         icon.setColorFilter(ContextCompat.getColor(requireContext(), colorRes));
-        
-        ((MaterialCardView) cardView.findViewById(R.id.icon_container)).setCardBackgroundColor(
-                ContextCompat.getColor(requireContext(), bgColorRes));
+
+        ((MaterialCardView) cardView.findViewById(R.id.icon_container)).setCardBackgroundColor(ContextCompat.getColor(requireContext(), bgColorRes));
 
         LinearLayout childrenContainer = cardView.findViewById(R.id.child_items_container);
         ImageView expandIcon = cardView.findViewById(R.id.expand_icon);
@@ -394,7 +387,7 @@ public class ProfitLossFragment extends Fragment {
                 View item = getLayoutInflater().inflate(R.layout.item_balance_sheet_ledger, childrenContainer, false);
                 ((TextView) item.findViewById(R.id.ledger_name)).setText(summary.getCategoryName());
                 ((TextView) item.findViewById(R.id.ledger_balance)).setText(formatCurrency(summary.getTotalAmount()));
-                
+
                 ImageView ledgerIcon = item.findViewById(R.id.ledger_icon);
                 if (ledgerIcon != null) {
                     ledgerIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), summary.getSvgPathData(), summary.getIconResId(), semanticColor));
@@ -416,7 +409,7 @@ public class ProfitLossFragment extends Fragment {
 
     private String formatLargeCurrency(BigDecimal amount) {
         BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        ReportingContext context = settingsViewModel.getReportingContext().getValue();
         String code = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
         return CurrencyUtils.formatLargeAmount(val.multiply(rate), code);
@@ -424,7 +417,7 @@ public class ProfitLossFragment extends Fragment {
 
     private String formatCompactCurrency(BigDecimal amount) {
         BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        ReportingContext context = settingsViewModel.getReportingContext().getValue();
         String code = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
         return CurrencyUtils.formatCompactAmount(val.multiply(rate), code);
@@ -432,7 +425,7 @@ public class ProfitLossFragment extends Fragment {
 
     private String formatCurrency(BigDecimal amount) {
         BigDecimal val = amount != null ? amount : BigDecimal.ZERO;
-        SettingsViewModel.ReportingContext context = settingsViewModel.getReportingContext().getValue();
+        ReportingContext context = settingsViewModel.getReportingContext().getValue();
         String code = context != null ? context.currencyCode : "USD";
         BigDecimal rate = context != null ? context.rate : BigDecimal.ONE;
         return CurrencyUtils.formatAmount(val.multiply(rate), code);

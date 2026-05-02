@@ -39,15 +39,11 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
     private Button saveButton, cancelButton;
     private TextView dialogTitle;
     private IconAdapter iconAdapter;
-    
+
     private long categoryId = -1;
     private String defaultTypeStr = null;
-    
-    private static final List<String> CATEGORY_ICONS = Arrays.asList(
-            "ic_dashboard_black_24dp", "ic_restaurant", "ic_directions_car",
-            "ic_savings", "ic_salary", "ic_payments", "ic_credit_card",
-            "ic_home", "ic_book_black_24dp", "ic_assessment_black_24dp"
-    );
+
+    private static final List<String> CATEGORY_ICONS = Arrays.asList("ic_dashboard_black_24dp", "ic_restaurant", "ic_directions_car", "ic_savings", "ic_salary", "ic_payments", "ic_credit_card", "ic_home", "ic_book_black_24dp", "ic_assessment_black_24dp");
 
     public static AddEditCategoryDialogFragment newInstance(long categoryId, String defaultType) {
         AddEditCategoryDialogFragment fragment = new AddEditCategoryDialogFragment();
@@ -84,8 +80,7 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
 
         dialogTitle.setText(categoryId == -1 ? R.string.new_category : R.string.edit_category);
 
-        ArrayAdapter<Category.CategoryType> adapter = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_dropdown_item_1line, Category.CategoryType.values());
+        ArrayAdapter<Category.CategoryType> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, Category.CategoryType.values());
         typeAutocomplete.setAdapter(adapter);
 
         iconGrid.setLayoutManager(new GridLayoutManager(requireContext(), 5));
@@ -101,11 +96,18 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         }
 
         TextWatcher watcher = new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
                 updateSaveButtonState();
             }
-            @Override public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         };
         nameInput.addTextChangedListener(watcher);
         typeAutocomplete.addTextChangedListener(watcher);
@@ -120,7 +122,7 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         String name = nameInput.getText().toString().trim();
         String typeStr = typeAutocomplete.getText().toString();
         Object selectedIcon = iconAdapter != null ? iconAdapter.getSelectedItem() : null;
-        
+
         boolean isValid = !name.isEmpty() && !typeStr.isEmpty() && selectedIcon != null;
         saveButton.setEnabled(isValid);
         saveButton.setAlpha(isValid ? 1.0f : 0.5f);
@@ -131,7 +133,7 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
             Category category = DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao().getByIdSync(categoryId);
             String enName = DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryTranslationDao().getTranslation(categoryId, "en");
             String viName = DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryTranslationDao().getTranslation(categoryId, "vi");
-            
+
             if (category != null && isAdded()) {
                 requireActivity().runOnUiThread(() -> {
                     nameInput.setText(category.getName());

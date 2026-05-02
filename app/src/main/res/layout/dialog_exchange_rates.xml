@@ -5,37 +5,37 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="@dimen/spacing_6">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/title_exchange_rates"
-        android:textSize="20sp"
+        android:textSize="@dimen/text_title_md"
         android:textStyle="bold"
         android:textColor="?attr/textColor"
-        android:layout_marginBottom="8dp"/>
+        android:layout_marginBottom="@dimen/spacing_2"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/source_api"
-        android:textSize="12sp"
+        android:textSize="@dimen/text_label_md"
         android:textColor="?attr/textSecondaryColor"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="@dimen/spacing_4"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/exchange_rates_recycler"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
+        android:layout_height="@dimen/spacing_25"
         tools:listitem="@layout/item_exchange_rate" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_sync_now"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="@dimen/spacing_4"
         android:text="@string/action_sync_now"
-        app:cornerRadius="24dp" />
+        app:cornerRadius="@dimen/card_corner_radius_lg" />
 
 </LinearLayout>

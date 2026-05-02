@@ -7,16 +7,17 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Transformations;
 
-import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.model.LedgerEntry;
+import com.tdn.personalaccounting.model.LedgerPeriodSummary;
+import com.tdn.personalaccounting.model.LedgerTransactionData;
+import com.tdn.personalaccounting.model.LedgerWithTranslation;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
-import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 
@@ -31,17 +32,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * ViewModel for viewing transactions and summaries of specific ledgers.
+ */
 public class LedgerViewModel extends AndroidViewModel {
 
-    public static class LedgerSummary {
-        public BigDecimal openingBalance = BigDecimal.ZERO;
-        public BigDecimal totalDebits = BigDecimal.ZERO;
-        public BigDecimal totalCredits = BigDecimal.ZERO;
-        public BigDecimal closingBalance = BigDecimal.ZERO;
-    }
-
     private final MediatorLiveData<List<LedgerEntry>> ledgerEntries = new MediatorLiveData<>();
-    private final MutableLiveData<LedgerSummary> ledgerSummary = new MutableLiveData<>(new LedgerSummary());
+    private final MutableLiveData<LedgerPeriodSummary> ledgerSummary = new MutableLiveData<>(new LedgerPeriodSummary());
     private final MediatorLiveData<List<TransactionWithJournalEntries>> transactions = new MediatorLiveData<>();
     private final LiveData<AppDatabase> dbObservable;
     private LiveData<List<TransactionWithJournalEntries>> currentSource;
@@ -52,7 +49,7 @@ public class LedgerViewModel extends AndroidViewModel {
     public LedgerViewModel(@NonNull Application application) {
         super(application);
         dbObservable = DatabaseClient.getInstance(application).getDbObservable();
-        
+
         // React to DB changes (profile switches)
         ledgerEntries.addSource(dbObservable, db -> {
             if (currentPeriod != null) loadTransactions(currentPeriod, currentLedgerId);
@@ -63,7 +60,7 @@ public class LedgerViewModel extends AndroidViewModel {
         return ledgerEntries;
     }
 
-    public LiveData<LedgerSummary> getLedgerSummary() {
+    public LiveData<LedgerPeriodSummary> getLedgerSummary() {
         return ledgerSummary;
     }
 
@@ -78,7 +75,7 @@ public class LedgerViewModel extends AndroidViewModel {
     public void loadTransactions(String period, long ledgerId) {
         this.currentPeriod = period;
         this.currentLedgerId = ledgerId;
-        
+
         AppDatabase db = dbObservable.getValue();
         if (db == null) return;
 
@@ -93,36 +90,25 @@ public class LedgerViewModel extends AndroidViewModel {
 
         if (ledgerId != -1) {
             currentSource = db.transactionDao().getTransactionsForLedgerBetween(ledgerId, startDate, endDate);
-            ledgerEntries.addSource(currentSource, list ->
-                    CompletableFuture.supplyAsync(() -> calculateLedgerData(db, list, ledgerId, startDate))
-                            .thenAccept(data -> {
-                                ledgerEntries.postValue(data.entries);
-                                ledgerSummary.postValue(data.summary);
-                            })
-            );
+            ledgerEntries.addSource(currentSource, list -> CompletableFuture.supplyAsync(() -> calculateLedgerData(db, list, ledgerId, startDate)).thenAccept(data -> {
+                ledgerEntries.postValue(data.entries);
+                ledgerSummary.postValue(data.summary);
+            }));
             transactions.addSource(currentSource, transactions::setValue);
         } else {
             currentSource = db.transactionDao().getTransactionsBetween(startDate, endDate);
-            ledgerEntries.addSource(currentSource, list ->
-                    CompletableFuture.supplyAsync(() -> calculateGeneralLedgerData(db, list))
-                            .thenAccept(data -> {
-                                ledgerEntries.postValue(data.entries);
-                                ledgerSummary.postValue(data.summary);
-                            })
-            );
+            ledgerEntries.addSource(currentSource, list -> CompletableFuture.supplyAsync(() -> calculateGeneralLedgerData(db, list)).thenAccept(data -> {
+                ledgerEntries.postValue(data.entries);
+                ledgerSummary.postValue(data.summary);
+            }));
             transactions.addSource(currentSource, transactions::setValue);
         }
     }
 
-    private static class LedgerData {
-        List<LedgerEntry> entries;
-        LedgerSummary summary;
-    }
-
-    private LedgerData calculateGeneralLedgerData(AppDatabase db, List<TransactionWithJournalEntries> list) {
-        LedgerData data = new LedgerData();
+    private LedgerTransactionData calculateGeneralLedgerData(AppDatabase db, List<TransactionWithJournalEntries> list) {
+        LedgerTransactionData data = new LedgerTransactionData();
         data.entries = new ArrayList<>();
-        data.summary = new LedgerSummary();
+        data.summary = new LedgerPeriodSummary();
 
         if (list == null) return data;
 
@@ -184,10 +170,10 @@ public class LedgerViewModel extends AndroidViewModel {
         return data;
     }
 
-    private LedgerData calculateLedgerData(AppDatabase db, List<TransactionWithJournalEntries> list, long ledgerId, Date startDate) {
-        LedgerData data = new LedgerData();
+    private LedgerTransactionData calculateLedgerData(AppDatabase db, List<TransactionWithJournalEntries> list, long ledgerId, Date startDate) {
+        LedgerTransactionData data = new LedgerTransactionData();
         data.entries = new ArrayList<>();
-        data.summary = new LedgerSummary();
+        data.summary = new LedgerPeriodSummary();
 
         if (list == null) return data;
 
@@ -197,8 +183,7 @@ public class LedgerViewModel extends AndroidViewModel {
         GeneralLedger gl = new GeneralLedger(db);
         Map<Long, LedgerWithTranslation> ledgerMap = getLedgerMap(db);
         Map<Long, Category> categoryMap = getCategoryMap(db);
-        BigDecimal openingBalance = (ledger.getType() == Ledger.LedgerType.INCOME || ledger.getType() == Ledger.LedgerType.EXPENSE)
-                ? BigDecimal.ZERO : gl.getBalanceForLedgerAtDate(ledgerId, startDate);
+        BigDecimal openingBalance = (ledger.getType() == Ledger.LedgerType.INCOME || ledger.getType() == Ledger.LedgerType.EXPENSE) ? BigDecimal.ZERO : gl.getBalanceForLedgerAtDate(ledgerId, startDate);
 
         data.summary.openingBalance = openingBalance;
 
@@ -290,20 +275,14 @@ public class LedgerViewModel extends AndroidViewModel {
     }
 
     private String getTypePrefix(Ledger.LedgerType type) {
-        switch (type) {
-            case INCOME:
-                return "Inc";
-            case EXPENSE:
-                return "Exp";
-            case CURRENT_ASSET:
-            case FIX_ASSET:
-                return "Ast";
-            case CURRENT_LIABILITY:
-            case LONG_TERM_LIABILITY:
-                return "Lia";
-            default:
-                return "";
-        }
+        if (type == null) return "";
+        return switch (type) {
+            case INCOME -> "Inc";
+            case EXPENSE -> "Exp";
+            case CURRENT_ASSET, FIX_ASSET -> "Ast";
+            case CURRENT_LIABILITY, LONG_TERM_LIABILITY -> "Lia";
+            case EQUITY -> "Equ";
+        };
     }
 
     private BigDecimal updateBalance(BigDecimal current, JournalEntry entry, Ledger.LedgerType type) {

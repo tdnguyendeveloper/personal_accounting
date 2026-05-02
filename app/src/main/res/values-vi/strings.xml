@@ -231,6 +231,9 @@
     <string name="google_drive">Google Drive</string>
     <string name="configure_storage">Cấu hình lưu trữ</string>
     <string name="configure_google_drive">Cấu hình Google Drive</string>
+    <string name="google_account_email">Email Tài khoản Google</string>
+    <string name="email_hint">VD: ten_cua_ban@gmail.com</string>
+    <string name="cloud_authorize_note">Lưu ý: Bạn sẽ được yêu cầu cấp quyền cho sổ cái này khi thực hiện bản sao lưu đầu tiên.</string>
     <string name="title_secure_cloud_sync">Đồng bộ Đám mây Bảo mật</string>
     <string name="desc_cloud_sync">Kết nối Google Drive của bạn để bật tính năng sao lưu tự động và đồng bộ dữ liệu trên các thiết bị một cách an toàn.</string>
     <string name="label_connected_as_caps">ĐÃ KẾT NỐI VỚI</string>
@@ -348,6 +351,8 @@
     <string name="manage_profiles">Quản lý hồ sơ</string>
     <string name="add_profile">Thêm hồ sơ</string>
     <string name="profile_name_hint">Tên hồ sơ</string>
+    <string name="label_description">Mô tả</string>
+    <string name="label_select_icon">Chọn biểu tượng</string>
     <string name="msg_profile_switched">Đã chuyển sang hồ sơ: %s</string>
     <string name="msg_profile_added">Đã thêm hồ sơ \'%s\'!</string>
     <string name="msg_invalid_profile_name">Vui lòng nhập tên hồ sơ hợp lệ</string>
@@ -369,8 +374,8 @@
     <string name="as_of">Tính đến %s</string>
     <string name="as_of_with_year">Tính đến %1$s, %2$d</string>
     <string name="vs_label">so với %s</string>
-    <string name="label_lq">Q.trước</string>
-    <string name="label_lm">T.trước</string>
+    <string name="label_lq">Quý trước</string>
+    <string name="label_lm">Tháng trước</string>
     <string name="format_positive_amount">+%s</string>
     <string name="format_negative_amount">-%s</string>
     <string name="label_total_income_percent">TỔNG THU NHẬP (100%%)</string>

@@ -25,9 +25,7 @@ public class MainViewModel extends AndroidViewModel {
     public MainViewModel(@NonNull Application application) {
         super(application);
         LiveData<AppDatabase> dbObservable = DatabaseClient.getInstance(application).getDbObservable();
-        allLedgers = Transformations.switchMap(dbObservable, db -> 
-            db.ledgerDao().getAllWithTranslation(getCurrentLocale())
-        );
+        allLedgers = Transformations.switchMap(dbObservable, db -> db.ledgerDao().getAllWithTranslation(getCurrentLocale()));
     }
 
     private String getCurrentLocale() {

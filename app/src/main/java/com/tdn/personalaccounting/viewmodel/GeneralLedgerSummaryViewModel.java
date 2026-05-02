@@ -52,10 +52,8 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
         dbObservable = DatabaseClient.getInstance(application).getDbObservable();
 
         currentLocale.setValue(Locale.getDefault().getLanguage());
-        
-        allLedgers = Transformations.switchMap(dbObservable, db -> 
-            Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale))
-        );
+
+        allLedgers = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(currentLocale, locale -> db.ledgerDao().getAllWithTranslation(locale)));
 
         allTransactions = Transformations.switchMap(dbObservable, db -> db.transactionDao().getAll());
 
@@ -94,7 +92,7 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
         Runnable update = () -> {
             AppDatabase db = dbObservable.getValue();
             if (db == null) return;
-            
+
             CompletableFuture.supplyAsync(() -> {
                 List<LedgerSummary> res = new ArrayList<>();
                 String locale = currentLocale.getValue();
@@ -104,9 +102,9 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
                 List<LedgerWithTranslation> ledgers = db.ledgerDao().getAllWithTranslationSync(locale);
                 Date start = DateRangeUtil.getStartDate(getApplication(), period);
                 Date end = DateRangeUtil.getEndDate(getApplication(), period);
-                
+
                 GeneralLedger gl = new GeneralLedger(db);
-                
+
                 if (ledgers != null) for (LedgerWithTranslation awt : ledgers) {
                     if (query != null && !query.isEmpty() && !awt.translatedName.toLowerCase().contains(query.toLowerCase())) {
                         continue;
@@ -121,7 +119,7 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
                 return res;
             }).thenAccept(mediator::postValue);
         };
-        
+
         mediator.addSource(dbObservable, db -> update.run());
         mediator.addSource(allLedgers, a -> update.run());
         mediator.addSource(allTransactions, t -> update.run());

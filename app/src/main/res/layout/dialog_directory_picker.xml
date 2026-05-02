@@ -9,8 +9,8 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="12dp"
+        app:cardCornerRadius="@dimen/card_corner_radius_lg"
+        app:cardElevation="@dimen/spacing_3"
         app:strokeWidth="0dp"
         app:cardBackgroundColor="?attr/cardBackgroundColor">
 
@@ -24,7 +24,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/title_choose_location"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_title_md"
                 android:textStyle="bold"
                 android:textColor="?attr/textColor"
                 android:layout_marginBottom="@dimen/spacing_5" />
@@ -42,7 +42,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/label_internal"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label_md"
                     android:textAllCaps="false"
                     app:cornerRadius="@dimen/button_corner_radius"
                     android:layout_marginEnd="@dimen/spacing_1" />
@@ -54,7 +54,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/label_external"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label_md"
                     android:textAllCaps="false"
                     app:cornerRadius="@dimen/button_corner_radius"
                     android:layout_marginStart="@dimen/spacing_1" />
@@ -63,7 +63,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp"
                 app:cardBackgroundColor="?attr/surfaceVariant"
@@ -84,8 +84,8 @@
 
                         <ImageButton
                             android:id="@+id/btn_back"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="@dimen/spacing_10"
+                            android:layout_height="@dimen/spacing_10"
                             android:src="@drawable/ic_arrow_back"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             app:tint="?attr/colorPrimary" />
@@ -112,13 +112,13 @@
                             android:minWidth="0dp"
                             android:paddingHorizontal="@dimen/spacing_3"
                             app:icon="@drawable/ic_edit"
-                            app:iconSize="18dp" />
+                            app:iconSize="@dimen/icon_size_sm" />
                     </LinearLayout>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/directory_recycler"
                         android:layout_width="match_parent"
-                        android:layout_height="240dp"
+                        android:layout_height="@dimen/spacing_25"
                         android:paddingVertical="@dimen/spacing_2"
                         android:clipToPadding="false" />
                 </LinearLayout>

@@ -1,6 +1,7 @@
 package com.tdn.personalaccounting.ui.dashboard;
 
 import android.widget.TextView;
+
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 /**
@@ -17,14 +18,37 @@ public class FinancialViews {
     private TextView netPlusLabel;
     private TextView netMinusLabel;
 
-    public LinearProgressIndicator getInflowBar() { return inflowBar; }
-    public LinearProgressIndicator getOutflowBar() { return outflowBar; }
-    public TextView getInflowTitle() { return inflowTitle; }
-    public TextView getOutflowTitle() { return outflowTitle; }
-    public TextView getInflowPercentLabel() { return inflowPercentLabel; }
-    public TextView getOutflowPercentLabel() { return outflowPercentLabel; }
-    public TextView getNetPlusLabel() { return netPlusLabel; }
-    public TextView getNetMinusLabel() { return netMinusLabel; }
+    public LinearProgressIndicator getInflowBar() {
+        return inflowBar;
+    }
+
+    public LinearProgressIndicator getOutflowBar() {
+        return outflowBar;
+    }
+
+    public TextView getInflowTitle() {
+        return inflowTitle;
+    }
+
+    public TextView getOutflowTitle() {
+        return outflowTitle;
+    }
+
+    public TextView getInflowPercentLabel() {
+        return inflowPercentLabel;
+    }
+
+    public TextView getOutflowPercentLabel() {
+        return outflowPercentLabel;
+    }
+
+    public TextView getNetPlusLabel() {
+        return netPlusLabel;
+    }
+
+    public TextView getNetMinusLabel() {
+        return netMinusLabel;
+    }
 
     public static class Builder {
         private final FinancialViews views = new FinancialViews();
@@ -53,6 +77,8 @@ public class FinancialViews {
             return this;
         }
 
-        public FinancialViews build() { return views; }
+        public FinancialViews build() {
+            return views;
+        }
     }
 }

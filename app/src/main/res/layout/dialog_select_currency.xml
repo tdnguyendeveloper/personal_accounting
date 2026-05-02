@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"
@@ -8,8 +9,8 @@
     android:paddingBottom="@dimen/spacing_6">
 
     <View
-        android:layout_width="32dp"
-        android:layout_height="4dp"
+        android:layout_width="@dimen/spacing_8"
+        android:layout_height="@dimen/spacing_1"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="@dimen/spacing_3"
         android:background="?attr/dividerColor"
@@ -29,7 +30,7 @@
             android:layout_weight="1"
             android:text="@string/currency"
             android:textColor="?attr/textColor"
-            android:textSize="22sp"
+            android:textSize="@dimen/text_headline_sm"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
@@ -39,27 +40,27 @@
             android:layout_height="wrap_content"
             android:text="@string/sync_all"
             android:textColor="?attr/colorPrimary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_label_md"
             android:textAllCaps="false"
             android:textStyle="bold"
             app:icon="@drawable/ic_compare_arrows"
-            app:iconSize="16dp"
+            app:iconSize="@dimen/icon_size_sm"
             app:iconTint="?attr/colorPrimary" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/btn_close"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="8dp"
-            app:cardCornerRadius="18dp"
+            android:layout_width="@dimen/spacing_9"
+            android:layout_height="@dimen/spacing_9"
+            android:layout_marginStart="@dimen/spacing_2"
+            app:cardCornerRadius="@dimen/spacing_4_5"
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground">
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="@dimen/icon_size_md"
+                android:layout_height="@dimen/icon_size_md"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_close"
                 app:tint="?attr/textColor"

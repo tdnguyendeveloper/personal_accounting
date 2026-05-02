@@ -8,21 +8,7 @@ import androidx.room.PrimaryKey;
 
 import java.math.BigDecimal;
 
-@Entity(tableName = "journal_entries",
-        foreignKeys = {
-                @ForeignKey(entity = Ledger.class,
-                        parentColumns = "id",
-                        childColumns = "ledgerId",
-                        onDelete = ForeignKey.CASCADE),
-                @ForeignKey(entity = Transaction.class,
-                        parentColumns = "id",
-                        childColumns = "transactionId",
-                        onDelete = ForeignKey.CASCADE)
-        },
-        indices = {
-                @Index("ledgerId"),
-                @Index("transactionId")
-        })
+@Entity(tableName = "journal_entries", foreignKeys = {@ForeignKey(entity = Ledger.class, parentColumns = "id", childColumns = "ledgerId", onDelete = ForeignKey.CASCADE), @ForeignKey(entity = Transaction.class, parentColumns = "id", childColumns = "transactionId", onDelete = ForeignKey.CASCADE)}, indices = {@Index("ledgerId"), @Index("transactionId")})
 public class JournalEntry {
     @PrimaryKey(autoGenerate = true)
     private long id;
@@ -32,8 +18,7 @@ public class JournalEntry {
     private BigDecimal amount;
 
     public enum EntryType {
-        DEBIT,
-        CREDIT
+        DEBIT, CREDIT
     }
 
     public JournalEntry() {

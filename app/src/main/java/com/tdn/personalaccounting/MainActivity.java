@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -40,12 +39,12 @@ public class MainActivity extends BaseActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
         setContentView(R.layout.activity_main);
-        
+
         lockScreen = findViewById(R.id.lock_screen);
-        
+
         android.content.SharedPreferences prefs = getSharedPreferences(Constants.GLOBAL_PREFS, android.content.Context.MODE_PRIVATE);
         boolean requireLogin = prefs.getBoolean(Constants.REQUIRE_LOGIN_KEY, false);
-        
+
         if (requireLogin) {
             showLockScreen();
         } else {
@@ -61,8 +60,7 @@ public class MainActivity extends BaseActivity {
 
     private void authenticate() {
         Executor executor = ContextCompat.getMainExecutor(this);
-        BiometricPrompt biometricPrompt = new BiometricPrompt(MainActivity.this,
-                executor, new BiometricPrompt.AuthenticationCallback() {
+        BiometricPrompt biometricPrompt = new BiometricPrompt(MainActivity.this, executor, new BiometricPrompt.AuthenticationCallback() {
             @Override
             public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                 super.onAuthenticationError(errorCode, errString);
@@ -85,11 +83,7 @@ public class MainActivity extends BaseActivity {
             }
         });
 
-        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
-                .setTitle(getString(R.string.app_name))
-                .setSubtitle(getString(R.string.unlock_subtitle))
-                .setNegativeButtonText(getString(R.string.cancel))
-                .build();
+        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder().setTitle(getString(R.string.app_name)).setSubtitle(getString(R.string.unlock_subtitle)).setNegativeButtonText(getString(R.string.cancel)).build();
 
         biometricPrompt.authenticate(promptInfo);
     }
@@ -106,34 +100,28 @@ public class MainActivity extends BaseActivity {
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
 
-            Fragment selectedFragment = null;
             if (itemId == R.id.navigation_overview) {
-                selectedFragment = new OverviewFragment();
+                getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new OverviewFragment()).commit();
                 setFabVisibility(false);
+                return true;
             } else if (itemId == R.id.navigation_ledger) {
-                selectedFragment = new LedgerContainerFragment();
+                getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new LedgerContainerFragment()).commit();
                 // Internal sub-tabs will manage FAB visibility
+                return true;
             } else if (itemId == R.id.navigation_analysis) {
-                selectedFragment = new AnalysisFragment();
+                getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new AnalysisFragment()).commit();
                 setFabVisibility(false);
+                return true;
             } else if (itemId == R.id.navigation_settings) {
-                selectedFragment = new SettingsFragment();
+                getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new SettingsFragment()).commit();
                 setFabVisibility(false);
-            }
-
-            if (selectedFragment != null) {
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.fragment_container, selectedFragment)
-                        .commit();
                 return true;
             }
             return false;
         });
 
         if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, new OverviewFragment())
-                    .commit();
+            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new OverviewFragment()).commit();
             setFabVisibility(false);
         }
 
@@ -162,8 +150,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void showAddTransactionDialog() {
-        AddEditTransactionDialogFragment.newInstance(-1)
-                .show(getSupportFragmentManager(), "add_transaction");
+        AddEditTransactionDialogFragment.newInstance(-1).show(getSupportFragmentManager(), "add_transaction");
     }
 
     private void refreshViewModelsLocale() {

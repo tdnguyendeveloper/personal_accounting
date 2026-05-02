@@ -1,9 +1,9 @@
 package com.tdn.personalaccounting.repository;
 
 import com.tdn.personalaccounting.model.LedgerSummary;
+import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.LedgerIcon;
-import com.tdn.personalaccounting.repository.entity.JournalEntry;
 import com.tdn.personalaccounting.repository.entity.Transaction;
 import com.tdn.personalaccounting.repository.entity.TransactionStatus;
 import com.tdn.personalaccounting.repository.entity.TransactionType;
@@ -138,11 +138,14 @@ public class GeneralLedger {
     }
 
     private BigDecimal calculateClosingBalance(Ledger ledger, BigDecimal opening, BigDecimal debits, BigDecimal credits) {
-        if (ledger.getType() == Ledger.LedgerType.CURRENT_ASSET ||
-                ledger.getType() == Ledger.LedgerType.FIX_ASSET ||
-                ledger.getType() == Ledger.LedgerType.EXPENSE) {
+        boolean isDebitPositive = switch (ledger.getType()) {
+            case CURRENT_ASSET, FIX_ASSET, EXPENSE -> true;
+            case CURRENT_LIABILITY, LONG_TERM_LIABILITY, EQUITY, INCOME -> false;
+        };
+
+        if (isDebitPositive) {
             return opening.add(debits).subtract(credits);
-        } else { // LIABILITIES and INCOME
+        } else {
             return opening.add(credits).subtract(debits);
         }
     }
@@ -150,36 +153,16 @@ public class GeneralLedger {
     private BigDecimal calculateBalanceFromEntries(Ledger ledger, List<JournalEntry> entries) {
         BigDecimal balance = BigDecimal.ZERO;
         for (JournalEntry entry : entries) {
-            if (ledger.getType() == Ledger.LedgerType.CURRENT_ASSET ||
-                    ledger.getType() == Ledger.LedgerType.FIX_ASSET) {
-                if (entry.getType() == JournalEntry.EntryType.DEBIT) {
-                    balance = balance.add(entry.getAmount());
-                } else {
-                    balance = balance.subtract(entry.getAmount());
-                }
-            } else if (ledger.getType() == Ledger.LedgerType.CURRENT_LIABILITY ||
-                    ledger.getType() == Ledger.LedgerType.LONG_TERM_LIABILITY ||
-                    ledger.getType() == Ledger.LedgerType.EQUITY) {
-                // Liability and Equity: Credit increases, Debit decreases
-                if (entry.getType() == JournalEntry.EntryType.CREDIT) {
-                    balance = balance.add(entry.getAmount());
-                } else {
-                    balance = balance.subtract(entry.getAmount());
-                }
-            } else if (ledger.getType() == Ledger.LedgerType.EXPENSE) {
-                // Expense: Debit increases balance (spend)
-                if (entry.getType() == JournalEntry.EntryType.DEBIT) {
-                    balance = balance.add(entry.getAmount());
-                } else {
-                    balance = balance.subtract(entry.getAmount());
-                }
-            } else if (ledger.getType() == Ledger.LedgerType.INCOME) {
-                // Income: Credit increases balance (revenue)
-                if (entry.getType() == JournalEntry.EntryType.CREDIT) {
-                    balance = balance.add(entry.getAmount());
-                } else {
-                    balance = balance.subtract(entry.getAmount());
-                }
+            boolean isDebit = entry.getType() == JournalEntry.EntryType.DEBIT;
+            boolean isIncrease = switch (ledger.getType()) {
+                case CURRENT_ASSET, FIX_ASSET, EXPENSE -> isDebit;
+                case CURRENT_LIABILITY, LONG_TERM_LIABILITY, EQUITY, INCOME -> !isDebit;
+            };
+
+            if (isIncrease) {
+                balance = balance.add(entry.getAmount());
+            } else {
+                balance = balance.subtract(entry.getAmount());
             }
         }
         return balance;

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
@@ -9,8 +10,8 @@
 
     <View
         android:id="@+id/section_indicator_bar"
-        android:layout_width="6dp"
-        android:layout_height="24dp"
+        android:layout_width="@dimen/spacing_1_5"
+        android:layout_height="@dimen/spacing_6"
         android:background="@color/primary"
         android:layout_marginEnd="@dimen/spacing_4" />
 
@@ -19,10 +20,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginEnd="8dp"
-        android:text="@string/assets"
+        android:layout_marginEnd="@dimen/spacing_2"
+        tools:text="@string/assets"
         android:textColor="?attr/textColor"
-        android:textSize="20sp"
+        android:textSize="@dimen/text_headline_sm"
         android:textStyle="bold"
         android:maxLines="1"
         android:ellipsize="end" />
@@ -39,16 +40,16 @@
             android:layout_height="wrap_content"
             android:text="@string/balance_label"
             android:textColor="?attr/textSecondaryColor"
-            android:textSize="10sp"
+            android:textSize="@dimen/text_label_md"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/section_total_amount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="$452,190.50"
+            tools:text="$452,190.50"
             android:textColor="@color/primary"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_title_md"
             android:textStyle="bold"
             android:maxLines="1"
             android:ellipsize="end" />
@@ -56,10 +57,11 @@
 
     <ImageView
         android:id="@+id/section_expand_icon"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="@dimen/icon_size_lg"
+        android:layout_height="@dimen/icon_size_lg"
         android:layout_marginStart="@dimen/spacing_3"
         android:src="@drawable/ic_expand_more"
-        app:tint="?attr/textColor" />
+        app:tint="?attr/textColor"
+        android:contentDescription="@null" />
 
 </LinearLayout>

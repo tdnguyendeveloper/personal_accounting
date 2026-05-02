@@ -15,9 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.CategoryWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Category;
-import com.tdn.personalaccounting.util.IconUtils;
 
-import java.util.List;
 import java.util.Objects;
 
 public class CategoryAdapter extends ListAdapter<CategoryWithTranslation, CategoryAdapter.ViewHolder> {
@@ -44,7 +42,7 @@ public class CategoryAdapter extends ListAdapter<CategoryWithTranslation, Catego
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CategoryWithTranslation cwt = getItem(position);
         holder.nameTextView.setText(cwt.translatedName != null ? cwt.translatedName : cwt.category.getName());
-        
+
         int themeColor = getThemeColorForCategory(holder.itemView.getContext(), cwt.category.getType());
         holder.accentBar.setBackgroundColor(themeColor);
 
@@ -57,7 +55,7 @@ public class CategoryAdapter extends ListAdapter<CategoryWithTranslation, Catego
 
         holder.iconView.setImageResource(resId);
         holder.iconView.setColorFilter(themeColor);
-        
+
         holder.itemView.setOnClickListener(v -> listener.onCategoryClick(cwt));
     }
 
@@ -102,9 +100,7 @@ public class CategoryAdapter extends ListAdapter<CategoryWithTranslation, Catego
 
         @Override
         public boolean areContentsTheSame(@NonNull CategoryWithTranslation oldItem, @NonNull CategoryWithTranslation newItem) {
-            return Objects.equals(oldItem.translatedName, newItem.translatedName) &&
-                   oldItem.category.getType() == newItem.category.getType() &&
-                   Objects.equals(oldItem.category.getIconResName(), newItem.category.getIconResName());
+            return Objects.equals(oldItem.translatedName, newItem.translatedName) && oldItem.category.getType() == newItem.category.getType() && Objects.equals(oldItem.category.getIconResName(), newItem.category.getIconResName());
         }
     };
 }

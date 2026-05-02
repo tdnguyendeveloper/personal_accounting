@@ -9,8 +9,8 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="12dp"
+        app:cardCornerRadius="@dimen/card_corner_radius_lg"
+        app:cardElevation="@dimen/spacing_3"
         app:strokeWidth="0dp"
         app:cardBackgroundColor="?attr/cardBackgroundColor">
 
@@ -24,7 +24,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/configure_storage"
-                android:textSize="20sp"
+                android:textSize="@dimen/text_title_md"
                 android:textStyle="bold"
                 android:textColor="?attr/textColor"
                 android:layout_marginBottom="@dimen/spacing_5" />

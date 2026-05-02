@@ -25,8 +25,11 @@ public class SettingsDialogHelper {
 
     public interface StorageActionHandler {
         void onSwitchToCloud();
+
         void onBackupRequested();
+
         void onRestoreRequested();
+
         void onExternalFolderPickerRequested();
     }
 
@@ -87,9 +90,7 @@ public class SettingsDialogHelper {
             }
         }
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(context)
-                .setView(dialogView)
-                .create();
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(context).setView(dialogView).create();
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -101,9 +102,7 @@ public class SettingsDialogHelper {
             int action = actions.get(i);
             boolean isPrimary = action == 10 || action == 11; // Backup or Restore
 
-            MaterialButton button = (MaterialButton) LayoutInflater.from(context)
-                    .inflate(isPrimary ? R.layout.layout_settings_dialog_button_primary : R.layout.layout_settings_dialog_button, 
-                            optionsContainer, false);
+            MaterialButton button = (MaterialButton) LayoutInflater.from(context).inflate(isPrimary ? R.layout.layout_settings_dialog_button_primary : R.layout.layout_settings_dialog_button, optionsContainer, false);
 
             button.setText(labels.get(i));
             button.setIconResource(icons.get(i));
@@ -150,18 +149,13 @@ public class SettingsDialogHelper {
     }
 
     public static void showDisconnectPrompt(Context context, SettingsViewModel viewModel) {
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.title_disconnect_drive)
-                .setMessage(R.string.msg_disconnect_drive_confirm)
-                .setPositiveButton(R.string.action_disconnect, (dialog, which) -> {
-                    CloudConfigManager.disconnect(context);
-                    if (Constants.STRATEGY_CLOUD.equals(viewModel.getStorageStrategy().getValue())) {
-                        viewModel.setStorageStrategy(Constants.STRATEGY_LOCAL);
-                    }
-                    viewModel.refresh();
-                    Toast.makeText(context, R.string.msg_drive_disconnected, Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        new MaterialAlertDialogBuilder(context).setTitle(R.string.title_disconnect_drive).setMessage(R.string.msg_disconnect_drive_confirm).setPositiveButton(R.string.action_disconnect, (dialog, which) -> {
+            CloudConfigManager.disconnect(context);
+            if (Constants.STRATEGY_CLOUD.equals(viewModel.getStorageStrategy().getValue())) {
+                viewModel.setStorageStrategy(Constants.STRATEGY_LOCAL);
+            }
+            viewModel.refresh();
+            Toast.makeText(context, R.string.msg_drive_disconnected, Toast.LENGTH_SHORT).show();
+        }).setNegativeButton(R.string.cancel, null).show();
     }
 }

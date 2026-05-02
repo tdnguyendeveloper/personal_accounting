@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.model.FileItem;
 import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.backuprestore.BackupRestoreManager;
 import com.tdn.personalaccounting.util.backuprestore.BackupRestoreStrategy;
@@ -29,8 +29,6 @@ import com.tdn.personalaccounting.util.backuprestore.BackupRestoreStrategy;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -41,10 +39,7 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
     private final BackupRestoreManager manager;
     private final Context context;
 
-    public LocalBackupRestoreStrategy(BackupRestoreManager manager,
-                                      ActivityResultLauncher<Intent> backupLauncher,
-                                      ActivityResultLauncher<Intent> restoreLauncher,
-                                      BackupRestoreManager.OnBackupRestoreListener listener) {
+    public LocalBackupRestoreStrategy(BackupRestoreManager manager, ActivityResultLauncher<Intent> backupLauncher, ActivityResultLauncher<Intent> restoreLauncher, BackupRestoreManager.OnBackupRestoreListener listener) {
         this.manager = manager;
         this.context = manager.getContext();
         this.backupLauncher = backupLauncher;
@@ -53,7 +48,8 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
 
     @Override
     public void backup() {
-        SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        String profile = Constants.getCurrentProfileName(context);
+        SharedPreferences prefs = Constants.getProfilePrefs(context, profile);
         String uriString = prefs.getString(Constants.LOCAL_STORAGE_URI, null);
 
         if (uriString != null) {
@@ -104,7 +100,8 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
 
     @Override
     public void restore() {
-        SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        String profile = Constants.getCurrentProfileName(context);
+        SharedPreferences prefs = Constants.getProfilePrefs(context, profile);
         String uriString = prefs.getString(Constants.LOCAL_STORAGE_URI, null);
 
         if (uriString == null) {
@@ -165,20 +162,16 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
     }
 
     private void showNoBackupsFoundDialog() {
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.no_backups_found_title)
-                .setMessage(R.string.no_backups_found_message)
-                .setPositiveButton(R.string.ok, null)
-                .show();
+        new MaterialAlertDialogBuilder(context).setTitle(R.string.no_backups_found_title).setMessage(R.string.no_backups_found_message).setPositiveButton(R.string.ok, null).show();
     }
 
     private void showDirectoryPicker(boolean isBackup) {
         File internalDir = context.getFilesDir();
         File externalDir = context.getExternalFilesDir(null);
-        
+
         final Object[] currentRoot = {internalDir};
         final Object[] currentPos = {internalDir};
-        
+
         View pickerLayout = LayoutInflater.from(context).inflate(R.layout.dialog_directory_picker, null);
         RecyclerView recyclerView = pickerLayout.findViewById(R.id.directory_recycler);
         TextView pathText = pickerLayout.findViewById(R.id.current_path_text);
@@ -193,9 +186,7 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
         final DirectoryAdapter adapter = new DirectoryAdapter(new ArrayList<>(), null);
         recyclerView.setAdapter(adapter);
 
-        final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
-                .setView(pickerLayout)
-                .create();
+        final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context).setView(pickerLayout).create();
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
@@ -221,7 +212,7 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
             }
             items.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
             adapter.setItems(items);
-            
+
             internalBtn.setStrokeWidth(currentRoot[0] instanceof File ? 4 : 1);
             externalBtn.setStrokeWidth(currentRoot[0] instanceof DocumentFile ? 4 : 1);
         };
@@ -255,7 +246,8 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
 
         if (externalDir != null) {
             externalBtn.setOnClickListener(v -> {
-                SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+                String profile = Constants.getCurrentProfileName(context);
+                SharedPreferences prefs = Constants.getProfilePrefs(context, profile);
                 String savedUri = prefs.getString(Constants.LOCAL_STORAGE_URI, null);
                 if (savedUri != null && savedUri.startsWith("content://")) {
                     DocumentFile doc = DocumentFile.fromTreeUri(context, Uri.parse(savedUri));
@@ -274,30 +266,27 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
 
         newFolderBtn.setOnClickListener(v -> {
             EditText input = new EditText(context);
-            new MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.title_new_folder)
-                    .setView(input)
-                    .setPositiveButton(R.string.action_create, (d, w) -> {
-                        String name = input.getText().toString().trim();
-                        if (!name.isEmpty()) {
-                            boolean success;
-                            if (currentPos[0] instanceof File) {
-                                success = new File((File) currentPos[0], name).mkdir();
-                            } else {
-                                success = ((DocumentFile) currentPos[0]).createDirectory(name) != null;
-                            }
-                            if (success) refreshList.run();
-                            else Toast.makeText(context, R.string.msg_failed_create_folder, Toast.LENGTH_SHORT).show();
-                        }
-                    })
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
+            new MaterialAlertDialogBuilder(context).setTitle(R.string.title_new_folder).setView(input).setPositiveButton(R.string.action_create, (d, w) -> {
+                String name = input.getText().toString().trim();
+                if (!name.isEmpty()) {
+                    boolean success;
+                    if (currentPos[0] instanceof File) {
+                        success = new File((File) currentPos[0], name).mkdir();
+                    } else {
+                        success = ((DocumentFile) currentPos[0]).createDirectory(name) != null;
+                    }
+                    if (success) refreshList.run();
+                    else
+                        Toast.makeText(context, R.string.msg_failed_create_folder, Toast.LENGTH_SHORT).show();
+                }
+            }).setNegativeButton(R.string.cancel, null).show();
         });
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnSelect.setOnClickListener(v -> {
             Uri uri = (currentPos[0] instanceof File) ? Uri.fromFile((File) currentPos[0]) : ((DocumentFile) currentPos[0]).getUri();
-            SharedPreferences prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+            String profile = Constants.getCurrentProfileName(context);
+            SharedPreferences prefs = Constants.getProfilePrefs(context, profile);
             prefs.edit().putString(Constants.LOCAL_STORAGE_URI, uri.toString()).apply();
             dialog.dismiss();
             if (isBackup) backup();
@@ -329,9 +318,7 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
 
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
 
-        final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
-                .setView(dialogView)
-                .create();
+        final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context).setView(dialogView).create();
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
@@ -398,30 +385,6 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
         }
     }
 
-    private static class FileItem {
-        File file;
-        DocumentFile documentFile;
-        boolean isDocument;
-
-        FileItem(File file) {
-            this.file = file;
-            this.isDocument = false;
-        }
-
-        FileItem(DocumentFile documentFile) {
-            this.documentFile = documentFile;
-            this.isDocument = true;
-        }
-
-        String getName() {
-            return isDocument ? documentFile.getName() : file.getName();
-        }
-
-        boolean isDirectory() {
-            return isDocument ? documentFile.isDirectory() : file.isDirectory();
-        }
-    }
-
     private static class DirectoryAdapter extends RecyclerView.Adapter<DirectoryAdapter.ViewHolder> {
         private List<FileItem> items;
         private OnItemClickListener listener;
@@ -467,6 +430,7 @@ public class LocalBackupRestoreStrategy implements BackupRestoreStrategy {
 
         static class ViewHolder extends RecyclerView.ViewHolder {
             TextView nameText;
+
             ViewHolder(View itemView) {
                 super(itemView);
                 nameText = itemView.findViewById(R.id.directory_name);

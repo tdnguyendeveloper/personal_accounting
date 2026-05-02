@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/spacing_6"
     android:layout_marginBottom="@dimen/spacing_3"
-    app:cardCornerRadius="20dp"
+    app:cardCornerRadius="@dimen/card_corner_radius"
     app:cardElevation="0dp"
     app:strokeWidth="0dp"
     app:cardBackgroundColor="?attr/cardBackgroundColor">
@@ -20,19 +20,20 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/entry_icon_container"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            app:cardCornerRadius="24dp"
+            android:layout_width="@dimen/spacing_12"
+            android:layout_height="@dimen/spacing_12"
+            app:cardCornerRadius="@dimen/card_corner_radius_lg"
             app:cardElevation="0dp"
             app:cardBackgroundColor="@color/primary_fixed">
 
             <ImageView
                 android:id="@+id/entry_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="@dimen/icon_size_lg"
+                android:layout_height="@dimen/icon_size_lg"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_ledger_balance"
-                app:tint="@color/primary" />
+                app:tint="@color/primary"
+                android:contentDescription="@null" />
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
@@ -47,9 +48,9 @@
                 android:id="@+id/ledger_description"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Debit to Main Savings"
+                tools:text="Debit to Main Savings"
                 android:textColor="?attr/textColor"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_md"
                 android:textStyle="bold"
                 android:ellipsize="end"
                 android:maxLines="1" />
@@ -58,9 +59,9 @@
                 android:id="@+id/contra_account_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Credit: Interest Income"
+                tools:text="Credit: Interest Income"
                 android:textColor="?attr/textSecondaryColor"
-                android:textSize="12sp" />
+                android:textSize="@dimen/text_label_md" />
         </LinearLayout>
 
         <LinearLayout
@@ -73,9 +74,9 @@
                 android:id="@+id/ledger_amount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="+$1,200.00"
+                tools:text="+$1,200.00"
                 android:textColor="@color/primary"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_md"
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end" />
@@ -84,8 +85,8 @@
                 android:id="@+id/ledger_original_amount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="3,500,000 VND"
-                android:textSize="11sp"
+                tools:text="3,500,000 VND"
+                android:textSize="@dimen/text_label_sm"
                 android:textColor="?attr/textSecondaryColor"
                 android:textStyle="italic"
                 android:visibility="gone"
