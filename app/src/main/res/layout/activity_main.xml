@@ -95,4 +95,22 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- Floating Help Button (Draggable Extended FAB for Guide) -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/help_fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/spacing_6"
+        android:layout_marginBottom="@dimen/spacing_25"
+        android:text="@string/help_guide"
+        android:textAllCaps="false"
+        android:textColor="?attr/colorPrimary"
+        android:fontFamily="sans-serif-medium"
+        app:icon="@drawable/ic_book_black_24dp"
+        app:iconTint="?attr/colorPrimary"
+        app:backgroundTint="?attr/cardSecondaryBackgroundColor"
+        app:elevation="@dimen/spacing_2"
+        android:visibility="gone" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

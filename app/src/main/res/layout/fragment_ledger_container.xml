@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -29,14 +30,14 @@
             android:paddingVertical="@dimen/spacing_3">
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                app:cardCornerRadius="12dp"
+                android:layout_width="@dimen/spacing_10"
+                android:layout_height="@dimen/spacing_10"
+                app:cardCornerRadius="@dimen/card_corner_radius_md"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="?attr/surface_container_highest">
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="@dimen/icon_size_md"
+                    android:layout_height="@dimen/icon_size_md"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_calendar_today"
                     app:tint="?attr/colorPrimary"
@@ -64,7 +65,7 @@
                     android:id="@+id/selected_period_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="October 1 - October 31, 2023"
+                    tools:text="October 1 - October 31, 2023"
                     android:textColor="?attr/textColor"
                     android:textSize="@dimen/text_body_md"
                     android:fontFamily="sans-serif-medium"
@@ -72,8 +73,8 @@
             </LinearLayout>
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="@dimen/icon_size_md"
+                android:layout_height="@dimen/icon_size_md"
                 android:src="@drawable/ic_expand_more"
                 app:tint="?attr/textColor"
                 android:contentDescription="@null" />
@@ -91,12 +92,11 @@
         app:tabMode="fixed"
         app:tabGravity="fill" />
 
-    <!-- Content Area with Illuminated Background -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginHorizontal="@dimen/spacing_2"
-        app:cardCornerRadius="24dp"
+        app:cardCornerRadius="@dimen/card_corner_radius_lg"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
         app:cardBackgroundColor="?attr/cardBackgroundColor">

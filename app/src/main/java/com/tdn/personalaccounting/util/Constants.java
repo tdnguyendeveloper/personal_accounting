@@ -13,6 +13,7 @@ public class Constants {
     public static final String FUNCTIONAL_CURRENCY_KEY = "functionalCurrency";
     public static final String REQUIRE_LOGIN_KEY = "requireLogin";
     public static final String DB_PASSPHRASE_KEY = "dbPassphrase";
+    public static final String SHOW_HELP_BUTTON_KEY = "showHelpButton";
 
     // Profile-specific keys
     public static final String CLOUD_ACCOUNT_EMAIL = "cloudAccountEmail";
@@ -24,6 +25,8 @@ public class Constants {
 
     public static final String STRATEGY_LOCAL = "local";
     public static final String STRATEGY_CLOUD = "cloud";
+
+    public static final String DEFAULT_CATEGORY_COLOR = "#006b47";
 
     public static String getProfilePrefsName(String profileName) {
         return PREFS_NAME_PREFIX + profileName;

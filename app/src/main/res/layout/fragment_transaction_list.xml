@@ -27,13 +27,12 @@
                 android:layout_marginTop="@dimen/spacing_6"
                 android:baselineAligned="false">
 
-                <!-- Total Inflow Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="@dimen/spacing_2"
-                    app:cardCornerRadius="24dp"
+                    app:cardCornerRadius="@dimen/card_corner_radius_lg"
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
@@ -41,13 +40,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="20dp">
+                        android:padding="@dimen/spacing_5">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/total_inflow_label"
-                            android:textSize="10sp"
+                            android:textSize="@dimen/text_label_xs"
                             android:textStyle="bold"
                             android:textColor="?attr/textSecondaryColor"
                             android:textAllCaps="true"
@@ -57,27 +56,27 @@
                             android:id="@+id/total_inflow_value"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="$0.00"
-                            android:textSize="22sp"
+                            android:layout_marginTop="@dimen/spacing_1"
+                            android:text="@string/default_money_amount"
+                            android:textSize="@dimen/text_title_lg"
                             android:fontFamily="sans-serif-medium"
                             android:textStyle="bold"
                             android:textColor="@color/color_income"
                             android:maxLines="1"
                             app:autoSizeTextType="uniform"
-                            app:autoSizeMinTextSize="12sp"
+                            app:autoSizeMinTextSize="@dimen/text_body_sm"
                             app:autoSizeStepGranularity="1sp" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="@dimen/spacing_2"
                             android:gravity="center_vertical">
                             <ImageView
                                 android:id="@+id/inflow_trend_icon"
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
+                                android:layout_width="@dimen/icon_size_xs"
+                                android:layout_height="@dimen/icon_size_xs"
                                 android:src="@drawable/ic_trending_up"
                                 app:tint="@color/color_income"
                                 android:contentDescription="@null" />
@@ -85,22 +84,21 @@
                                 android:id="@+id/inflow_trend_percent"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:text="+0.0%"
-                                android:textSize="11sp"
+                                android:layout_marginStart="@dimen/spacing_1"
+                                tools:text="+0.0%"
+                                android:textSize="@dimen/text_label_sm"
                                 android:textStyle="bold"
                                 android:textColor="@color/color_income" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Total Outflow Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/spacing_2"
-                    app:cardCornerRadius="24dp"
+                    app:cardCornerRadius="@dimen/card_corner_radius_lg"
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor">
 
@@ -108,13 +106,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="20dp">
+                        android:padding="@dimen/spacing_5">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/total_outflow_label"
-                            android:textSize="10sp"
+                            android:textSize="@dimen/text_label_xs"
                             android:textStyle="bold"
                             android:textColor="?attr/textSecondaryColor"
                             android:textAllCaps="true"
@@ -124,27 +122,27 @@
                             android:id="@+id/total_outflow_value"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="$0.00"
-                            android:textSize="22sp"
+                            android:layout_marginTop="@dimen/spacing_1"
+                            android:text="@string/default_money_amount"
+                            android:textSize="@dimen/text_title_lg"
                             android:fontFamily="sans-serif-medium"
                             android:textStyle="bold"
                             android:textColor="@color/color_expenses"
                             android:maxLines="1"
                             app:autoSizeTextType="uniform"
-                            app:autoSizeMinTextSize="12sp"
+                            app:autoSizeMinTextSize="@dimen/text_body_sm"
                             app:autoSizeStepGranularity="1sp" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="@dimen/spacing_2"
                             android:gravity="center_vertical">
                             <ImageView
                                 android:id="@+id/outflow_trend_icon"
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
+                                android:layout_width="@dimen/icon_size_xs"
+                                android:layout_height="@dimen/icon_size_xs"
                                 android:src="@drawable/ic_trending_down"
                                 app:tint="@color/color_expenses"
                                 android:contentDescription="@null" />
@@ -152,9 +150,9 @@
                                 android:id="@+id/outflow_trend_percent"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:text="-0.0%"
-                                android:textSize="11sp"
+                                android:layout_marginStart="@dimen/spacing_1"
+                                tools:text="-0.0%"
+                                android:textSize="@dimen/text_label_sm"
                                 android:textStyle="bold"
                                 android:textColor="@color/color_expenses" />
                         </LinearLayout>
@@ -169,7 +167,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="120dp"
+        android:paddingBottom="@dimen/spacing_30"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

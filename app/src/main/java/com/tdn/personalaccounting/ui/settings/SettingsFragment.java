@@ -94,6 +94,11 @@ public class SettingsFragment extends Fragment implements SettingsDialogHelper.S
             requireActivity().recreate();
         });
 
+        SettingsSectionHelper.setupHelpResources(view, () -> {
+            Intent intent = new Intent(requireContext(), com.tdn.personalaccounting.UserGuideActivity.class);
+            startActivity(intent);
+        });
+
         TextView dataProtectionStatus = view.findViewById(R.id.data_protection_status);
         SettingsSectionHelper.setupPrivacySection(view, mViewModel, getViewLifecycleOwner(), this::authenticateForSetting, v -> SettingsDialogHelper.showConfigureStorageDialog(requireContext(), mViewModel, this, mBackupRestoreManager), dataProtectionStatus);
 

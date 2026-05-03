@@ -41,7 +41,7 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/profiles_recycler_view"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/spacing_20"
+            android:layout_height="@dimen/spacing_50"
             android:layout_marginBottom="@dimen/spacing_6"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 

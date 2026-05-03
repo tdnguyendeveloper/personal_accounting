@@ -147,7 +147,7 @@ public class SelectLedgerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             if (isSelected) {
                 avh.card.setCardBackgroundColor(typeColor);
                 avh.name.setTextColor(Color.WHITE);
-                avh.iconContainer.setCardBackgroundColor(Color.parseColor("#33FFFFFF")); // 20% white
+                avh.iconContainer.setCardBackgroundColor(com.tdn.personalaccounting.util.ChartColorUtils.getAlphaColor(Color.WHITE, 0.2f));
                 avh.icon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
             } else {
                 avh.card.setCardBackgroundColor(getAttrColor(R.attr.cardSecondaryBackgroundColor));

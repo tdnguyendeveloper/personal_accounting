@@ -319,6 +319,35 @@
     <string name="language">Language</string>
     <string name="currency">Currency &amp; Rates</string>
     <string name="require_login">Require Biometric Login</string>
+    <string name="label_show_help_button">Show Help Button</string>
+    <string name="help_guide">User Guide</string>
+    <string name="help_resources">Help &amp; Resources</string>
+    <string name="guide_intro">Personal Accounting follows standard financial principles to ensure your wealth management is precise and professional.</string>
+
+    <string name="guide_topic_double_entry">Double-Entry Accounting Basics</string>
+    <string name="guide_desc_double_entry">At its core, this app uses the Professional Double-Entry system. Every financial event is a story between two accounts:\n\n• <b>Source (Credit):</b> Where the value comes from (e.g., your Salary ledger or Cash wallet).\n• <b>Destination (Debit):</b> Where the value goes (e.g., your Savings account or Food category).\n\nThis method ensures that your <b>Assets - Liabilities = Net Worth</b> identity is always true, providing a level of precision not found in simple expense trackers.</string>
+
+    <string name="guide_topic_overview">The Editorial Dashboard</string>
+    <string name="guide_desc_overview">The Dashboard is your financial "Front Page." It prioritizes your <b>Net Worth</b> and <b>Monthly Flow</b> (Income vs Expenses). \n\nLook for <b>Trends</b>—small indicators showing your performance compared to the previous month or quarter. The progress bars visually represent your capital allocation, helping you see if you are building wealth or accumulating debt.</string>
+
+    <string name="guide_topic_transactions">Recording Activity</string>
+    <string name="guide_desc_transactions">To add a transaction, tap the floating <b>+</b> button. \n\n1. Select the <b>Type</b> (Income, Expense, or Transfer).\n2. Enter the <b>Amount</b>.\n3. Choose the <b>Credit Account</b> (Source) and <b>Debit Account</b> (Destination).\n4. Assign a <b>Category</b> for granular reporting.\n\nTransactions are instantly reflected across all summaries and reports.</string>
+
+    <string name="guide_topic_ledgers">The Chart of Accounts (Ledgers)</string>
+    <string name="guide_desc_ledgers">Ledgers are the building blocks of your system. You can manage them in <b>Settings > Manage Ledgers</b>. \n\n• <b>Assets:</b> What you own (Cash, Bank, Property).\n• <b>Liabilities:</b> What you owe (Credit Cards, Loans).\n• <b>Equity:</b> Your initial capital or owner funds.\n\nGive each ledger a meaningful name and icon to keep your records organized.</string>
+
+    <string name="guide_topic_categories">Classification (Categories)</string>
+    <string name="guide_desc_categories">Categories provide context to your spending and income. While Ledgers track <i>where</i> money is, Categories track <i>what</i> it was for (e.g., "Groceries", "Entertainment", "Freelance"). \n\nCustomize your categories in <b>Settings > Manage Categories</b> to match your specific lifestyle.</string>
+
+    <string name="guide_topic_analysis">Financial Analysis</string>
+    <string name="guide_desc_analysis">Go beyond simple tracking with our Analysis suite. \n\n• <b>Balance Sheet:</b> Review your liquidity and solvency through real-time Asset and Liability distributions. \n• <b>Net Income:</b> Analyze your profitability and savings ratio over any selected period.\n\nUse the <b>Smart Comparison</b> feature to benchmark your performance against previous months or quarters.</string>
+
+    <string name="guide_topic_profiles">Multiple Profiles</string>
+    <string name="guide_desc_profiles">Personal Accounting supports <b>Multiple Profiles</b>. This allows you to maintain separate ledgers for personal, business, or family finances within the same app. \n\nEach profile has its own independent database, settings, and currency. Switch between them by tapping your profile avatar in Settings or on the Overview screen.</string>
+
+    <string name="guide_topic_backup">Data Sovereignty (Backup)</string>
+    <string name="guide_desc_backup">Your data is your own. We offer two ways to protect it:\n\n• <b>Local Backup:</b> Save snapshots directly to your device storage.\n• <b>Cloud Sync:</b> Securely upload encrypted backups to your <b>Google Drive</b>. \n\nWe recommend enabling Cloud Sync to ensure you can recover your data if you switch devices.</string>
+
     <string name="warning_enable_login">Enabling biometric login adds security. However, if biometric authentication is unavailable or fails, you might lose access to your data. Continue?</string>
     <string name="title_exchange_rates">Exchange Rates</string>
     <string name="source_api">Source: Frankfurter API (api.frankfurter.app)</string>
@@ -391,8 +420,6 @@
     <string name="label_net_worth_percent">NET WORTH (%d%%)</string>
 
     <!-- Misc / Legacy -->
-    <string name="currency_usd">USD</string>
-    <string name="timezone">Timezone</string>
     <string name="language_en">English (US)</string>
     <string name="user_name_default">Alexander Vance</string>
     <string name="date_range_format">%1$s - %2$s</string>

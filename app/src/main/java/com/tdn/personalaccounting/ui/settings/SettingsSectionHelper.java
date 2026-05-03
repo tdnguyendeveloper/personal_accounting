@@ -68,6 +68,29 @@ public class SettingsSectionHelper {
                 onLanguageToggled.run();
             }
         });
+
+        // Help Button Switch
+        View helpView = root.findViewById(R.id.setting_show_help);
+        setupSwitchItem(helpView, R.drawable.ic_assessment_black_24dp, R.string.label_show_help_button);
+        SwitchMaterial helpSwitch = helpView.findViewById(R.id.item_switch);
+        TextView helpStatus = helpView.findViewById(R.id.item_status);
+
+        viewModel.getShowHelpButton().observe(lifecycleOwner, show -> {
+            helpSwitch.setChecked(show);
+            helpStatus.setText(show ? R.string.status_on : R.string.status_off);
+        });
+        helpSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (buttonView.isPressed()) {
+                viewModel.setShowHelpButton(isChecked);
+            }
+        });
+    }
+
+    public static void setupHelpResources(View root, Runnable onUserGuideRequested) {
+        View guideView = root.findViewById(R.id.setting_user_guide);
+        setupSettingItem(guideView, R.drawable.ic_assessment_black_24dp, R.string.help_guide, "");
+        guideView.findViewById(R.id.item_value).setVisibility(View.GONE);
+        guideView.setOnClickListener(v -> onUserGuideRequested.run());
     }
 
     public interface BiometricAuthHandler {

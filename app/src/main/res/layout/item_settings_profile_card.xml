@@ -63,7 +63,7 @@
                 android:textColor="?attr/textColor"
                 android:textSize="@dimen/text_title_md"
                 android:textStyle="bold"
-                tools:text="Julian Sterling" />
+                tools:text="@string/user_name_default" />
 
             <TextView
                 android:id="@+id/profile_tier"
@@ -72,7 +72,7 @@
                 android:textColor="?attr/textSecondaryColor"
                 android:textSize="@dimen/text_body_sm"
                 android:fontFamily="sans-serif"
-                tools:text="Private Wealth Tier • Primary Account" />
+                tools:text="Accounting Profile" />
         </LinearLayout>
 
         <ImageView

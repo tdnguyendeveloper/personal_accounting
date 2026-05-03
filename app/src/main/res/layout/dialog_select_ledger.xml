@@ -95,12 +95,11 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Account List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/ledger_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxHeight="500dp"
+        tools:layout_height="@dimen/spacing_125"
         android:paddingHorizontal="@dimen/spacing_6"
         android:clipToPadding="false" />
 

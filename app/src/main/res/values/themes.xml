@@ -28,7 +28,7 @@
         <item name="cardBackgroundColor">@color/surface_container_lowest</item>
         <item name="cardSecondaryBackgroundColor">@color/surface_container_low</item>
         <item name="textColor">@color/on_surface</item>
-        <item name="textSecondaryColor">#99191C1E</item>
+        <item name="textSecondaryColor">@color/text_gray</item>
         <item name="iconColor">@color/on_surface</item>
         <item name="ledgerHeaderBackground">@color/surface_container_low</item>
         <item name="dividerColor">@color/outline_variant</item>
@@ -46,14 +46,6 @@
         <!-- Material Alert Dialog Theme -->
         <item name="materialAlertDialogTheme">@style/AppMaterialAlertDialogTheme</item>
         <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
-    </style>
-
-    <!-- Full Screen Dialog Style -->
-    <style name="FullScreenDialog" parent="Theme.PersonalAccounting">
-        <item name="android:windowIsTranslucent">false</item>
-        <item name="android:windowBackground">@color/surface</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
     </style>
 
     <style name="AppBottomSheetDialogTheme" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
@@ -124,8 +116,5 @@
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">?attr/colorOnPrimary</item>
     </style>
-
-    <style name="Theme.PersonalAccounting.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-    <style name="Theme.PersonalAccounting.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
 </resources>

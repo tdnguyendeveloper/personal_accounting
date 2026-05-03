@@ -283,7 +283,7 @@
                         android:maxLines="1"
                         android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
-                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeMinTextSize="@dimen/text_label_xs"
                         app:autoSizeStepGranularity="1sp" />
                 </RelativeLayout>
 
@@ -356,7 +356,7 @@
                         android:maxLines="1"
                         android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
-                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeMinTextSize="@dimen/text_label_xs"
                         app:autoSizeStepGranularity="1sp" />
                 </RelativeLayout>
 
@@ -479,7 +479,7 @@
                         android:maxLines="1"
                         android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
-                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeMinTextSize="@dimen/text_label_xs"
                         app:autoSizeStepGranularity="1sp" />
                 </RelativeLayout>
 
@@ -553,7 +553,7 @@
                         android:maxLines="1"
                         android:layout_marginStart="@dimen/spacing_2"
                         app:autoSizeTextType="uniform"
-                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeMinTextSize="@dimen/text_label_xs"
                         app:autoSizeStepGranularity="1sp" />
                 </RelativeLayout>
 

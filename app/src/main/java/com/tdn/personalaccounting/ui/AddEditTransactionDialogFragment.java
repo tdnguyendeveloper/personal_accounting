@@ -422,7 +422,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
 
             @Override
             public void onAddCategoryRequested(String name, String iconResName, Map<String, String> translations) {
-                viewModel.addNewCategory(name, iconResName, "#006b47", translations);
+                viewModel.addNewCategory(name, iconResName, com.tdn.personalaccounting.util.Constants.DEFAULT_CATEGORY_COLOR, translations);
             }
         });
         bottomSheet.show(getChildFragmentManager(), "SELECT_CATEGORY");

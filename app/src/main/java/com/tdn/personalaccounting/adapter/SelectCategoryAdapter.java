@@ -1,7 +1,6 @@
 package com.tdn.personalaccounting.adapter;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,12 +18,14 @@ import com.google.android.material.card.MaterialCardView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.CategoryWithTranslation;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.ThemeUtils;
 
 import java.util.List;
 import java.util.Objects;
 
 /**
  * Adapter for selecting a category, optimized with ListAdapter.
+ * Follows "Editorial Auditor" design with semantic colors and accents.
  */
 public class SelectCategoryAdapter extends ListAdapter<CategoryWithTranslation, SelectCategoryAdapter.CategoryViewHolder> {
 
@@ -60,24 +61,23 @@ public class SelectCategoryAdapter extends ListAdapter<CategoryWithTranslation, 
         boolean isSelected = cwt.category.getId() == selectedCategoryId;
 
         holder.name.setText(cwt.translatedName);
-
-        int typeColor = ContextCompat.getColor(context, R.color.primary);
-        int onPrimary = getThemeColor(com.google.android.material.R.attr.colorOnPrimary);
+        
+        int typeColor = ThemeUtils.getThemeColorForCategory(context, cwt.category.getType());
+        int onPrimary = ContextCompat.getColor(context, R.color.white);
         int surface = getThemeColor(com.google.android.material.R.attr.colorSurface);
         int onSurface = getThemeColor(com.google.android.material.R.attr.colorOnSurface);
+
+        holder.accent.setBackgroundColor(typeColor);
 
         if (isSelected) {
             holder.card.setCardBackgroundColor(typeColor);
             holder.name.setTextColor(onPrimary);
-            holder.icon.setImageTintList(ColorStateList.valueOf(onPrimary));
+            holder.icon.setImageDrawable(IconUtils.getNamedIcon(context, cwt.category.getIconResName(), onPrimary));
         } else {
             holder.card.setCardBackgroundColor(surface);
             holder.name.setTextColor(onSurface);
-            holder.icon.setImageTintList(ColorStateList.valueOf(typeColor));
+            holder.icon.setImageDrawable(IconUtils.getNamedIcon(context, cwt.category.getIconResName(), typeColor));
         }
-
-        int resId = R.drawable.ic_ledger_balance; // Default fallback
-        holder.icon.setImageDrawable(IconUtils.getLedgerIcon(context, null, resId, isSelected ? onPrimary : typeColor));
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -96,12 +96,14 @@ public class SelectCategoryAdapter extends ListAdapter<CategoryWithTranslation, 
         MaterialCardView card;
         TextView name;
         ImageView icon;
+        View accent;
 
         public CategoryViewHolder(@NonNull View itemView) {
             super(itemView);
-            card = (MaterialCardView) itemView;
+            card = itemView.findViewById(R.id.category_card);
             name = itemView.findViewById(R.id.category_name);
             icon = itemView.findViewById(R.id.category_icon);
+            accent = itemView.findViewById(R.id.category_accent);
         }
     }
 
@@ -113,7 +115,8 @@ public class SelectCategoryAdapter extends ListAdapter<CategoryWithTranslation, 
 
         @Override
         public boolean areContentsTheSame(@NonNull CategoryWithTranslation oldItem, @NonNull CategoryWithTranslation newItem) {
-            return Objects.equals(oldItem.translatedName, newItem.translatedName) && Objects.equals(oldItem.category.getType(), newItem.category.getType());
+            return Objects.equals(oldItem.translatedName, newItem.translatedName) &&
+                   oldItem.category.getType() == newItem.category.getType();
         }
     };
 }

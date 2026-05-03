@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/spacing_4"
+    app:cardCornerRadius="@dimen/card_corner_radius_lg"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp"
+    app:cardBackgroundColor="?attr/cardBackgroundColor">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_6">
+
+        <TextView
+            android:id="@+id/guide_topic_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Topic Title"
+            android:textColor="?attr/textColor"
+            android:textSize="@dimen/text_title_md"
+            android:textStyle="bold"
+            android:layout_marginBottom="@dimen/spacing_2" />
+
+        <TextView
+            android:id="@+id/guide_topic_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Topic description text goes here. It provides details on how to use the specific feature or concept."
+            android:textColor="?attr/textSecondaryColor"
+            android:textSize="@dimen/text_body_md"
+            android:lineSpacingExtra="4dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/guide_illustration_container"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/guide_illustration_height"
+            android:layout_marginTop="@dimen/spacing_4"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="?attr/cardSecondaryBackgroundColor"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:id="@+id/guide_illustration"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerInside"
+                android:padding="@dimen/spacing_4"
+                android:alpha="0.6"
+                tools:src="@drawable/ic_ledger_balance"
+                app:tint="?attr/colorPrimary"
+                android:contentDescription="@null" />
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

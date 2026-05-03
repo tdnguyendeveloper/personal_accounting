@@ -40,7 +40,11 @@
     
     <!-- Ghost Border / Outline -->
     <color name="outline_variant">#26bdcac0</color> <!-- 15% opacity -->
-    
+
+    <!-- Bottom Nav Inactive -->
+    <color name="color_bottom_nav_inactive">#5F6368</color>
+    <color name="color_circle_light">#F3F4F6</color>
+
     <!-- Glassmorphism -->
     <color name="bottom_nav_glass">#CCFFFFFF</color> <!-- surface_container_lowest at 80% -->
 

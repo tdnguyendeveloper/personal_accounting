@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/android:windowBackground"
+    android:fitsSystemWindows="true">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@android:color/transparent"
+        app:title="@string/help_guide"
+        app:titleTextColor="?attr/textColor" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/spacing_6"
+            android:paddingBottom="@dimen/spacing_10">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/guide_intro"
+                android:textColor="?attr/textSecondaryColor"
+                android:textSize="@dimen/text_body_md"
+                android:layout_marginBottom="@dimen/spacing_6" />
+
+            <!-- Topics -->
+            <include layout="@layout/item_guide_section" android:id="@+id/section_double_entry" />
+            <include layout="@layout/item_guide_section" android:id="@+id/section_overview" />
+            <include layout="@layout/item_guide_section" android:id="@+id/section_transactions" />
+            <include layout="@layout/item_guide_section" android:id="@+id/section_ledgers" />
+            <include layout="@layout/item_guide_section" android:id="@+id/section_categories" />
+            <include layout="@layout/item_guide_section" android:id="@+id/section_profiles" />
+            <include layout="@layout/item_guide_section" android:id="@+id/section_backup" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

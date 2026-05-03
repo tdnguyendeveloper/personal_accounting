@@ -170,7 +170,7 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         CompletableFuture.runAsync(() -> {
             long id = categoryId;
             if (id == -1) {
-                Category newCategory = new Category(name, iconResName, "#006b47", type);
+                Category newCategory = new Category(name, iconResName, com.tdn.personalaccounting.util.Constants.DEFAULT_CATEGORY_COLOR, type);
                 id = DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao().insert(newCategory);
             } else {
                 Category category = DatabaseClient.getInstance(requireContext()).getAppDatabase().categoryDao().getByIdSync(id);

@@ -11,12 +11,14 @@ import androidx.core.view.WindowCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
 import com.tdn.personalaccounting.ui.analysis.AnalysisFragment;
 import com.tdn.personalaccounting.ui.dashboard.OverviewFragment;
 import com.tdn.personalaccounting.ui.ledger.LedgerContainerFragment;
 import com.tdn.personalaccounting.ui.settings.SettingsFragment;
+import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.data.DataHelper;
 import com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel;
@@ -30,7 +32,10 @@ import java.util.concurrent.Executor;
 public class MainActivity extends BaseActivity {
 
     private FloatingActionButton mFab;
+    private ExtendedFloatingActionButton mHelpFab;
     private View lockScreen;
+    private SettingsViewModel settingsViewModel;
+    private boolean isSettingsActive = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,15 +95,25 @@ public class MainActivity extends BaseActivity {
 
     private void initApp(Bundle savedInstanceState) {
         new ViewModelProvider(this).get(MainViewModel.class);
+        settingsViewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
 
         refreshViewModelsLocale();
 
         mFab = findViewById(R.id.add_transaction_fab);
         mFab.setOnClickListener(view -> showAddTransactionDialog());
 
+        mHelpFab = findViewById(R.id.help_fab);
+        mHelpFab.setOnClickListener(v -> showHelpGuide());
+        setupDraggableFab(mHelpFab);
+        
+        settingsViewModel.getShowHelpButton().observe(this, enabled -> updateHelpFabVisibility());
+
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottom_navigation_view);
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
+
+            isSettingsActive = (itemId == R.id.navigation_settings);
+            updateHelpFabVisibility();
 
             if (itemId == R.id.navigation_overview) {
                 getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new OverviewFragment()).commit();
@@ -123,9 +138,75 @@ public class MainActivity extends BaseActivity {
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, new OverviewFragment()).commit();
             setFabVisibility(false);
+            isSettingsActive = false;
+            updateHelpFabVisibility();
         }
 
         DataHelper.initData(this);
+    }
+
+    private void updateHelpFabVisibility() {
+        if (mHelpFab == null) return;
+        boolean enabled = Boolean.TRUE.equals(settingsViewModel.getShowHelpButton().getValue());
+        if (enabled && !isSettingsActive) {
+            mHelpFab.show();
+        } else {
+            mHelpFab.hide();
+        }
+    }
+
+    private void showHelpGuide() {
+        android.content.Intent intent = new android.content.Intent(this, UserGuideActivity.class);
+        startActivity(intent);
+    }
+
+    private void setupDraggableFab(View view) {
+        view.setOnTouchListener(new View.OnTouchListener() {
+            private float dX, dY;
+            private float startX, startY;
+            private static final int CLICK_ACTION_THRESHOLD = 200;
+
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent event) {
+                switch (event.getAction()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        dX = v.getX() - event.getRawX();
+                        dY = v.getY() - event.getRawY();
+                        startX = event.getRawX();
+                        startY = event.getRawY();
+                        return true;
+
+                    case android.view.MotionEvent.ACTION_MOVE:
+                        View parent = (View) v.getParent();
+                        float newX = Math.max(0, Math.min(event.getRawX() + dX, parent.getWidth() - v.getWidth()));
+                        float newY = Math.max(0, Math.min(event.getRawY() + dY, parent.getHeight() - v.getHeight()));
+
+                        v.animate()
+                                .x(newX)
+                                .y(newY)
+                                .setDuration(0)
+                                .start();
+                        return true;
+
+                    case android.view.MotionEvent.ACTION_UP:
+                        float endX = event.getRawX();
+                        float endY = event.getRawY();
+                        if (isClick(startX, endX, startY, endY)) {
+                            v.performClick();
+                        }
+                        return true;
+
+                    default:
+                        return false;
+                }
+            }
+
+            private boolean isClick(float startX, float endX, float startY, float endY) {
+                float differenceX = Math.abs(startX - endX);
+                float differenceY = Math.abs(startY - endY);
+                return !(differenceX > CLICK_ACTION_THRESHOLD || differenceY > CLICK_ACTION_THRESHOLD);
+            }
+        });
     }
 
     /**

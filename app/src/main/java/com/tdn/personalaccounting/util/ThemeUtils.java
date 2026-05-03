@@ -8,7 +8,7 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.entity.Ledger;
 
 /**
- * Centralized theme and color utilities to ensure consistency.
+ * Centralized theme and selector utilities to ensure consistency.
  */
 public class ThemeUtils {
 
@@ -21,6 +21,19 @@ public class ThemeUtils {
             case CURRENT_LIABILITY, LONG_TERM_LIABILITY -> R.color.color_liabilities;
             case INCOME -> R.color.color_income;
             case EXPENSE -> R.color.color_expenses;
+        };
+        return ContextCompat.getColor(context, colorRes);
+    }
+
+    /**
+     * Returns the semantic brand color associated with a category type.
+     */
+    public static int getThemeColorForCategory(Context context, com.tdn.personalaccounting.repository.entity.Category.CategoryType type) {
+        if (type == null) return ContextCompat.getColor(context, R.color.primary);
+        int colorRes = switch (type) {
+            case INCOME -> R.color.color_income;
+            case EXPENSE -> R.color.color_expenses;
+            case TRANSFER -> R.color.color_assets;
         };
         return ContextCompat.getColor(context, colorRes);
     }

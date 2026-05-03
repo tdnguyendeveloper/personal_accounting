@@ -62,6 +62,15 @@ public class IconUtils {
         imageView.setImageTintList(ColorStateList.valueOf(color));
     }
 
+    public static Drawable getNamedIcon(Context context, String iconName, int color) {
+        int resId = 0;
+        if (!TextUtils.isEmpty(iconName)) {
+            resId = context.getResources().getIdentifier(iconName, "drawable", context.getPackageName());
+        }
+        if (resId == 0) resId = R.drawable.ic_assessment_black_24dp;
+        return getLedgerIcon(context, null, resId, color);
+    }
+
     public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId, Ledger.LedgerType type) {
         if (type == null) return getLedgerIcon(context, svgPathData, iconResId);
         int color = ThemeUtils.getThemeColorForLedger(context, type);

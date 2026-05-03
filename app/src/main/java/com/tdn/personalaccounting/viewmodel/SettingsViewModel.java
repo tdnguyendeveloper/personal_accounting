@@ -36,6 +36,7 @@ public class SettingsViewModel extends AndroidViewModel {
     private final MutableLiveData<String> mDefaultCurrency = new MutableLiveData<>();
     private final MutableLiveData<String> mFunctionalCurrency = new MutableLiveData<>();
     private final MutableLiveData<BigDecimal> mReportingRate = new MutableLiveData<>(BigDecimal.ONE);
+    private final MutableLiveData<Boolean> mShowHelpButton = new MutableLiveData<>(true);
 
     private final MutableLiveData<ReportingContext> mReportingContext = new MutableLiveData<>(new ReportingContext("USD", BigDecimal.ONE));
 
@@ -60,6 +61,7 @@ public class SettingsViewModel extends AndroidViewModel {
         mDarkMode.setValue(mGlobalPrefs.getBoolean(Constants.DARK_MODE_KEY, false));
         mLanguage.setValue(mGlobalPrefs.getString(Constants.LANGUAGE_KEY, "en"));
         mRequireLogin.setValue(mGlobalPrefs.getBoolean(Constants.REQUIRE_LOGIN_KEY, false));
+        mShowHelpButton.setValue(mGlobalPrefs.getBoolean(Constants.SHOW_HELP_BUTTON_KEY, true));
 
         String defaultCurrency = mGlobalPrefs.getString(Constants.CURRENCY_KEY, "USD");
         mDefaultCurrency.setValue(defaultCurrency);
@@ -122,6 +124,15 @@ public class SettingsViewModel extends AndroidViewModel {
     public void setRequireLogin(boolean required) {
         mGlobalPrefs.edit().putBoolean(Constants.REQUIRE_LOGIN_KEY, required).apply();
         mRequireLogin.setValue(required);
+    }
+
+    public LiveData<Boolean> getShowHelpButton() {
+        return mShowHelpButton;
+    }
+
+    public void setShowHelpButton(boolean enabled) {
+        mGlobalPrefs.edit().putBoolean(Constants.SHOW_HELP_BUTTON_KEY, enabled).apply();
+        mShowHelpButton.setValue(enabled);
     }
 
     public LiveData<String> getDefaultCurrency() {

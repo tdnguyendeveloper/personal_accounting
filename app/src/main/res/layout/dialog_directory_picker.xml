@@ -118,7 +118,7 @@
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/directory_recycler"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/spacing_25"
+                        android:layout_height="@dimen/spacing_60"
                         android:paddingVertical="@dimen/spacing_2"
                         android:clipToPadding="false" />
                 </LinearLayout>

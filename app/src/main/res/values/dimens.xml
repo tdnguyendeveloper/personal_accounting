@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="textSize">10sp</dimen>
-    
     <!-- Editorial Ledger Spacing System (8pt Grid) -->
     <dimen name="spacing_0_5">2dp</dimen>
     <dimen name="spacing_1">4dp</dimen>
@@ -21,8 +19,14 @@
     <dimen name="spacing_12">48dp</dimen>
     <dimen name="spacing_14">56dp</dimen>
     <dimen name="spacing_16">64dp</dimen>
+    <dimen name="spacing_18">72dp</dimen>
     <dimen name="spacing_20">80dp</dimen>
     <dimen name="spacing_25">100dp</dimen>
+    <dimen name="spacing_30">120dp</dimen>
+    <dimen name="spacing_50">200dp</dimen>
+    <dimen name="spacing_60">240dp</dimen>
+    <dimen name="spacing_100">400dp</dimen>
+    <dimen name="spacing_125">500dp</dimen>
 
     <!-- Typographic Scale -->
     <dimen name="text_display_lg">56sp</dimen>
@@ -60,4 +64,7 @@
 
     <!-- Chart Sizes -->
     <dimen name="chart_height_md">140dp</dimen>
+
+    <!-- Guide Illustrations -->
+    <dimen name="guide_illustration_height">160dp</dimen>
 </resources>

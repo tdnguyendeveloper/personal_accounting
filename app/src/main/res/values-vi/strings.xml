@@ -318,6 +318,35 @@
     <string name="language">Ngôn ngữ</string>
     <string name="currency">Tiền tệ &amp; Tỷ giá</string>
     <string name="require_login">Yêu cầu đăng nhập sinh trắc học</string>
+    <string name="label_show_help_button">Hiển thị nút Trợ giúp</string>
+    <string name="help_guide">Hướng dẫn Sử dụng</string>
+    <string name="help_resources">Trợ giúp &amp; Tài nguyên</string>
+    <string name="guide_intro">Kế toán Cá nhân tuân theo các nguyên tắc tài chính tiêu chuẩn để đảm bảo việc quản lý tài sản của bạn diễn ra chính xác và chuyên nghiệp.</string>
+
+    <string name="guide_topic_double_entry">Nguyên lý Kế toán kép</string>
+    <string name="guide_desc_double_entry">Về cốt lõi, ứng dụng này sử dụng hệ thống Kế toán kép chuyên nghiệp. Mỗi sự kiện tài chính là một câu chuyện giữa hai tài khoản:\n\n• <b>Nguồn (Có):</b> Nơi giá trị xuất phát (ví dụ: sổ cái Lương hoặc Ví tiền mặt).\n• <b>Đích (Nợ):</b> Nơi giá trị đến (ví dụ: tài khoản Tiết kiệm hoặc danh mục Thực phẩm).\n\nPhương pháp này đảm bảo rằng đẳng thức <b>Tài sản - Nợ = Tài sản ròng</b> luôn đúng, mang lại mức độ chính xác không có trong các ứng dụng theo dõi chi tiêu đơn giản.</string>
+
+    <string name="guide_topic_overview">Bảng điều khiển Tổng quan</string>
+    <string name="guide_desc_overview">Bảng điều khiển là "Trang nhất" tài chính của bạn. Nó ưu tiên hiển thị <b>Tài sản ròng</b> và <b>Dòng tiền hàng tháng</b> (Thu nhập so với Chi phí). \n\nHãy chú ý đến <b>Xu hướng</b>—các chỉ số nhỏ cho thấy hiệu suất của bạn so với tháng hoặc quý trước. Các thanh tiến trình đại diện trực quan cho việc phân bổ vốn của bạn, giúp bạn thấy mình đang xây dựng tài sản hay tích lũy nợ.</string>
+
+    <string name="guide_topic_transactions">Ghi lại Hoạt động</string>
+    <string name="guide_desc_transactions">Để thêm giao dịch, hãy nhấn vào nút <b>+</b> lơ lửng. \n\n1. Chọn <b>Loại</b> (Thu nhập, Chi phí hoặc Chuyển khoản).\n2. Nhập <b>Số tiền</b>.\n3. Chọn <b>Tài khoản Có</b> (Nguồn) và <b>Tài khoản Nợ</b> (Đích).\n4. Gán một <b>Danh mục</b> để báo cáo chi tiết.\n\nGiao dịch sẽ được phản ánh ngay lập tức trên tất cả các bản tóm tắt và báo cáo.</string>
+
+    <string name="guide_topic_ledgers">Hệ thống Tài khoản (Sổ cái)</string>
+    <string name="guide_desc_ledgers">Sổ cái là những khối xây dựng nên hệ thống của bạn. Bạn có thể quản lý chúng trong <b>Cài đặt > Quản lý sổ cái</b>. \n\n• <b>Tài sản:</b> Những gì bạn sở hữu (Tiền mặt, Ngân hàng, Bất động sản).\n• <b>Nợ phải trả:</b> Những gì bạn nợ (Thẻ tín dụng, Khoản vay).\n• <b>Vốn chủ sở hữu:</b> Vốn ban đầu hoặc quỹ của chủ sở hữu.\n\nHãy đặt cho mỗi sổ cái một cái tên và biểu tượng có ý nghĩa để giữ cho hồ sơ của bạn luôn ngăn nắp.</string>
+
+    <string name="guide_topic_categories">Phân loại (Danh mục)</string>
+    <string name="guide_desc_categories">Danh mục cung cấp ngữ cảnh cho chi tiêu và thu nhập của bạn. Trong khi Sổ cái theo dõi <i>nơi</i> tiền đang ở, Danh mục theo dõi tiền đó dùng <i>cho việc gì</i> (ví dụ: "Thực phẩm", "Giải trí", "Làm tự do"). \n\nTùy chỉnh các danh mục của bạn trong <b>Cài đặt > Quản lý danh mục</b> để phù hợp với lối sống cụ thể của bạn.</string>
+
+    <string name="guide_topic_analysis">Phân tích Tài chính</string>
+    <string name="guide_desc_analysis">Vượt xa việc theo dõi đơn giản với bộ công cụ Phân tích của chúng tôi. \n\n• <b>Bảng cân đối kế toán:</b> Xem xét khả năng thanh khoản và khả năng thanh toán của bạn thông qua việc phân bổ Tài sản và Nợ phải trả trong thời gian thực. \n• <b>Thu nhập ròng:</b> Phân tích khả năng sinh lời và tỷ lệ tiết kiệm của bạn trong bất kỳ khoảng thời gian nào được chọn.\n\nSử dụng tính năng <b>So sánh thông minh</b> để đánh giá hiệu suất của bạn so với các tháng hoặc quý trước.</string>
+
+    <string name="guide_topic_profiles">Nhiều Hồ sơ</string>
+    <string name="guide_desc_profiles">Kế toán Cá nhân hỗ trợ <b>Nhiều hồ sơ</b>. Điều này cho phép bạn duy trì các sổ cái riêng biệt cho tài chính cá nhân, kinh doanh hoặc gia đình trong cùng một ứng dụng. \n\nMỗi hồ sơ có cơ sở dữ liệu, cài đặt và tiền tệ độc lập. Chuyển đổi giữa chúng bằng cách nhấn vào ảnh đại diện hồ sơ của bạn trong Cài đặt hoặc trên màn hình Tổng quan.</string>
+
+    <string name="guide_topic_backup">Chủ quyền Dữ liệu (Sao lưu)</string>
+    <string name="guide_desc_backup">Dữ liệu của bạn là của riêng bạn. Chúng tôi cung cấp hai cách để bảo vệ nó:\n\n• <b>Sao lưu Cục bộ:</b> Lưu các bản chụp trực tiếp vào bộ nhớ thiết bị của bạn.\n• <b>Đồng bộ Đám mây:</b> Tải các bản sao lưu đã mã hóa lên <b>Google Drive</b> của bạn một cách an toàn. \n\nChúng tôi khuyên bạn nên bật Đồng bộ đám mây để đảm bảo có thể khôi phục dữ liệu nếu bạn đổi thiết bị.</string>
+
     <string name="warning_enable_login">Bật đăng nhập sinh trắc học giúp tăng cường bảo mật. Tuy nhiên, nếu xác thực sinh trắc học không khả dụng hoặc thất bại, bạn có thể mất quyền truy cập vào dữ liệu của mình. Tiếp tục?</string>
     <string name="title_exchange_rates">Tỷ giá hối đoái</string>
     <string name="source_api">Nguồn: Frankfurter API (api.frankfurter.app)</string>
@@ -390,8 +419,6 @@
     <string name="label_net_worth_percent">TÀI SẢN RÒNG (%d%%)</string>
 
     <!-- Placeholder/Misc -->
-    <string name="currency_usd">USD</string>
-    <string name="timezone">Múi giờ</string>
     <string name="language_en">Tiếng Anh (Mỹ)</string>
     <string name="user_name_default">Alexander Vance</string>
     <string name="date_range_format">%1$s - %2$s</string>

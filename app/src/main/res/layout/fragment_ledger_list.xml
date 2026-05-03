@@ -5,5 +5,5 @@
     android:layout_height="match_parent"
     android:paddingHorizontal="@dimen/spacing_6"
     android:paddingTop="@dimen/spacing_6"
-    android:paddingBottom="120dp"
+    android:paddingBottom="@dimen/spacing_30"
     android:clipToPadding="false" />

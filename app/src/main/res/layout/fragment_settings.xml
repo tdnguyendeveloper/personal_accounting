@@ -93,6 +93,42 @@
                 <include
                     android:id="@+id/setting_language"
                     layout="@layout/item_settings_switch" />
+
+                <include
+                    android:id="@+id/setting_show_help"
+                    layout="@layout/item_settings_switch" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Help & Resources -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_2"
+            android:letterSpacing="0.05"
+            android:text="@string/help_resources"
+            android:textAllCaps="true"
+            android:textColor="?attr/textSecondaryColor"
+            android:textSize="@dimen/text_label_md"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_6"
+            app:cardBackgroundColor="?attr/cardBackgroundColor"
+            app:cardCornerRadius="@dimen/card_corner_radius"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/setting_user_guide"
+                    layout="@layout/item_settings_arrow" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

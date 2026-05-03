@@ -1,7 +1,7 @@
 package com.tdn.personalaccounting.ui.dashboard;
 
 /**
- * Encapsulates color foundation and track tokens for a financial section.
+ * Encapsulates selector foundation and track tokens for a financial section.
  * Uses intention-revealing names to comply with Senior Lead standards.
  */
 public class FinancialPalette {
