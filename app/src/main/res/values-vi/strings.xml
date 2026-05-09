@@ -184,20 +184,20 @@
     <string name="edit_transaction">Sửa giao dịch</string>
     <string name="type_expense">Chi phí</string>
     <string name="type_income">Thu nhập</string>
-    <string name="type_transfer">Chuyển khoản</string>
+    <string name="type_financial">Tài chính</string>
     <string name="enter_amount">NHẬP SỐ TIỀN</string>
-    <string name="debit_account_caps">TÀI KHOẢN NỢ</string>
-    <string name="credit_account_caps">TÀI KHOẢN CÓ</string>
+    <string name="debit_account_caps">SỔ CÁI NỢ</string>
+    <string name="credit_account_caps">SỔ CÁI CÓ</string>
     <string name="choose_category">Chọn danh mục</string>
     <string name="optional_note">GHI CHÚ (TÙY CHỌN)</string>
     <string name="note_hint">Giao dịch này cho việc gì?</string>
-    <string name="label_from_ledger">TÀI KHOẢN TỪ</string>
-    <string name="label_to_account">TÀI KHOẢN ĐẾN</string>
-    <string name="label_from_income_source">TỪ (NGUỒN THU NHẬP)</string>
-    <string name="label_to_asset_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN)</string>
-    <string name="label_from_asset_liab_ledger">TỪ (TÀI KHOẢN TÀI SẢN / NỢ)</string>
-    <string name="label_to_asset_liab_ledger">ĐẾN (TÀI KHOẢN TÀI SẢN / NỢ)</string>
-    <string name="label_to_expense_category">ĐẾN (DANH MỤC CHI PHÍ)</string>
+    <string name="label_from_ledger">TỪ SỔ CÁI</string>
+    <string name="label_to_ledger">ĐẾN SỔ CÁI</string>
+    <string name="label_from_income_source">TỪ (SỔ CÁI THU NHẬP)</string>
+    <string name="label_to_asset_ledger">ĐẾN (SỔ CÁI TÀI SẢN)</string>
+    <string name="label_from_asset_liab_ledger">TỪ (SỔ CÁI TÀI SẢN / NỢ)</string>
+    <string name="label_to_asset_liab_ledger">ĐẾN (SỔ CÁI TÀI SẢN / NỢ)</string>
+    <string name="label_to_expense_category">ĐẾN (SỔ CÁI CHI PHÍ)</string>
     <string name="transaction_saved">Đã lưu giao dịch</string>
     <string name="error_saving_transaction">Lỗi khi lưu giao dịch</string>
     <string name="please_fill_all_fields">Vui lòng điền đầy đủ thông tin</string>
@@ -330,7 +330,7 @@
     <string name="guide_desc_overview">Bảng điều khiển là "Trang nhất" tài chính của bạn. Nó ưu tiên hiển thị <b>Tài sản ròng</b> và <b>Dòng tiền hàng tháng</b> (Thu nhập so với Chi phí). \n\nHãy chú ý đến <b>Xu hướng</b>—các chỉ số nhỏ cho thấy hiệu suất của bạn so với tháng hoặc quý trước. Các thanh tiến trình đại diện trực quan cho việc phân bổ vốn của bạn, giúp bạn thấy mình đang xây dựng tài sản hay tích lũy nợ.</string>
 
     <string name="guide_topic_transactions">Ghi lại Hoạt động</string>
-    <string name="guide_desc_transactions">Để thêm giao dịch, hãy nhấn vào nút <b>+</b> lơ lửng. \n\n1. Chọn <b>Loại</b> (Thu nhập, Chi phí hoặc Chuyển khoản).\n2. Nhập <b>Số tiền</b>.\n3. Chọn <b>Tài khoản Có</b> (Nguồn) và <b>Tài khoản Nợ</b> (Đích).\n4. Gán một <b>Danh mục</b> để báo cáo chi tiết.\n\nGiao dịch sẽ được phản ánh ngay lập tức trên tất cả các bản tóm tắt và báo cáo.</string>
+    <string name="guide_desc_transactions">Để thêm giao dịch, hãy nhấn vào nút <b>+</b> lơ lửng. \n\n1. Chọn <b>Loại</b> (Thu nhập, Chi phí hoặc Tài chính).\n2. Nhập <b>Số tiền</b>.\n3. Chọn <b>Sổ cái Có</b> (Nguồn) và <b>Sổ cái Nợ</b> (Đích).\n4. Gán một <b>Danh mục</b> để báo cáo chi tiết.\n\nGiao dịch sẽ được phản ánh ngay lập tức trên tất cả các bản tóm tắt và báo cáo.</string>
 
     <string name="guide_topic_ledgers">Hệ thống Tài khoản (Sổ cái)</string>
     <string name="guide_desc_ledgers">Sổ cái là những khối xây dựng nên hệ thống của bạn. Bạn có thể quản lý chúng trong <b>Cài đặt > Quản lý sổ cái</b>. \n\n• <b>Tài sản:</b> Những gì bạn sở hữu (Tiền mặt, Ngân hàng, Bất động sản).\n• <b>Nợ phải trả:</b> Những gì bạn nợ (Thẻ tín dụng, Khoản vay).\n• <b>Vốn chủ sở hữu:</b> Vốn ban đầu hoặc quỹ của chủ sở hữu.\n\nHãy đặt cho mỗi sổ cái một cái tên và biểu tượng có ý nghĩa để giữ cho hồ sơ của bạn luôn ngăn nắp.</string>
@@ -342,7 +342,7 @@
     <string name="guide_desc_analysis">Vượt xa việc theo dõi đơn giản với bộ công cụ Phân tích của chúng tôi. \n\n• <b>Bảng cân đối kế toán:</b> Xem xét khả năng thanh khoản và khả năng thanh toán của bạn thông qua việc phân bổ Tài sản và Nợ phải trả trong thời gian thực. \n• <b>Thu nhập ròng:</b> Phân tích khả năng sinh lời và tỷ lệ tiết kiệm của bạn trong bất kỳ khoảng thời gian nào được chọn.\n\nSử dụng tính năng <b>So sánh thông minh</b> để đánh giá hiệu suất của bạn so với các tháng hoặc quý trước.</string>
 
     <string name="guide_topic_profiles">Nhiều Hồ sơ</string>
-    <string name="guide_desc_profiles">Kế toán Cá nhân hỗ trợ <b>Nhiều hồ sơ</b>. Điều này cho phép bạn duy trì các sổ cái riêng biệt cho tài chính cá nhân, kinh doanh hoặc gia đình trong cùng một ứng dụng. \n\nMỗi hồ sơ có cơ sở dữ liệu, cài đặt và tiền tệ độc lập. Chuyển đổi giữa chúng bằng cách nhấn vào ảnh đại diện hồ sơ của bạn trong Cài đặt hoặc trên màn hình Tổng quan.</string>
+    <string name="guide_desc_profiles">Kế toán Cá nhân hỗ trợ <b>Nhiều hồ sơ</b>. Điều này cho phép bạn duy trì các sổ cái riêng biệt cho tài chính cá nhân, kinh doanh hoặc gia đình trong cùng một ứng dụng. \n\nMỗi hồ sơ có cơ sở dữ liệu, cài đặt và tiền tệ độc lập. Quản lý chúng trong <b>Cài đặt > Quản lý hồ sơ</b> để thêm, sửa hoặc xóa các môi trường kế toán. Chuyển đổi giữa chúng bằng cách nhấn vào ảnh đại diện hồ sơ của bạn trong Cài đặt hoặc trên màn hình Tổng quan.</string>
 
     <string name="guide_topic_backup">Chủ quyền Dữ liệu (Sao lưu)</string>
     <string name="guide_desc_backup">Dữ liệu của bạn là của riêng bạn. Chúng tôi cung cấp hai cách để bảo vệ nó:\n\n• <b>Sao lưu Cục bộ:</b> Lưu các bản chụp trực tiếp vào bộ nhớ thiết bị của bạn.\n• <b>Đồng bộ Đám mây:</b> Tải các bản sao lưu đã mã hóa lên <b>Google Drive</b> của bạn một cách an toàn. \n\nChúng tôi khuyên bạn nên bật Đồng bộ đám mây để đảm bảo có thể khôi phục dữ liệu nếu bạn đổi thiết bị.</string>
@@ -398,6 +398,7 @@
     <string name="action_sync_retry">Đồng bộ &amp; Thử lại</string>
     <string name="msg_syncing_wait">Đang đồng bộ… Vui lòng đợi trong giây lát và thử lại.</string>
     <string name="msg_currency_updated">Đã cập nhật tiền tệ hiển thị.</string>
+    <string name="msg_insufficient_balance">Số dư tài khoản nguồn không đủ</string>
 
     <!-- Formatting & Dynamic -->
     <string name="as_of">Tính đến %s</string>

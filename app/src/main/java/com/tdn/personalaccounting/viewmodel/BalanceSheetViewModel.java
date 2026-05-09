@@ -54,12 +54,26 @@ public class BalanceSheetViewModel extends AndroidViewModel {
 
         allTransactions = Transformations.switchMap(dbObservable, db -> db.transactionDao().getAll());
 
+        LiveData<BigDecimal> assetsLive = Transformations.switchMap(dbObservable, db -> 
+            Transformations.switchMap(snapshotDate, date -> 
+                db.transactionDao().getBalanceForLedgerTypesAtDate(java.util.Arrays.asList(Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET), date)
+            )
+        );
+        
+        LiveData<BigDecimal> liabsLive = Transformations.switchMap(dbObservable, db -> 
+            Transformations.switchMap(snapshotDate, date -> 
+                db.transactionDao().getBalanceForLedgerTypesAtDate(java.util.Arrays.asList(Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY), date)
+            )
+        );
+
         balanceSheetData.addSource(snapshotDate, date -> updateBalanceSheetData());
         balanceSheetData.addSource(allLedgers, ledgers -> updateBalanceSheetData());
         balanceSheetData.addSource(allTransactions, transactions -> updateBalanceSheetData());
-
-        // Ensure immediate refresh when the database emits a new instance
         balanceSheetData.addSource(dbObservable, db -> updateBalanceSheetData());
+        
+        // These will trigger immediate UI updates for the cards
+        balanceSheetData.addSource(assetsLive, a -> updateBalanceSheetData());
+        balanceSheetData.addSource(liabsLive, l -> updateBalanceSheetData());
 
         comparisonBalanceSheetData.addSource(comparisonSnapshotDate, d -> updateComparisonBalanceSheetData());
         comparisonBalanceSheetData.addSource(snapshotDate, d -> {
@@ -216,6 +230,17 @@ public class BalanceSheetViewModel extends AndroidViewModel {
 
     public LiveData<Date> getComparisonSnapshotDate() {
         return comparisonSnapshotDate;
+    }
+
+    public void refresh() {
+        Date d = snapshotDate.getValue();
+        if (d != null) {
+            snapshotDate.setValue(d);
+        }
+        Date cd = comparisonSnapshotDate.getValue();
+        if (cd != null) {
+            comparisonSnapshotDate.setValue(cd);
+        }
     }
 
     public LiveData<BalanceSheetData> getBalanceSheetData() {

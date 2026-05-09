@@ -386,6 +386,7 @@
                 android:padding="@dimen/spacing_6">
 
                 <TextView
+                    android:id="@+id/debt_to_assets_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/debt_to_assets"

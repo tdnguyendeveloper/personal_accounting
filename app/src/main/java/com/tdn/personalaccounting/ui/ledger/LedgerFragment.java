@@ -82,6 +82,14 @@ public class LedgerFragment extends Fragment {
         initDefaultPeriod();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (glSummaryViewModel != null) glSummaryViewModel.refresh();
+        if (ledgerViewModel != null) ledgerViewModel.refresh();
+        if (journalViewModel != null) journalViewModel.refresh();
+    }
+
     private void initViewModels() {
         ViewModelProvider activityProvider = new ViewModelProvider(requireActivity());
         journalViewModel = activityProvider.get(JournalViewModel.class);

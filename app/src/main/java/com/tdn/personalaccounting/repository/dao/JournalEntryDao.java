@@ -17,6 +17,9 @@ public interface JournalEntryDao {
     @Query("DELETE FROM journal_entries WHERE transactionId = :transactionId")
     void deleteByTransactionId(long transactionId);
 
+    @Query("SELECT * FROM journal_entries WHERE transactionId = :transactionId")
+    List<JournalEntry> getEntriesForTransactionSync(long transactionId);
+
     @Query("SELECT * FROM journal_entries WHERE ledgerId = :ledgerId")
     List<JournalEntry> getEntriesForLedger(long ledgerId);
 

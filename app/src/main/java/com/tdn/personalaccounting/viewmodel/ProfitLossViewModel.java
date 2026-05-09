@@ -14,6 +14,7 @@ import com.tdn.personalaccounting.model.ProfitLossData;
 import com.tdn.personalaccounting.repository.AppDatabase;
 import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.Ledger;
+import com.tdn.personalaccounting.repository.entity.TransactionWithJournalEntries;
 import com.tdn.personalaccounting.util.DateRangeUtil;
 
 import java.math.BigDecimal;
@@ -42,6 +43,8 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
     private final Application application;
 
+    private final LiveData<List<TransactionWithJournalEntries>> allTransactions;
+
     public ProfitLossViewModel(@NonNull Application application) {
         super(application);
         this.application = application;
@@ -49,18 +52,20 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
         currentLocale.setValue(Locale.getDefault().getLanguage());
 
-        profitLossData = Transformations.switchMap(selectedPeriod, this::getProfitLossDataForPeriod);
+        allTransactions = Transformations.switchMap(dbObservable, db -> db.transactionDao().getAll());
 
-        comparisonProfitLossData = Transformations.switchMap(comparisonPeriod, p -> {
-            if (p != null) {
-                return getProfitLossDataForPeriod(p);
-            } else {
-                return new MutableLiveData<>(new ProfitLossData(BigDecimal.ZERO, BigDecimal.ZERO));
-            }
-        });
+        MediatorLiveData<ProfitLossData> mainPLMediator = new MediatorLiveData<>();
+        mainPLMediator.addSource(selectedPeriod, p -> refreshMainPL(mainPLMediator));
+        mainPLMediator.addSource(allTransactions, t -> refreshMainPL(mainPLMediator));
+        profitLossData = mainPLMediator;
 
-        thisMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH));
-        lastMonthProfitLossData = Transformations.switchMap(dbObservable, db -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH));
+        MediatorLiveData<ProfitLossData> compPLMediator = new MediatorLiveData<>();
+        compPLMediator.addSource(comparisonPeriod, p -> refreshCompPL(compPLMediator));
+        compPLMediator.addSource(allTransactions, t -> refreshCompPL(compPLMediator));
+        comparisonProfitLossData = compPLMediator;
+
+        thisMonthProfitLossData = Transformations.switchMap(allTransactions, t -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_THIS_MONTH));
+        lastMonthProfitLossData = Transformations.switchMap(allTransactions, t -> getProfitLossDataForPeriod(DateRangeUtil.PERIOD_LAST_MONTH));
 
         incomeLedgers = Transformations.switchMap(dbObservable, db -> Transformations.switchMap(selectedPeriod, p -> Transformations.switchMap(currentLocale, locale -> {
             Date start = DateRangeUtil.getStartDate(application, p);
@@ -98,12 +103,32 @@ public class ProfitLossViewModel extends AndroidViewModel {
         }
     }
 
+    private void refreshMainPL(MediatorLiveData<ProfitLossData> mediator) {
+        String p = selectedPeriod.getValue();
+        if (p != null) {
+            LiveData<ProfitLossData> source = getProfitLossDataForPeriod(p);
+            mediator.addSource(source, data -> {
+                mediator.setValue(data);
+                mediator.removeSource(source);
+            });
+        }
+    }
+
+    private void refreshCompPL(MediatorLiveData<ProfitLossData> mediator) {
+        String p = comparisonPeriod.getValue();
+        if (p != null) {
+            LiveData<ProfitLossData> source = getProfitLossDataForPeriod(p);
+            mediator.addSource(source, data -> {
+                mediator.setValue(data);
+                mediator.removeSource(source);
+            });
+        } else {
+            mediator.setValue(new ProfitLossData(BigDecimal.ZERO, BigDecimal.ZERO));
+        }
+    }
+
     public final LiveData<ProfitLossData> getProfitLossDataForPeriod(String p) {
         return Transformations.switchMap(dbObservable, db -> {
-            MediatorLiveData<ProfitLossData> mediator = new MediatorLiveData<>();
-            // Immediately set zero to avoid showing stale data from previous DB
-            mediator.setValue(new ProfitLossData(BigDecimal.ZERO, BigDecimal.ZERO));
-
             // Handle millisecond range format used by FinancialFilterController
             Date start, end;
             if (p != null && p.contains("-")) {
@@ -123,10 +148,13 @@ public class ProfitLossViewModel extends AndroidViewModel {
             LiveData<BigDecimal> incomeSource = db.transactionDao().getIncomeBetween(start, end, Ledger.LedgerType.INCOME);
             LiveData<BigDecimal> expensesSource = db.transactionDao().getExpensesBetween(start, end, Ledger.LedgerType.EXPENSE);
 
+            MediatorLiveData<ProfitLossData> mediator = new MediatorLiveData<>();
             Runnable update = () -> {
                 BigDecimal inc = incomeSource.getValue();
                 BigDecimal exp = expensesSource.getValue();
-                mediator.setValue(new ProfitLossData(inc, exp));
+                if (inc != null && exp != null) {
+                    mediator.setValue(new ProfitLossData(inc, exp));
+                }
             };
 
             mediator.addSource(incomeSource, v -> update.run());
@@ -156,6 +184,17 @@ public class ProfitLossViewModel extends AndroidViewModel {
 
     public LiveData<String> getSelectedModeLabel() {
         return selectedModeLabel;
+    }
+
+    public void refresh() {
+        String p = selectedPeriod.getValue();
+        if (p != null) {
+            selectedPeriod.setValue(p);
+        }
+        String cp = comparisonPeriod.getValue();
+        if (cp != null) {
+            comparisonPeriod.setValue(cp);
+        }
     }
 
     public LiveData<ProfitLossData> getProfitLossData() {

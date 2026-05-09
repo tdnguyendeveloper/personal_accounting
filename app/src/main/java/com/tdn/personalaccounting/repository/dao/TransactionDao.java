@@ -19,7 +19,7 @@ import java.util.List;
 @Dao
 public interface TransactionDao {
     @Transaction
-    @Query("SELECT * FROM transactions ORDER BY date DESC")
+    @Query("SELECT DISTINCT t.* FROM transactions t JOIN journal_entries je ON t.id = je.transactionId ORDER BY t.date DESC")
     LiveData<List<TransactionWithJournalEntries>> getAll();
 
     @Transaction
@@ -36,30 +36,34 @@ public interface TransactionDao {
     void delete(com.tdn.personalaccounting.repository.entity.Transaction transaction);
 
     @Transaction
-    @Query("SELECT * FROM transactions WHERE date BETWEEN :startDate AND :endDate ORDER BY date DESC")
+    @Query("SELECT DISTINCT t.* FROM transactions t JOIN journal_entries je ON t.id = je.transactionId WHERE t.date BETWEEN :startDate AND :endDate ORDER BY t.date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsBetween(Date startDate, Date endDate);
 
     @Transaction
-    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE ledgerId = :ledgerId) AND date BETWEEN :startDate AND :endDate ORDER BY date DESC")
+    @Query("SELECT DISTINCT t.* FROM transactions t JOIN journal_entries je ON t.id = je.transactionId WHERE je.ledgerId = :ledgerId AND t.date BETWEEN :startDate AND :endDate ORDER BY t.date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsForLedgerBetween(long ledgerId, Date startDate, Date endDate);
 
 
     @Transaction
-    @Query("SELECT * FROM transactions WHERE id IN (SELECT DISTINCT transactionId FROM journal_entries WHERE ledgerId IN (SELECT id FROM ledgers WHERE type = :ledgerType)) AND date BETWEEN :startDate AND :endDate ORDER BY date DESC")
+    @Query("SELECT DISTINCT t.* FROM transactions t JOIN journal_entries je ON t.id = je.transactionId JOIN ledgers l ON je.ledgerId = l.id WHERE l.type = :ledgerType AND t.date BETWEEN :startDate AND :endDate ORDER BY t.date DESC")
     LiveData<List<TransactionWithJournalEntries>> getTransactionsForAccountTypeBetween(Ledger.LedgerType ledgerType, Date startDate, Date endDate);
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM journal_entries WHERE ledgerId IN (SELECT id FROM ledgers WHERE type = :incomeType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
+    @Query("SELECT COALESCE(SUM(je.amount), 0) FROM journal_entries je JOIN transactions t ON je.transactionId = t.id JOIN ledgers l ON je.ledgerId = l.id WHERE l.type = :incomeType AND t.date BETWEEN :startDate AND :endDate")
     LiveData<BigDecimal> getIncomeBetween(Date startDate, Date endDate, Ledger.LedgerType incomeType);
 
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM journal_entries WHERE ledgerId IN (SELECT id FROM ledgers WHERE type = :expenseType) AND transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate)")
+    @Query("SELECT COALESCE(SUM(je.amount), 0) FROM journal_entries je JOIN transactions t ON je.transactionId = t.id JOIN ledgers l ON je.ledgerId = l.id WHERE l.type = :expenseType AND t.date BETWEEN :startDate AND :endDate")
     LiveData<BigDecimal> getExpensesBetween(Date startDate, Date endDate, Ledger.LedgerType expenseType);
+
+    @Query("SELECT COALESCE(SUM(CASE WHEN je.type = 'DEBIT' THEN je.amount ELSE -je.amount END), 0) FROM journal_entries je JOIN transactions t ON je.transactionId = t.id JOIN ledgers l ON je.ledgerId = l.id WHERE l.type IN (:types) AND t.date <= :asOfDate")
+    LiveData<BigDecimal> getBalanceForLedgerTypesAtDate(List<Ledger.LedgerType> types, Date asOfDate);
 
     @Transaction
     @Query("SELECT ledgers.id as ledgerId, COALESCE(translations.name, ledgers.name) as categoryName, SUM(journal_entries.amount) as totalAmount, icons.resId as iconResId, icons.svgPath as svgPathData FROM journal_entries " +
             "JOIN ledgers ON journal_entries.ledgerId = ledgers.id " +
+            "JOIN transactions ON journal_entries.transactionId = transactions.id " +
             "JOIN ledger_icons icons ON ledgers.iconId = icons.id " +
             "LEFT JOIN ledger_translations translations ON ledgers.id = translations.ledgerId AND translations.locale = :locale " +
-            "WHERE ledgers.type = :ledgerType AND journal_entries.transactionId IN (SELECT id FROM transactions WHERE date BETWEEN :startDate AND :endDate) " +
+            "WHERE ledgers.type = :ledgerType AND transactions.date BETWEEN :startDate AND :endDate " +
             "GROUP BY ledgers.id, categoryName, icons.resId, icons.svgPath ORDER BY totalAmount DESC")
     LiveData<List<CategorySummary>> getCategorySummaryBetween(Date startDate, Date endDate, Ledger.LedgerType ledgerType, String locale);
 }

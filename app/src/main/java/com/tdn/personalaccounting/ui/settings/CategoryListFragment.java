@@ -74,8 +74,8 @@ public class CategoryListFragment extends Fragment implements CategoryAdapter.On
             case INCOME:
                 type = Category.CategoryType.INCOME;
                 break;
-            case TRANSFER:
-                type = Category.CategoryType.TRANSFER;
+            case FINANCIAL:
+                type = Category.CategoryType.FINANCIAL;
                 break;
             case EXPENSE:
             default:

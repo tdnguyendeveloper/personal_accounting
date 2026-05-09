@@ -61,12 +61,12 @@
                     android:textAllCaps="false" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_type_transfer"
+                    android:id="@+id/btn_type_financial"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="@dimen/spacing_12"
                     android:layout_weight="1"
-                    android:text="@string/type_transfer"
+                    android:text="@string/type_financial"
                     android:textAllCaps="false" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 

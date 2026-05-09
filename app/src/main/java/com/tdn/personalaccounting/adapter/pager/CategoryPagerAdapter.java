@@ -10,7 +10,7 @@ import com.tdn.personalaccounting.ui.settings.CategoryListFragment;
 public class CategoryPagerAdapter extends FragmentStateAdapter {
 
     public enum CategoryGroup {
-        INCOME, EXPENSE, TRANSFER
+        INCOME, EXPENSE, FINANCIAL
     }
 
     public CategoryPagerAdapter(@NonNull FragmentActivity activity) {

@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import com.tdn.personalaccounting.model.LedgerEntry;
 import com.tdn.personalaccounting.model.LedgerPeriodSummary;
@@ -41,19 +42,54 @@ public class LedgerViewModel extends AndroidViewModel {
     private final MutableLiveData<LedgerPeriodSummary> ledgerSummary = new MutableLiveData<>(new LedgerPeriodSummary());
     private final MediatorLiveData<List<TransactionWithJournalEntries>> transactions = new MediatorLiveData<>();
     private final LiveData<AppDatabase> dbObservable;
-    private LiveData<List<TransactionWithJournalEntries>> currentSource;
 
-    private long currentLedgerId = -1;
-    private String currentPeriod;
+    private final MutableLiveData<String> selectedPeriod = new MutableLiveData<>();
+    private final MutableLiveData<Long> selectedLedgerId = new MutableLiveData<>(-1L);
 
     public LedgerViewModel(@NonNull Application application) {
         super(application);
         dbObservable = DatabaseClient.getInstance(application).getDbObservable();
 
-        // React to DB changes (profile switches)
-        ledgerEntries.addSource(dbObservable, db -> {
-            if (currentPeriod != null) loadTransactions(currentPeriod, currentLedgerId);
+        LiveData<List<TransactionWithJournalEntries>> rawTransactions = Transformations.switchMap(dbObservable, db -> 
+            Transformations.switchMap(selectedPeriod, period -> 
+                Transformations.switchMap(selectedLedgerId, ledgerId -> {
+                    if (period == null) return new MutableLiveData<>(new ArrayList<>());
+                    Date start = DateRangeUtil.getStartDate(application, period);
+                    Date endDate = DateRangeUtil.getEndDate(application, period);
+                    if (ledgerId == -1) {
+                        return db.transactionDao().getTransactionsBetween(start, endDate);
+                    } else {
+                        return db.transactionDao().getTransactionsForLedgerBetween(ledgerId, start, endDate);
+                    }
+                })
+            )
+        );
+
+        transactions.addSource(rawTransactions, transactions::setValue);
+
+        ledgerEntries.addSource(rawTransactions, list -> {
+            AppDatabase db = dbObservable.getValue();
+            String period = selectedPeriod.getValue();
+            Long ledgerId = selectedLedgerId.getValue();
+            if (db != null && period != null && ledgerId != null) {
+                Date start = DateRangeUtil.getStartDate(application, period);
+                CompletableFuture.supplyAsync(() -> {
+                    if (ledgerId == -1) return calculateGeneralLedgerData(db, list);
+                    else return calculateLedgerData(db, list, ledgerId, start);
+                }).thenAccept(data -> {
+                    ledgerEntries.postValue(data.entries);
+                    ledgerSummary.postValue(data.summary);
+                });
+            }
         });
+    }
+
+    public void refresh() {
+        String period = selectedPeriod.getValue();
+        Long ledgerId = selectedLedgerId.getValue();
+        if (period != null && ledgerId != null) {
+            loadTransactions(period, ledgerId);
+        }
     }
 
     public LiveData<List<LedgerEntry>> getLedgerEntries() {
@@ -69,40 +105,13 @@ public class LedgerViewModel extends AndroidViewModel {
     }
 
     public long getCurrentLedgerId() {
-        return currentLedgerId;
+        Long id = selectedLedgerId.getValue();
+        return id != null ? id : -1;
     }
 
     public void loadTransactions(String period, long ledgerId) {
-        this.currentPeriod = period;
-        this.currentLedgerId = ledgerId;
-
-        AppDatabase db = dbObservable.getValue();
-        if (db == null) return;
-
-        if (currentSource != null) {
-            ledgerEntries.removeSource(currentSource);
-            transactions.removeSource(currentSource);
-        }
-
-        if (period == null) return;
-        Date startDate = DateRangeUtil.getStartDate(getApplication(), period);
-        Date endDate = DateRangeUtil.getEndDate(getApplication(), period);
-
-        if (ledgerId != -1) {
-            currentSource = db.transactionDao().getTransactionsForLedgerBetween(ledgerId, startDate, endDate);
-            ledgerEntries.addSource(currentSource, list -> CompletableFuture.supplyAsync(() -> calculateLedgerData(db, list, ledgerId, startDate)).thenAccept(data -> {
-                ledgerEntries.postValue(data.entries);
-                ledgerSummary.postValue(data.summary);
-            }));
-            transactions.addSource(currentSource, transactions::setValue);
-        } else {
-            currentSource = db.transactionDao().getTransactionsBetween(startDate, endDate);
-            ledgerEntries.addSource(currentSource, list -> CompletableFuture.supplyAsync(() -> calculateGeneralLedgerData(db, list)).thenAccept(data -> {
-                ledgerEntries.postValue(data.entries);
-                ledgerSummary.postValue(data.summary);
-            }));
-            transactions.addSource(currentSource, transactions::setValue);
-        }
+        selectedPeriod.setValue(period);
+        selectedLedgerId.setValue(ledgerId);
     }
 
     private LedgerTransactionData calculateGeneralLedgerData(AppDatabase db, List<TransactionWithJournalEntries> list) {

@@ -33,7 +33,7 @@ public class ThemeUtils {
         int colorRes = switch (type) {
             case INCOME -> R.color.color_income;
             case EXPENSE -> R.color.color_expenses;
-            case TRANSFER -> R.color.color_assets;
+            case FINANCIAL -> R.color.color_assets;
         };
         return ContextCompat.getColor(context, colorRes);
     }

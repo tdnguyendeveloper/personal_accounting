@@ -16,6 +16,7 @@ import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.repository.entity.CategoryTranslation;
 import com.tdn.personalaccounting.repository.entity.JournalEntry;
+import com.tdn.personalaccounting.repository.entity.Ledger;
 import com.tdn.personalaccounting.repository.entity.TransactionType;
 
 import java.math.BigDecimal;
@@ -30,6 +31,7 @@ public class AddTransactionViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> currentLocale = new MutableLiveData<>();
     private final MutableLiveData<TransactionType> currentTransactionType = new MutableLiveData<>(TransactionType.EXPENSE);
+    private final MutableLiveData<String> validationError = new MutableLiveData<>();
     private final LiveData<AppDatabase> dbObservable;
     private final LiveData<List<LedgerWithTranslation>> ledgerList;
     private final LiveData<List<CategoryWithTranslation>> categoryList;
@@ -73,18 +75,43 @@ public class AddTransactionViewModel extends AndroidViewModel {
     private Category.CategoryType mapTransactionTypeToCategoryType(TransactionType type) {
         return switch (type) {
             case INCOME -> Category.CategoryType.INCOME;
-            case TRANSFER -> Category.CategoryType.TRANSFER;
+            case FINANCIAL -> Category.CategoryType.FINANCIAL;
             case EXPENSE -> Category.CategoryType.EXPENSE;
         };
     }
 
     public void setTransactionType(TransactionType type) {
         currentTransactionType.setValue(type);
+
+        // Smart reset: only clear if current selection is not supported by new type
+        LedgerWithTranslation debit = selectedDebitLedger.getValue();
+        if (debit != null && !isLedgerSupported(debit.ledger, type, true)) {
+            selectedDebitLedger.setValue(null);
+        }
+
+        LedgerWithTranslation credit = selectedCreditLedger.getValue();
+        if (credit != null && !isLedgerSupported(credit.ledger, type, false)) {
+            selectedCreditLedger.setValue(null);
+        }
+
         // Clear selected category if it doesn't match new type
         CategoryWithTranslation current = selectedCategory.getValue();
         if (current != null && current.category.getType() != mapTransactionTypeToCategoryType(type)) {
             selectedCategory.setValue(null);
         }
+    }
+
+    private boolean isLedgerSupported(Ledger ledger, TransactionType txType, boolean isDebit) {
+        Ledger.LedgerType type = ledger.getType();
+        return switch (txType) {
+            case EXPENSE -> isDebit ? type == Ledger.LedgerType.EXPENSE : (type == Ledger.LedgerType.CURRENT_ASSET || type == Ledger.LedgerType.FIX_ASSET || type == Ledger.LedgerType.CURRENT_LIABILITY || type == Ledger.LedgerType.LONG_TERM_LIABILITY);
+            case INCOME -> isDebit ? (type == Ledger.LedgerType.CURRENT_ASSET || type == Ledger.LedgerType.FIX_ASSET) : type == Ledger.LedgerType.INCOME;
+            case FINANCIAL -> (type == Ledger.LedgerType.CURRENT_ASSET || type == Ledger.LedgerType.FIX_ASSET || type == Ledger.LedgerType.CURRENT_LIABILITY || type == Ledger.LedgerType.LONG_TERM_LIABILITY);
+        };
+    }
+
+    public LiveData<String> getValidationError() {
+        return validationError;
     }
 
     public LiveData<List<LedgerWithTranslation>> getLedgerList() {
@@ -246,6 +273,7 @@ public class AddTransactionViewModel extends AndroidViewModel {
     }
 
     public void saveTransaction(long transactionId, String description, String amount, Date date, TransactionType type, String currency, BigDecimal uiRate) {
+        validationError.setValue(null);
         LedgerWithTranslation debit = selectedDebitLedger.getValue();
         LedgerWithTranslation credit = selectedCreditLedger.getValue();
         CategoryWithTranslation category = selectedCategory.getValue();
@@ -260,7 +288,41 @@ public class AddTransactionViewModel extends AndroidViewModel {
             String displayCurrency = prefs.getString(com.tdn.personalaccounting.util.Constants.CURRENCY_KEY, "USD");
             BigDecimal originalAmount = new BigDecimal(amount);
 
-            // 1. Convert Original (Transaction Currency) to Display Currency
+            // 1. Validation: Check for sufficient balance if it's an expense or financial transfer from asset
+            if (type == TransactionType.EXPENSE || type == TransactionType.FINANCIAL) {
+                GeneralLedger gl = new GeneralLedger(db);
+                BigDecimal balance = gl.getBalanceForLedgerAtDate(credit.ledger.getId(), date != null ? date : new Date());
+
+                BigDecimal oldBaseAmount = BigDecimal.ZERO;
+                if (transactionId != -1) {
+                    // Try to find the old entry for this ledger in this transaction
+                    List<JournalEntry> oldEntries = db.journalEntryDao().getEntriesForTransactionSync(transactionId);
+                    for (JournalEntry je : oldEntries) {
+                        if (je.getLedgerId() == credit.ledger.getId() && je.getType() == JournalEntry.EntryType.CREDIT) {
+                            oldBaseAmount = je.getAmount(); // Amount is always positive in JE
+                            break;
+                        }
+                    }
+                }
+
+                // Adjust balance for validation: Current Balance + Old Amount (because it's already deducted/accounted for in DB)
+                BigDecimal availableBalance = balance.add(oldBaseAmount);
+
+                // Convert functional base amount for validation
+                BigDecimal amountInDisplay = originalAmount.multiply(uiRate != null ? uiRate : BigDecimal.ONE);
+                com.tdn.personalaccounting.repository.entity.ExchangeRate displayRateEntity = db.exchangeRateDao().getByCurrency(displayCurrency);
+                BigDecimal fToD = (displayRateEntity != null) ? displayRateEntity.getRate() : BigDecimal.ONE;
+                BigDecimal baseAmountNeeded = amountInDisplay.divide(fToD, 4, java.math.RoundingMode.HALF_UP);
+
+                if (credit.ledger.getType() == Ledger.LedgerType.CURRENT_ASSET || credit.ledger.getType() == Ledger.LedgerType.FIX_ASSET) {
+                    if (availableBalance.compareTo(baseAmountNeeded) < 0) {
+                        validationError.postValue(getApplication().getString(com.tdn.personalaccounting.R.string.msg_insufficient_balance));
+                        return;
+                    }
+                }
+            }
+
+            // 2. Convert Original (Transaction Currency) to Display Currency
             BigDecimal amountInDisplay = originalAmount.multiply(uiRate != null ? uiRate : BigDecimal.ONE);
 
             // 2. Convert Display Currency to Functional Currency

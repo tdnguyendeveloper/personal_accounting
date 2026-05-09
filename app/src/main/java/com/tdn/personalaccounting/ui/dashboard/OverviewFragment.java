@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.tdn.personalaccounting.R;
+import com.tdn.personalaccounting.model.BalanceSheetData;
 import com.tdn.personalaccounting.model.ProfitLossData;
 import com.tdn.personalaccounting.model.ReportingContext;
 import com.tdn.personalaccounting.ui.settings.ProfileManagementDialog;
@@ -45,10 +46,13 @@ public class OverviewFragment extends Fragment {
     private View netWorthCard;
     private TextView netWorthTrendPercentLabel;
     private ImageView netWorthTrendIcon;
+    private TextView assetsTrendLabel, liabilitiesTrendLabel;
+
     private TextView netSavingsValue;
     private TextView netSavingsLabel;
     private TextView netSavingsTrendPercentLabel;
     private ImageView netSavingsTrendIcon;
+    private TextView incomeTrendLabel, expensesTrendLabel;
 
     private TextView flowIncomeTitle, flowIncomeValue, flowExpenseTitle, flowExpenseValue, flowDateRangeLabel;
     private TextView capitalAssetsTitle, capitalLiabilitiesTitle, capitalAssetsValue, capitalLiabilitiesValue;
@@ -87,6 +91,13 @@ public class OverviewFragment extends Fragment {
         profitLossViewModel.selectPeriod(DateRangeUtil.PERIOD_THIS_MONTH, getString(R.string.period_this_month));
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (balanceSheetViewModel != null) balanceSheetViewModel.refresh();
+        if (profitLossViewModel != null) profitLossViewModel.refresh();
+    }
+
     private void initViews(View view) {
         profileImageView = view.findViewById(R.id.profile_image);
         View profileImageContainer = view.findViewById(R.id.profile_image_container);
@@ -102,11 +113,15 @@ public class OverviewFragment extends Fragment {
         netWorthCard = view.findViewById(R.id.net_worth_card);
         netWorthTrendPercentLabel = view.findViewById(R.id.net_worth_trend_percent);
         netWorthTrendIcon = view.findViewById(R.id.net_worth_trend_icon);
+        assetsTrendLabel = view.findViewById(R.id.assets_trend);
+        liabilitiesTrendLabel = view.findViewById(R.id.liabilities_trend);
 
         netSavingsValue = view.findViewById(R.id.net_savings_value);
         netSavingsLabel = view.findViewById(R.id.net_savings_label);
         netSavingsTrendPercentLabel = view.findViewById(R.id.net_savings_trend_percent);
         netSavingsTrendIcon = view.findViewById(R.id.net_savings_trend_icon);
+        incomeTrendLabel = view.findViewById(R.id.income_trend);
+        expensesTrendLabel = view.findViewById(R.id.expenses_trend);
 
         flowIncomeTitle = view.findViewById(R.id.flow_income_label);
         flowIncomeValue = view.findViewById(R.id.flow_income_value);
@@ -151,21 +166,27 @@ public class OverviewFragment extends Fragment {
                 com.tdn.personalaccounting.util.IconUtils.setProfileIcon(profileImageView, iconName);
             }
         });
-        balanceSheetViewModel.getTotalEquity().observe(getViewLifecycleOwner(), equity -> updateAllocationProgress());
-        balanceSheetViewModel.getTotalAssets().observe(getViewLifecycleOwner(), assets -> updateAllocationProgress());
-        balanceSheetViewModel.getTotalLiabilities().observe(getViewLifecycleOwner(), liabilities -> updateAllocationProgress());
 
-        balanceSheetViewModel.getPrevQuarterAssets().observe(getViewLifecycleOwner(), assets -> updateNetWorthTrend());
-        balanceSheetViewModel.getPrevQuarterLiabilities().observe(getViewLifecycleOwner(), liabilities -> updateNetWorthTrend());
+        balanceSheetViewModel.getBalanceSheetData().observe(getViewLifecycleOwner(), data -> {
+            updateAllocationProgress(data);
+            updateNetWorthTrend(data);
+        });
+
+        balanceSheetViewModel.getPrevQuarterAssets().observe(getViewLifecycleOwner(), assets -> updateNetWorthTrend(balanceSheetViewModel.getBalanceSheetData().getValue()));
+        balanceSheetViewModel.getPrevQuarterLiabilities().observe(getViewLifecycleOwner(), liabilities -> updateNetWorthTrend(balanceSheetViewModel.getBalanceSheetData().getValue()));
 
         profitLossViewModel.getProfitLossData().observe(getViewLifecycleOwner(), this::updateMonthlyFlow);
+        
         profitLossViewModel.getLastMonthProfitLossData().observe(getViewLifecycleOwner(), data -> updateProfitLossTrends());
         profitLossViewModel.getThisMonthProfitLossData().observe(getViewLifecycleOwner(), data -> updateProfitLossTrends());
 
         settingsViewModel.getReportingContext().observe(getViewLifecycleOwner(), context -> {
-            updateAllocationProgress();
+            com.tdn.personalaccounting.model.BalanceSheetData bsData = balanceSheetViewModel.getBalanceSheetData().getValue();
+            if (bsData != null) {
+                updateAllocationProgress(bsData);
+                updateNetWorthTrend(bsData);
+            }
             updateMonthlyFlow(profitLossViewModel.getProfitLossData().getValue());
-            updateNetWorthTrend();
             updateProfitLossTrends();
         });
     }
@@ -173,7 +194,11 @@ public class OverviewFragment extends Fragment {
     private void updateMonthlyFlow(ProfitLossData profitLossData) {
         if (profitLossData == null) return;
 
-        FinancialData financialMetrics = new FinancialData.Builder().inflow(profitLossData.income).outflow(profitLossData.expenses).net(profitLossData.netProfit).build();
+        FinancialData financialMetrics = new FinancialData.Builder()
+                .inflow(profitLossData.income)
+                .outflow(profitLossData.expenses)
+                .net(profitLossData.netProfit)
+                .build();
 
         FinancialViews financialViews = new FinancialViews.Builder().bars(incomeProgressIndicator, expenseProgressIndicator).titles(flowIncomeTitle, flowExpenseTitle).labels(flowIncomePercentLabel, flowExpensePercentLabel).netLabels(savingsPercentLabel, negativeSavingsPercentLabel).build();
 
@@ -197,11 +222,11 @@ public class OverviewFragment extends Fragment {
         flowExpenseValue.setTextColor(getDefaultTextColor());
     }
 
-    private void updateAllocationProgress() {
-        BigDecimal totalAssets = balanceSheetViewModel.getTotalAssets().getValue();
-        BigDecimal totalLiabilities = balanceSheetViewModel.getTotalLiabilities().getValue();
-        BigDecimal netWorth = balanceSheetViewModel.getTotalEquity().getValue();
-        if (totalAssets == null || totalLiabilities == null || netWorth == null) return;
+    private void updateAllocationProgress(com.tdn.personalaccounting.model.BalanceSheetData data) {
+        if (data == null) return;
+        BigDecimal totalAssets = data.totalAssets;
+        BigDecimal totalLiabilities = data.totalLiabilities;
+        BigDecimal netWorth = data.totalEquity;
 
         FinancialData financialMetrics = new FinancialData.Builder().inflow(totalAssets).outflow(totalLiabilities).net(netWorth).build();
 
@@ -294,14 +319,18 @@ public class OverviewFragment extends Fragment {
         progressIndicator.setProgress(progressValue);
     }
 
-    private void updateNetWorthTrend() {
-        BigDecimal totalAssets = balanceSheetViewModel.getTotalAssets().getValue();
-        BigDecimal totalLiabilities = balanceSheetViewModel.getTotalLiabilities().getValue();
+    private void updateNetWorthTrend(com.tdn.personalaccounting.model.BalanceSheetData data) {
+        if (data == null) return;
+        BigDecimal totalAssets = data.totalAssets;
+        BigDecimal totalLiabilities = data.totalLiabilities;
         BigDecimal previousAssets = balanceSheetViewModel.getPrevQuarterAssets().getValue();
         BigDecimal previousLiabilities = balanceSheetViewModel.getPrevQuarterLiabilities().getValue();
 
         if (totalAssets != null && totalLiabilities != null && previousAssets != null && previousLiabilities != null) {
             applyTrendWithIcon(netWorthTrendPercentLabel, netWorthTrendIcon, totalAssets.subtract(totalLiabilities), previousAssets.subtract(previousLiabilities), " " + getString(R.string.vs_label, getString(R.string.label_lq)));
+            
+            applySecondaryTrendLabel(assetsTrendLabel, R.string.assets, totalAssets, previousAssets, true);
+            applySecondaryTrendLabel(liabilitiesTrendLabel, R.string.liabilities, totalLiabilities, previousLiabilities, false);
         }
     }
 
@@ -310,7 +339,29 @@ public class OverviewFragment extends Fragment {
         ProfitLossData lastMonthData = profitLossViewModel.getLastMonthProfitLossData().getValue();
         if (currentMonthData != null && lastMonthData != null) {
             applyTrendWithIcon(netSavingsTrendPercentLabel, netSavingsTrendIcon, currentMonthData.netProfit, lastMonthData.netProfit, " " + getString(R.string.vs_label, getString(R.string.label_lm)));
+
+            applySecondaryTrendLabel(incomeTrendLabel, R.string.income_label, currentMonthData.income, lastMonthData.income, true);
+            applySecondaryTrendLabel(expensesTrendLabel, R.string.expenses_label, currentMonthData.expenses, lastMonthData.expenses, false);
         }
+    }
+
+    private void applySecondaryTrendLabel(TextView label, int titleRes, BigDecimal current, BigDecimal previous, boolean isPositiveGood) {
+        if (label == null || current == null || previous == null) return;
+        
+        String trend = calculateTrendPercentageString(current, previous);
+        // Display only the percentage trend as requested by the user
+        String text = getString(titleRes) + " (" + trend + ")";
+        label.setText(text);
+
+        int signum = current.subtract(previous).signum();
+        int color;
+        if (signum == 0) {
+            color = getDefaultTextColor();
+        } else {
+            boolean isGood = (signum > 0) == isPositiveGood;
+            color = ContextCompat.getColor(requireContext(), isGood ? R.color.primary : R.color.tertiary);
+        }
+        label.setTextColor(color);
     }
 
     private void applyTrendWithIcon(TextView trendPercentLabel, ImageView trendIconView, BigDecimal currentValue, BigDecimal previousValue, String periodSuffix) {

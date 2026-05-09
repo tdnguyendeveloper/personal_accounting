@@ -11,7 +11,6 @@ import androidx.core.view.WindowCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.tdn.personalaccounting.ui.AddEditTransactionDialogFragment;
 import com.tdn.personalaccounting.ui.analysis.AnalysisFragment;
@@ -32,7 +31,7 @@ import java.util.concurrent.Executor;
 public class MainActivity extends BaseActivity {
 
     private FloatingActionButton mFab;
-    private ExtendedFloatingActionButton mHelpFab;
+    private FloatingActionButton mHelpFab;
     private View lockScreen;
     private SettingsViewModel settingsViewModel;
     private boolean isSettingsActive = false;

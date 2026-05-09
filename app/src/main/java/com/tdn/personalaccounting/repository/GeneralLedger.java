@@ -48,12 +48,14 @@ public class GeneralLedger {
             throw new IllegalArgumentException("Debits and credits do not balance");
         }
 
-        long transactionId = db.transactionDao().insert(new Transaction(0L, date, description, categoryId, type, status, currency, exchangeRate, originalAmount));
+        db.runInTransaction(() -> {
+            long transactionId = db.transactionDao().insert(new Transaction(0L, date, description, categoryId, type, status, currency, exchangeRate, originalAmount));
 
-        for (JournalEntry entry : entries) {
-            entry.setTransactionId(transactionId);
-            db.journalEntryDao().insert(entry);
-        }
+            for (JournalEntry entry : entries) {
+                entry.setTransactionId(transactionId);
+                db.journalEntryDao().insert(entry);
+            }
+        });
     }
 
     public void updateTransaction(long transactionId, String description, List<JournalEntry> entries, Date date) {
@@ -84,13 +86,15 @@ public class GeneralLedger {
             throw new IllegalArgumentException("Debits and credits do not balance");
         }
 
-        db.transactionDao().update(new Transaction(transactionId, date, description, categoryId, type, status, currency, exchangeRate, originalAmount));
-        db.journalEntryDao().deleteByTransactionId(transactionId);
+        db.runInTransaction(() -> {
+            db.transactionDao().update(new Transaction(transactionId, date, description, categoryId, type, status, currency, exchangeRate, originalAmount));
+            db.journalEntryDao().deleteByTransactionId(transactionId);
 
-        for (JournalEntry entry : entries) {
-            entry.setTransactionId(transactionId);
-            db.journalEntryDao().insert(entry);
-        }
+            for (JournalEntry entry : entries) {
+                entry.setTransactionId(transactionId);
+                db.journalEntryDao().insert(entry);
+            }
+        });
     }
 
     public BigDecimal getBalanceForLedgerAtDate(long ledgerId, Date asOfDate) {

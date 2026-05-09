@@ -7,6 +7,7 @@ import com.tdn.personalaccounting.repository.entity.TransactionType;
 public class TransactionTypeConverter {
     @TypeConverter
     public static TransactionType toTransactionType(String value) {
+        if ("TRANSFER".equals(value)) return TransactionType.FINANCIAL;
         return value == null ? null : TransactionType.valueOf(value);
     }
 

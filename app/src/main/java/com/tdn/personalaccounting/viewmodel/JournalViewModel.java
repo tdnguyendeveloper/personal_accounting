@@ -144,6 +144,13 @@ public class JournalViewModel extends AndroidViewModel {
         updateAutoComparison(period, true);
     }
 
+    public void refresh() {
+        String period = selectedPeriod.getValue();
+        if (period != null) {
+            selectedPeriod.setValue(period);
+        }
+    }
+
     public LiveData<String> getSelectedPeriod() {
         return selectedPeriod;
     }

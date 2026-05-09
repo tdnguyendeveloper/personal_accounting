@@ -51,9 +51,9 @@ public class ProfitLossFragment extends Fragment {
     private JournalViewModel journalViewModel;
     private SettingsViewModel settingsViewModel;
     private PieChart incomePieChart, expensesPieChart;
-    private TextView totalNetIncomeValue, savingsRatioValue, savingsRatioDescription, selectedPeriodText, comparisonPeriodText, netIncomeTrendText;
+    private TextView totalNetIncomeValue, savingsRatioValue, savingsRatioDescription, selectedPeriodText, comparisonPeriodText, netIncomeTrendText, savingsRatioLabel;
     private ImageView netIncomeTrendIcon, btnResetComparison;
-    private View netIncomeTrendCard;
+    private View netIncomeTrendCard, savingsRatioCard;
     private LinearLayout incomeLegend, expensesLegend, detailsContainer;
 
     @Nullable
@@ -74,6 +74,13 @@ public class ProfitLossFragment extends Fragment {
         setupObservers();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (viewModel != null) viewModel.refresh();
+        if (journalViewModel != null) journalViewModel.refresh();
+    }
+
     private void initViews(View view) {
         totalNetIncomeValue = view.findViewById(R.id.total_net_income_value);
         netIncomeTrendText = view.findViewById(R.id.net_income_trend_text);
@@ -87,6 +94,8 @@ public class ProfitLossFragment extends Fragment {
 
         savingsRatioValue = view.findViewById(R.id.savings_ratio_value);
         savingsRatioDescription = view.findViewById(R.id.savings_ratio_description);
+        savingsRatioCard = view.findViewById(R.id.savings_ratio_card);
+        savingsRatioLabel = view.findViewById(R.id.savings_ratio_label);
 
         detailsContainer = view.findViewById(R.id.pl_details_container);
 
@@ -163,11 +172,35 @@ public class ProfitLossFragment extends Fragment {
 
                 if (data.income.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal ratio = data.netProfit.multiply(new BigDecimal(100)).divide(data.income, 1, RoundingMode.HALF_UP);
-                    savingsRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", ratio.floatValue()));
-                    savingsRatioDescription.setText(ratio.floatValue() > 20 ? getString(R.string.msg_savings_healthy) : getString(R.string.msg_savings_low));
+                    float ratioVal = ratio.floatValue();
+                    savingsRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", ratioVal));
+
+                    int color;
+                    if (ratioVal > 20) {
+                        color = ContextCompat.getColor(requireContext(), R.color.color_income);
+                        savingsRatioDescription.setText(R.string.msg_savings_healthy);
+                    } else if (ratioVal > 0) {
+                        color = ContextCompat.getColor(requireContext(), R.color.secondary);
+                        savingsRatioDescription.setText(R.string.msg_savings_low);
+                    } else {
+                        color = ContextCompat.getColor(requireContext(), R.color.color_expenses);
+                        savingsRatioDescription.setText(R.string.msg_savings_low);
+                    }
+                    if (savingsRatioCard instanceof MaterialCardView) {
+                        ((MaterialCardView) savingsRatioCard).setCardBackgroundColor(ColorStateList.valueOf(color));
+                    }
+                    savingsRatioValue.setTextColor(Color.WHITE);
+                    savingsRatioDescription.setTextColor(Color.WHITE);
+                    if (savingsRatioLabel != null) savingsRatioLabel.setTextColor(Color.WHITE);
                 } else {
                     savingsRatioValue.setText("0.0%");
+                    if (savingsRatioCard instanceof MaterialCardView) {
+                        ((MaterialCardView) savingsRatioCard).setCardBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.surface_container_highest)));
+                    }
+                    savingsRatioValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_gray));
                     savingsRatioDescription.setText(R.string.msg_no_income_recorded);
+                    savingsRatioDescription.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_gray));
+                    if (savingsRatioLabel != null) savingsRatioLabel.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_gray));
                 }
 
                 updateTrendUI();

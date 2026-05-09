@@ -37,7 +37,7 @@ public class ManageCategoriesActivity extends BaseActivity {
             tab.setText(switch (group) {
                 case INCOME -> R.string.incomes;
                 case EXPENSE -> R.string.expenses_label;
-                case TRANSFER -> R.string.type_transfer;
+                case FINANCIAL -> R.string.type_financial;
             });
         }).attach();
 
@@ -48,7 +48,7 @@ public class ManageCategoriesActivity extends BaseActivity {
 
             Category.CategoryType defaultType = switch (currentGroup) {
                 case INCOME -> Category.CategoryType.INCOME;
-                case TRANSFER -> Category.CategoryType.TRANSFER;
+                case FINANCIAL -> Category.CategoryType.FINANCIAL;
                 case EXPENSE -> Category.CategoryType.EXPENSE;
             };
 

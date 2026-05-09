@@ -60,7 +60,9 @@ public class SelectCategoryAdapter extends ListAdapter<CategoryWithTranslation, 
         CategoryWithTranslation cwt = getItem(position);
         boolean isSelected = cwt.category.getId() == selectedCategoryId;
 
-        holder.name.setText(cwt.translatedName);
+        String displayName = (cwt.translatedName != null && !cwt.translatedName.isEmpty()) 
+                ? cwt.translatedName : cwt.category.getName();
+        holder.name.setText(displayName);
         
         int typeColor = ThemeUtils.getThemeColorForCategory(context, cwt.category.getType());
         int onPrimary = ContextCompat.getColor(context, R.color.white);

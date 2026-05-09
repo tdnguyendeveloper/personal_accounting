@@ -105,12 +105,12 @@ public class LedgerDataHelper {
         CategoryDao categoryDao = db.categoryDao();
         if (categoryDao.count() > 0) return;
 
-        String[] names = {"Household", "Food & Drinks", "Transport", "Personal", "Income", "Transfer"};
+        String[] names = {"Household", "Food & Drinks", "Transport", "Personal", "Income", "Financial"};
         String[] icons = {"ic_home", "ic_restaurant", "ic_directions_car", "ic_account_circle", "ic_trending_up", "ic_compare_arrows"};
 
         String[] colors = {colorToHex(context, R.color.color_income), colorToHex(context, R.color.color_assets), colorToHex(context, R.color.color_liabilities), colorToHex(context, R.color.color_expenses), colorToHex(context, R.color.color_income), colorToHex(context, R.color.color_liabilities)};
 
-        Category.CategoryType[] types = {Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.INCOME, Category.CategoryType.TRANSFER};
+        Category.CategoryType[] types = {Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.EXPENSE, Category.CategoryType.INCOME, Category.CategoryType.FINANCIAL};
 
         for (int i = 0; i < names.length; i++) {
             long id = categoryDao.insert(new Category(names[i], icons[i], colors[i], types[i]));

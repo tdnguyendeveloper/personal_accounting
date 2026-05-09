@@ -38,6 +38,7 @@
             <!-- Topics -->
             <include layout="@layout/item_guide_section" android:id="@+id/section_double_entry" />
             <include layout="@layout/item_guide_section" android:id="@+id/section_overview" />
+            <include layout="@layout/item_guide_section" android:id="@+id/section_analysis" />
             <include layout="@layout/item_guide_section" android:id="@+id/section_transactions" />
             <include layout="@layout/item_guide_section" android:id="@+id/section_ledgers" />
             <include layout="@layout/item_guide_section" android:id="@+id/section_categories" />

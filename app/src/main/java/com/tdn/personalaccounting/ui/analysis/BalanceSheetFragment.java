@@ -53,9 +53,9 @@ public class BalanceSheetFragment extends Fragment {
     private SettingsViewModel mSettingsViewModel;
     private PieChart mAssetsPieChart, mLiabilitiesPieChart;
     private LinearLayout mAssetsLegend, mLiabilitiesLegend, mDetailsContainer;
-    private TextView mTotalNetWorthValue, mNetWorthTrendText, mRatioValue, mRatioDescription, mSelectedPeriodText, mComparisonPeriodText;
+    private TextView mTotalNetWorthValue, mNetWorthTrendText, mRatioValue, mRatioDescription, mSelectedPeriodText, mComparisonPeriodText, mRatioLabel;
     private ImageView mNetWorthTrendIcon, mBtnResetComparison;
-    private View mNetWorthTrendCard;
+    private View mNetWorthTrendCard, mRatioCard;
 
     @Nullable
     @Override
@@ -75,6 +75,13 @@ public class BalanceSheetFragment extends Fragment {
         setupObservers();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (mViewModel != null) mViewModel.refresh();
+        if (mJournalViewModel != null) mJournalViewModel.refresh();
+    }
+
     private void initViews(View view) {
         mTotalNetWorthValue = view.findViewById(R.id.total_net_worth_value);
         mNetWorthTrendText = view.findViewById(R.id.net_worth_trend_text);
@@ -88,6 +95,8 @@ public class BalanceSheetFragment extends Fragment {
 
         mRatioValue = view.findViewById(R.id.debt_to_asset_ratio_value);
         mRatioDescription = view.findViewById(R.id.ratio_description);
+        mRatioCard = view.findViewById(R.id.ratio_card);
+        mRatioLabel = view.findViewById(R.id.debt_to_assets_label);
 
         mDetailsContainer = view.findViewById(R.id.balance_sheet_details_container);
 
@@ -187,7 +196,24 @@ public class BalanceSheetFragment extends Fragment {
             if (ratio != null) {
                 float percent = ratio.multiply(new BigDecimal(100)).floatValue();
                 mRatioValue.setText(String.format(Locale.getDefault(), "%.1f%%", percent));
-                mRatioDescription.setText(percent < 40 ? getString(R.string.msg_ratio_healthy) : getString(R.string.msg_ratio_elevated));
+
+                int color;
+                if (percent < 40) {
+                    color = ContextCompat.getColor(requireContext(), R.color.color_income); // Healthy
+                    mRatioDescription.setText(R.string.msg_ratio_healthy);
+                } else if (percent < 70) {
+                    color = ContextCompat.getColor(requireContext(), R.color.secondary); // Caution
+                    mRatioDescription.setText(R.string.msg_ratio_elevated);
+                } else {
+                    color = ContextCompat.getColor(requireContext(), R.color.color_expenses); // Warning
+                    mRatioDescription.setText(R.string.msg_ratio_elevated);
+                }
+                if (mRatioCard instanceof MaterialCardView) {
+                    ((MaterialCardView) mRatioCard).setCardBackgroundColor(ColorStateList.valueOf(color));
+                }
+                mRatioValue.setTextColor(Color.WHITE);
+                mRatioDescription.setTextColor(Color.WHITE);
+                if (mRatioLabel != null) mRatioLabel.setTextColor(Color.WHITE);
             }
         });
 
@@ -217,13 +243,8 @@ public class BalanceSheetFragment extends Fragment {
                 String asOfDate = new java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()).format(end);
                 mComparisonPeriodText.setText(getString(R.string.as_of, asOfDate));
 
-                // Only explicitly set snapshot date if it's manual, 
-                // otherwise BalanceSheetViewModel handles the default
-                if (period != null && Boolean.TRUE.equals(mJournalViewModel.getIsComparisonManual().getValue())) {
-                    mViewModel.setComparisonSnapshotDate(end);
-                } else {
-                    mViewModel.setComparisonSnapshotDate(null);
-                }
+                // Always set comparison snapshot date if a period is available to ensure trend calculation
+                mViewModel.setComparisonSnapshotDate(end);
             }
         });
 

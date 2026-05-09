@@ -21,14 +21,14 @@ public class TransactionDataHelper {
         cal.set(Calendar.DAY_OF_MONTH, 1);
         Date openingDate = cal.getTime();
 
-        addSimpleTransaction(generalLedger, "Initial Cash", ids.cashWallet, ids.ownerFund, new BigDecimal("100"), openingDate, ids.categoryIds.get("Transfer"), TransactionType.TRANSFER);
-        addSimpleTransaction(generalLedger, "Initial Checking Balance", ids.checking, ids.ownerFund, new BigDecimal("5000"), openingDate, ids.categoryIds.get("Transfer"), TransactionType.TRANSFER);
-        addSimpleTransaction(generalLedger, "Initial Savings Balance", ids.savings, ids.ownerFund, new BigDecimal("10000"), openingDate, ids.categoryIds.get("Transfer"), TransactionType.TRANSFER);
+        addSimpleTransaction(generalLedger, "Initial Cash", ids.cashWallet, ids.ownerFund, new BigDecimal("100"), openingDate, ids.categoryIds.get("Financial"), TransactionType.FINANCIAL);
+        addSimpleTransaction(generalLedger, "Initial Checking Balance", ids.checking, ids.ownerFund, new BigDecimal("5000"), openingDate, ids.categoryIds.get("Financial"), TransactionType.FINANCIAL);
+        addSimpleTransaction(generalLedger, "Initial Savings Balance", ids.savings, ids.ownerFund, new BigDecimal("10000"), openingDate, ids.categoryIds.get("Financial"), TransactionType.FINANCIAL);
 
         ArrayList<JournalEntry> loanInit = new ArrayList<>();
         loanInit.add(new JournalEntry(ids.ownerFund, 0, JournalEntry.EntryType.DEBIT, new BigDecimal("15000")));
         loanInit.add(new JournalEntry(ids.studentLoan, 0, JournalEntry.EntryType.CREDIT, new BigDecimal("15000")));
-        generalLedger.addTransaction("Initial Loan Balance", loanInit, openingDate, ids.categoryIds.get("Transfer"), TransactionType.TRANSFER);
+        generalLedger.addTransaction("Initial Loan Balance", loanInit, openingDate, ids.categoryIds.get("Financial"), TransactionType.FINANCIAL);
 
         // --- 2. Recurring Transactions for the Last 24 Months ---
         for (int i = 0; i < 24; i++) {
@@ -45,7 +45,7 @@ public class TransactionDataHelper {
 
             // ATM Withdrawal on the 5th
             mCal.set(Calendar.DAY_OF_MONTH, 5);
-            addSimpleTransaction(generalLedger, "ATM Withdrawal", ids.cashWallet, ids.checking, new BigDecimal("300"), mCal.getTime(), ids.categoryIds.get("Transfer"), TransactionType.TRANSFER);
+            addSimpleTransaction(generalLedger, "ATM Withdrawal", ids.cashWallet, ids.checking, new BigDecimal("300"), mCal.getTime(), ids.categoryIds.get("Financial"), TransactionType.FINANCIAL);
 
             // Insurance on the 10th
             mCal.set(Calendar.DAY_OF_MONTH, 10);
@@ -96,13 +96,13 @@ public class TransactionDataHelper {
         addSimpleTransaction(generalLedger, "Coffee", ids.dining, ids.cashWallet, new BigDecimal("5.50"), new Date(), ids.categoryIds.get("Food & Drinks"), TransactionType.EXPENSE);
         addSimpleTransaction(generalLedger, "Dinner Out", ids.dining, ids.checking, new BigDecimal("85"), new Date(), ids.categoryIds.get("Food & Drinks"), TransactionType.EXPENSE);
 
-        // --- 6. Transfers & Debt Payments ---
+        // --- 6. Financial Transfers & Debt Payments ---
         rCal = Calendar.getInstance();
         rCal.add(Calendar.DAY_OF_YEAR, -15);
-        addSimpleTransaction(generalLedger, "Savings Transfer", ids.savings, ids.checking, new BigDecimal("500"), rCal.getTime(), ids.categoryIds.get("Transfer"), TransactionType.TRANSFER);
+        addSimpleTransaction(generalLedger, "Savings Transfer", ids.savings, ids.checking, new BigDecimal("500"), rCal.getTime(), ids.categoryIds.get("Financial"), TransactionType.FINANCIAL);
 
         rCal.add(Calendar.DAY_OF_YEAR, -10);
-        addSimpleTransaction(generalLedger, "Loan Repayment", ids.studentLoan, ids.checking, new BigDecimal("300"), rCal.getTime(), ids.categoryIds.get("Transfer"), TransactionType.TRANSFER);
+        addSimpleTransaction(generalLedger, "Loan Repayment", ids.studentLoan, ids.checking, new BigDecimal("300"), rCal.getTime(), ids.categoryIds.get("Financial"), TransactionType.FINANCIAL);
     }
 
     private static void addSimpleTransaction(GeneralLedger gl, String desc, long debitLedger, long creditLedger, BigDecimal amount, Date date, Long categoryId, TransactionType type) {

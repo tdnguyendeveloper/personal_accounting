@@ -132,6 +132,13 @@ public class GeneralLedgerSummaryViewModel extends AndroidViewModel {
         selectedPeriod.setValue(p);
     }
 
+    public void refresh() {
+        String p = selectedPeriod.getValue();
+        if (p != null) {
+            selectedPeriod.setValue(p);
+        }
+    }
+
     public LiveData<List<LedgerWithTranslation>> getAllLedgers() {
         return allLedgers;
     }

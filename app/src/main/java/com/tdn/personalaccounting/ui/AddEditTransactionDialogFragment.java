@@ -150,8 +150,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             if (isChecked) {
                 if (checkedId == R.id.btn_type_expense) currentType = TransactionType.EXPENSE;
                 else if (checkedId == R.id.btn_type_income) currentType = TransactionType.INCOME;
-                else if (checkedId == R.id.btn_type_transfer)
-                    currentType = TransactionType.TRANSFER;
+                else if (checkedId == R.id.btn_type_financial)
+                    currentType = TransactionType.FINANCIAL;
                 viewModel.setTransactionType(currentType);
                 updateTypeUI();
                 updateConfirmButtonState();
@@ -202,14 +202,14 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
     }
 
     private void updateTypeUI() {
-        if (currentType == TransactionType.TRANSFER) {
+        if (currentType == TransactionType.FINANCIAL) {
             creditLedgerLabel.setText(getString(R.string.label_from_ledger));
-            debitLedgerLabel.setText(getString(R.string.label_to_asset_liab_ledger));
+            debitLedgerLabel.setText(getString(R.string.label_to_ledger));
         } else if (currentType == TransactionType.INCOME) {
             creditLedgerLabel.setText(getString(R.string.label_from_income_source));
             debitLedgerLabel.setText(getString(R.string.label_to_asset_ledger));
         } else {
-            creditLedgerLabel.setText(getString(R.string.label_from_asset_liab_ledger));
+            creditLedgerLabel.setText(getString(R.string.label_from_ledger));
             debitLedgerLabel.setText(getString(R.string.label_to_expense_category));
         }
     }
@@ -283,11 +283,33 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             }
         });
 
+        viewModel.getValidationError().observe(getViewLifecycleOwner(), error -> {
+            if (error != null) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show();
+            }
+        });
+
         viewModel.getTransactionSaved().observe(getViewLifecycleOwner(), saved -> {
             if (saved) {
+                // Refresh all activity-scoped ViewModels to ensure global UI consistency
+                ViewModelProvider activityProvider = new ViewModelProvider(requireActivity());
+                try { activityProvider.get(com.tdn.personalaccounting.viewmodel.JournalViewModel.class).refresh(); } catch (Exception ignored) {}
+                try { activityProvider.get(com.tdn.personalaccounting.viewmodel.BalanceSheetViewModel.class).refresh(); } catch (Exception ignored) {}
+                try { activityProvider.get(com.tdn.personalaccounting.viewmodel.ProfitLossViewModel.class).refresh(); } catch (Exception ignored) {}
+                try { activityProvider.get(com.tdn.personalaccounting.viewmodel.GeneralLedgerSummaryViewModel.class).refresh(); } catch (Exception ignored) {}
+
+                hideKeyboard();
                 dismiss();
             }
         });
+    }
+
+    private void hideKeyboard() {
+        View view = getDialog() != null ? getDialog().getCurrentFocus() : null;
+        if (view != null) {
+            android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager) requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
     }
 
     private void updateDebitLedgerUI(LedgerWithTranslation awt) {
@@ -299,6 +321,11 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             debitIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, color));
             debitIcon.setImageTintList(ColorStateList.valueOf(color));
             debitIconContainer.setCardBackgroundColor(ChartColorUtils.getAlphaColor(color, 0.15f));
+        } else {
+            debitLedgerName.setText(R.string.choose_ledger);
+            debitIcon.setImageResource(R.drawable.ic_payments);
+            debitIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text_gray)));
+            debitIconContainer.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.surface_container_low));
         }
     }
 
@@ -311,6 +338,11 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             creditIcon.setImageDrawable(IconUtils.getLedgerIcon(requireContext(), svgPath, resId, color));
             creditIcon.setImageTintList(ColorStateList.valueOf(color));
             creditIconContainer.setCardBackgroundColor(ChartColorUtils.getAlphaColor(color, 0.15f));
+        } else {
+            creditLedgerName.setText(R.string.choose_ledger);
+            creditIcon.setImageResource(R.drawable.ic_payments);
+            creditIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text_gray)));
+            creditIconContainer.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.surface_container_low));
         }
     }
 
@@ -361,11 +393,11 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
             } else {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.INCOME};
             }
-        } else if (currentType == TransactionType.TRANSFER) {
+        } else if (currentType == TransactionType.FINANCIAL) {
             if (isDebit) {
                 filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET, Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY};
             } else {
-                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET};
+                filterTypes = new Ledger.LedgerType[]{Ledger.LedgerType.CURRENT_ASSET, Ledger.LedgerType.FIX_ASSET, Ledger.LedgerType.CURRENT_LIABILITY, Ledger.LedgerType.LONG_TERM_LIABILITY};
             }
         }
 
@@ -471,8 +503,8 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
                     currentType = t.transaction.getType();
                     int checkedId = R.id.btn_type_expense;
                     if (currentType == TransactionType.INCOME) checkedId = R.id.btn_type_income;
-                    else if (currentType == TransactionType.TRANSFER)
-                        checkedId = R.id.btn_type_transfer;
+                    else if (currentType == TransactionType.FINANCIAL)
+                        checkedId = R.id.btn_type_financial;
                     typeToggle.check(checkedId);
                     viewModel.setTransactionType(currentType);
                 }

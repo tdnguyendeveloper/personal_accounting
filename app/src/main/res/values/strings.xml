@@ -185,20 +185,20 @@
     <string name="edit_transaction">Edit Transaction</string>
     <string name="type_expense">Expense</string>
     <string name="type_income">Income</string>
-    <string name="type_transfer">Transfer</string>
+    <string name="type_financial">Financial</string>
     <string name="enter_amount">ENTER AMOUNT</string>
-    <string name="debit_account_caps">DEBIT ACCOUNT</string>
-    <string name="credit_account_caps">CREDIT ACCOUNT</string>
+    <string name="debit_account_caps">DEBIT LEDGER</string>
+    <string name="credit_account_caps">CREDIT LEDGER</string>
     <string name="choose_category">Choose Category</string>
     <string name="optional_note">OPTIONAL NOTE</string>
     <string name="note_hint">What was this for?</string>
-    <string name="label_from_ledger">FROM ACCOUNT</string>
-    <string name="label_to_account">TO ACCOUNT</string>
-    <string name="label_from_income_source">FROM (INCOME SOURCE)</string>
-    <string name="label_to_asset_ledger">TO (ASSET ACCOUNT)</string>
-    <string name="label_from_asset_liab_ledger">FROM (ASSET / LIAB ACCOUNT)</string>
-    <string name="label_to_asset_liab_ledger">TO (ASSET / LIAB ACCOUNT)</string>
-    <string name="label_to_expense_category">TO (EXPENSE CATEGORY)</string>
+    <string name="label_from_ledger">FROM LEDGER</string>
+    <string name="label_to_ledger">TO LEDGER</string>
+    <string name="label_from_income_source">FROM (INCOME LEDGER)</string>
+    <string name="label_to_asset_ledger">TO (ASSET LEDGER)</string>
+    <string name="label_from_asset_liab_ledger">FROM (ASSET / LIAB LEDGER)</string>
+    <string name="label_to_asset_liab_ledger">TO (ASSET / LIAB LEDGER)</string>
+    <string name="label_to_expense_category">TO (EXPENSE LEDGER)</string>
     <string name="transaction_saved">Transaction saved</string>
     <string name="error_saving_transaction">Error saving transaction</string>
     <string name="please_fill_all_fields">Please fill all fields</string>
@@ -331,7 +331,7 @@
     <string name="guide_desc_overview">The Dashboard is your financial "Front Page." It prioritizes your <b>Net Worth</b> and <b>Monthly Flow</b> (Income vs Expenses). \n\nLook for <b>Trends</b>—small indicators showing your performance compared to the previous month or quarter. The progress bars visually represent your capital allocation, helping you see if you are building wealth or accumulating debt.</string>
 
     <string name="guide_topic_transactions">Recording Activity</string>
-    <string name="guide_desc_transactions">To add a transaction, tap the floating <b>+</b> button. \n\n1. Select the <b>Type</b> (Income, Expense, or Transfer).\n2. Enter the <b>Amount</b>.\n3. Choose the <b>Credit Account</b> (Source) and <b>Debit Account</b> (Destination).\n4. Assign a <b>Category</b> for granular reporting.\n\nTransactions are instantly reflected across all summaries and reports.</string>
+    <string name="guide_desc_transactions">To add a transaction, tap the floating <b>+</b> button. \n\n1. Select the <b>Type</b> (Income, Expense, or Financial).\n2. Enter the <b>Amount</b>.\n3. Choose the <b>Credit Ledger</b> (Source) and <b>Debit Ledger</b> (Destination).\n4. Assign a <b>Category</b> for granular reporting.\n\nTransactions are instantly reflected across all summaries and reports.</string>
 
     <string name="guide_topic_ledgers">The Chart of Accounts (Ledgers)</string>
     <string name="guide_desc_ledgers">Ledgers are the building blocks of your system. You can manage them in <b>Settings > Manage Ledgers</b>. \n\n• <b>Assets:</b> What you own (Cash, Bank, Property).\n• <b>Liabilities:</b> What you owe (Credit Cards, Loans).\n• <b>Equity:</b> Your initial capital or owner funds.\n\nGive each ledger a meaningful name and icon to keep your records organized.</string>
@@ -343,7 +343,7 @@
     <string name="guide_desc_analysis">Go beyond simple tracking with our Analysis suite. \n\n• <b>Balance Sheet:</b> Review your liquidity and solvency through real-time Asset and Liability distributions. \n• <b>Net Income:</b> Analyze your profitability and savings ratio over any selected period.\n\nUse the <b>Smart Comparison</b> feature to benchmark your performance against previous months or quarters.</string>
 
     <string name="guide_topic_profiles">Multiple Profiles</string>
-    <string name="guide_desc_profiles">Personal Accounting supports <b>Multiple Profiles</b>. This allows you to maintain separate ledgers for personal, business, or family finances within the same app. \n\nEach profile has its own independent database, settings, and currency. Switch between them by tapping your profile avatar in Settings or on the Overview screen.</string>
+    <string name="guide_desc_profiles">Personal Accounting supports <b>Multiple Profiles</b>. This allows you to maintain separate ledgers for personal, business, or family finances within the same app. \n\nEach profile has its own independent database, settings, and currency. Manage them in <b>Settings > Manage Profiles</b> to add, edit, or delete accounting environments. Switch between them by tapping your profile avatar in Settings or on the Overview screen.</string>
 
     <string name="guide_topic_backup">Data Sovereignty (Backup)</string>
     <string name="guide_desc_backup">Your data is your own. We offer two ways to protect it:\n\n• <b>Local Backup:</b> Save snapshots directly to your device storage.\n• <b>Cloud Sync:</b> Securely upload encrypted backups to your <b>Google Drive</b>. \n\nWe recommend enabling Cloud Sync to ensure you can recover your data if you switch devices.</string>
@@ -399,6 +399,7 @@
     <string name="action_sync_retry">Sync &amp; Retry</string>
     <string name="msg_syncing_wait">Syncing… Please wait a moment and try again.</string>
     <string name="msg_currency_updated">Display currency updated.</string>
+    <string name="msg_insufficient_balance">Insufficient balance in source ledger</string>
 
     <!-- Formatting & Dynamic -->
     <string name="as_of">As of %s</string>

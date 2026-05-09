@@ -68,7 +68,7 @@ public class CategoryAdapter extends ListAdapter<CategoryWithTranslation, Catego
             case INCOME:
                 colorRes = R.color.color_income;
                 break;
-            case TRANSFER:
+            case FINANCIAL:
                 colorRes = R.color.color_assets;
                 break;
             case EXPENSE:

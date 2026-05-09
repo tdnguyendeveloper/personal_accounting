@@ -60,6 +60,15 @@ public class TransactionListFragment extends Fragment {
         setupObservers();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (journalViewModel != null) {
+            journalViewModel.refresh();
+        }
+        loadData();
+    }
+
     private void initViews(View view) {
         totalInflowValue = view.findViewById(R.id.total_inflow_value);
         totalOutflowValue = view.findViewById(R.id.total_outflow_value);
@@ -202,7 +211,17 @@ public class TransactionListFragment extends Fragment {
                 Object item = adapter.getItemAt(position);
                 if (item instanceof TransactionWithJournalEntries) {
                     TransactionWithJournalEntries transaction = (TransactionWithJournalEntries) item;
-                    new AlertDialog.Builder(requireContext()).setTitle(R.string.delete_transaction_title).setMessage(R.string.delete_transaction_message).setPositiveButton(R.string.yes, (dialog, which) -> CompletableFuture.runAsync(() -> DatabaseClient.getInstance(requireContext()).getAppDatabase().transactionDao().delete(transaction.transaction))).setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position)).show();
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.delete_transaction_title)
+                            .setMessage(R.string.delete_transaction_message)
+                            .setPositiveButton(R.string.yes, (dialog, which) -> CompletableFuture.runAsync(() -> {
+                                DatabaseClient.getInstance(requireContext()).getAppDatabase().transactionDao().delete(transaction.transaction);
+                                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                                    if (journalViewModel != null) journalViewModel.refresh();
+                                });
+                            }))
+                            .setNegativeButton(R.string.no, (dialog, which) -> adapter.notifyItemChanged(position))
+                            .show();
                 }
             }
         });
