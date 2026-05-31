@@ -17,6 +17,9 @@ public interface LedgerIconDao {
     @Query("SELECT * FROM ledger_icons WHERE id = :id")
     LedgerIcon getById(long id);
 
+    @Query("SELECT * FROM ledger_icons WHERE name = :name")
+    LedgerIcon getByName(String name);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insert(LedgerIcon icon);
 

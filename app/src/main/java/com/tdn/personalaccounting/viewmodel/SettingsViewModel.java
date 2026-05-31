@@ -73,7 +73,7 @@ public class SettingsViewModel extends AndroidViewModel {
         }
         mFunctionalCurrency.setValue(functionalCurrency);
 
-        String currentProfile = mGlobalPrefs.getString(Constants.CURRENT_PROFILE_KEY, "Default");
+        String currentProfile = mGlobalPrefs.getString(Constants.CURRENT_PROFILE_KEY, Constants.DEFAULT_PROFILE_NAME);
         mCurrentProfile.setValue(currentProfile);
 
         mProfilePrefs = getApplication().getSharedPreferences(Constants.getProfilePrefsName(currentProfile), Context.MODE_PRIVATE);
@@ -84,7 +84,8 @@ public class SettingsViewModel extends AndroidViewModel {
         mLocalUri.setValue(mProfilePrefs.getString(Constants.LOCAL_STORAGE_URI, null));
 
         mProfileIcon.setValue(mProfilePrefs.getString(Constants.PROFILE_ICON_KEY, "ic_account_circle"));
-        mProfileDescription.setValue(mProfilePrefs.getString(Constants.PROFILE_DESC_KEY, "New Accounting Profile"));
+        mProfileDescription.setValue(mProfilePrefs.getString(Constants.PROFILE_DESC_KEY, 
+                Constants.DEFAULT_PROFILE_NAME.equals(currentProfile) ? "Example Accounting Profile" : "New Accounting Profile"));
 
         loadExchangeRates();
 
@@ -92,7 +93,17 @@ public class SettingsViewModel extends AndroidViewModel {
         mReportingContext.setValue(new ReportingContext(defaultCurrency, BigDecimal.ONE));
         updateReportingRate(defaultCurrency);
 
-        Set<String> profilesSet = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList("Default")));
+        Set<String> profilesSet = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, null);
+        if (profilesSet == null) {
+            profilesSet = new HashSet<>(Arrays.asList(Constants.DEFAULT_PROFILE_NAME));
+            mGlobalPrefs.edit().putStringSet(Constants.PROFILES_LIST_KEY, profilesSet).apply();
+        } else if (profilesSet.size() == 1 && profilesSet.contains("Default")) {
+            // One-time migration from legacy "Default" to "Example"
+            profilesSet = new HashSet<>(Arrays.asList(Constants.DEFAULT_PROFILE_NAME));
+            mGlobalPrefs.edit().putStringSet(Constants.PROFILES_LIST_KEY, profilesSet)
+                    .putString(Constants.CURRENT_PROFILE_KEY, Constants.DEFAULT_PROFILE_NAME)
+                    .apply();
+        }
         mProfiles.setValue(new ArrayList<>(profilesSet));
     }
 
@@ -296,7 +307,7 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public void updateProfileInfo(String oldName, String name, String icon, String description) {
         if (!oldName.equals(name)) {
-            Set<String> currentProfiles = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList("Default")));
+            Set<String> currentProfiles = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList(Constants.DEFAULT_PROFILE_NAME)));
             Set<String> newProfilesSet = new HashSet<>(currentProfiles);
             newProfilesSet.remove(oldName);
             newProfilesSet.add(name);
@@ -337,7 +348,7 @@ public class SettingsViewModel extends AndroidViewModel {
     public void deleteProfile(String profileName) {
         if (profileName.equals(mCurrentProfile.getValue())) return;
 
-        Set<String> currentProfiles = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList("Default")));
+        Set<String> currentProfiles = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList(Constants.DEFAULT_PROFILE_NAME)));
         if (currentProfiles.size() <= 1) return;
 
         Set<String> newProfilesSet = new HashSet<>(currentProfiles);
@@ -361,9 +372,13 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public boolean addProfile(String profileName, String description, String icon) {
+        return addProfile(profileName, description, icon, Constants.STRATEGY_DEFAULT, null, null);
+    }
+
+    public boolean addProfile(String profileName, String description, String icon, String strategy, String sourceProfile, Set<String> flags) {
         if (profileName == null || profileName.trim().isEmpty()) return false;
 
-        Set<String> currentProfiles = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList("Default")));
+        Set<String> currentProfiles = mGlobalPrefs.getStringSet(Constants.PROFILES_LIST_KEY, new HashSet<>(Arrays.asList(Constants.DEFAULT_PROFILE_NAME)));
         Set<String> newProfilesSet = new HashSet<>(currentProfiles);
 
         if (newProfilesSet.contains(profileName)) return false;
@@ -372,7 +387,18 @@ public class SettingsViewModel extends AndroidViewModel {
         mGlobalPrefs.edit().putStringSet(Constants.PROFILES_LIST_KEY, newProfilesSet).apply();
 
         SharedPreferences newProfilePrefs = getApplication().getSharedPreferences(Constants.getProfilePrefsName(profileName), Context.MODE_PRIVATE);
-        newProfilePrefs.edit().putString(Constants.PROFILE_DESC_KEY, description != null && !description.isEmpty() ? description : "New Accounting Profile").putString(Constants.PROFILE_ICON_KEY, icon != null ? icon : "ic_account_circle").apply();
+        SharedPreferences.Editor editor = newProfilePrefs.edit();
+        editor.putString(Constants.PROFILE_DESC_KEY, description != null && !description.isEmpty() ? description : "New Accounting Profile");
+        editor.putString(Constants.PROFILE_ICON_KEY, icon != null ? icon : "ic_account_circle");
+
+        editor.putString(Constants.PROFILE_CREATION_STRATEGY, strategy);
+        if (sourceProfile != null) {
+            editor.putString(Constants.SOURCE_PROFILE_FOR_COPY, sourceProfile);
+        }
+        if (flags != null) {
+            editor.putStringSet(Constants.SELECTION_FLAGS, flags);
+        }
+        editor.apply();
 
         mProfiles.setValue(new ArrayList<>(newProfilesSet));
         return true;

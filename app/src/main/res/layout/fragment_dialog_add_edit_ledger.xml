@@ -182,15 +182,8 @@
                 android:letterSpacing="0.05"
                 android:layout_marginBottom="@dimen/spacing_2" />
 
-            <!-- Icon Grid -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/icon_grid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_2"
-                android:background="?attr/cardBackgroundColor"
-                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-                app:spanCount="5" />
+            <!-- Grouped Icon Selection -->
+            <include layout="@layout/layout_icon_selection" android:id="@+id/icon_selection_view" />
 
             <!-- Actions -->
             <LinearLayout

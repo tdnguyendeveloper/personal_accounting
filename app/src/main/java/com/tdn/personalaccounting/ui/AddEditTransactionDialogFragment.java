@@ -43,7 +43,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class AddEditTransactionDialogFragment extends DialogFragment {
@@ -446,17 +445,7 @@ public class AddEditTransactionDialogFragment extends DialogFragment {
         long currentId = current != null ? current.category.getId() : -1;
 
         SelectCategoryBottomSheet bottomSheet = SelectCategoryBottomSheet.newInstance(categories, currentId);
-        bottomSheet.setListener(new SelectCategoryBottomSheet.OnCategorySelectedListener() {
-            @Override
-            public void onCategorySelected(CategoryWithTranslation category) {
-                viewModel.selectCategory(category);
-            }
-
-            @Override
-            public void onAddCategoryRequested(String name, String iconResName, Map<String, String> translations) {
-                viewModel.addNewCategory(name, iconResName, com.tdn.personalaccounting.util.Constants.DEFAULT_CATEGORY_COLOR, translations);
-            }
-        });
+        bottomSheet.setListener(category -> viewModel.selectCategory(category));
         bottomSheet.show(getChildFragmentManager(), "SELECT_CATEGORY");
     }
 

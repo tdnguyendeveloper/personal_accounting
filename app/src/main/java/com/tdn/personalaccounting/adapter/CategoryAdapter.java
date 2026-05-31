@@ -7,7 +7,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -15,6 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.model.CategoryWithTranslation;
 import com.tdn.personalaccounting.repository.entity.Category;
+import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.ThemeUtils;
 
 import java.util.Objects;
 
@@ -43,40 +44,12 @@ public class CategoryAdapter extends ListAdapter<CategoryWithTranslation, Catego
         CategoryWithTranslation cwt = getItem(position);
         holder.nameTextView.setText(cwt.translatedName != null ? cwt.translatedName : cwt.category.getName());
 
-        int themeColor = getThemeColorForCategory(holder.itemView.getContext(), cwt.category.getType());
+        int themeColor = ThemeUtils.getThemeColorForCategory(holder.itemView.getContext(), cwt.category.getType());
         holder.accentBar.setBackgroundColor(themeColor);
 
-        // For categories, iconResName might be a string reference
-        int resId = 0;
-        if (cwt.category.getIconResName() != null) {
-            resId = holder.itemView.getContext().getResources().getIdentifier(cwt.category.getIconResName(), "drawable", holder.itemView.getContext().getPackageName());
-        }
-        if (resId == 0) resId = R.drawable.ic_assessment_black_24dp;
-
-        holder.iconView.setImageResource(resId);
-        holder.iconView.setColorFilter(themeColor);
+        holder.iconView.setImageDrawable(IconUtils.getNamedIcon(holder.itemView.getContext(), cwt.category.getIconResName(), themeColor));
 
         holder.itemView.setOnClickListener(v -> listener.onCategoryClick(cwt));
-    }
-
-    private int getThemeColorForCategory(android.content.Context context, Category.CategoryType type) {
-        int colorRes;
-        if (type == null) {
-            return ContextCompat.getColor(context, R.color.primary);
-        }
-        switch (type) {
-            case INCOME:
-                colorRes = R.color.color_income;
-                break;
-            case FINANCIAL:
-                colorRes = R.color.color_assets;
-                break;
-            case EXPENSE:
-            default:
-                colorRes = R.color.color_expenses;
-                break;
-        }
-        return ContextCompat.getColor(context, colorRes);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

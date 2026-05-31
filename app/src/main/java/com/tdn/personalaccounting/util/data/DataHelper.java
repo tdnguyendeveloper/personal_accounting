@@ -9,6 +9,7 @@ import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.GeneralLedger;
 import com.tdn.personalaccounting.util.Constants;
 
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class DataHelper {
@@ -17,22 +18,28 @@ public class DataHelper {
         CompletableFuture.runAsync(() -> {
             AppDatabase db = DatabaseClient.getInstance(context).getAppDatabase();
             SharedPreferences globalPrefs = context.getSharedPreferences(Constants.GLOBAL_PREFS, Context.MODE_PRIVATE);
-            String currentProfile = globalPrefs.getString(Constants.CURRENT_PROFILE_KEY, "Default");
+            String currentProfile = globalPrefs.getString(Constants.CURRENT_PROFILE_KEY, Constants.DEFAULT_PROFILE_NAME);
+
+            SharedPreferences profilePrefs = context.getSharedPreferences(Constants.getProfilePrefsName(currentProfile), Context.MODE_PRIVATE);
 
             int ledgerCount = db.ledgerDao().count();
             int categoryCount = db.categoryDao().count();
 
-            if (ledgerCount == 0) {
-                // Seed basic structure
-                DefaultLedgerIds ids = LedgerDataHelper.createLedgers(context, db);
+            // If everything is empty, we follow the creation strategy
+            if (ledgerCount == 0 && categoryCount == 0) {
+                String strategy = profilePrefs.getString(Constants.PROFILE_CREATION_STRATEGY, Constants.STRATEGY_DEFAULT);
+                String sourceProfile = profilePrefs.getString(Constants.SOURCE_PROFILE_FOR_COPY, null);
+                Set<String> flags = profilePrefs.getStringSet(Constants.SELECTION_FLAGS, null);
 
-                // Only seed sample transactions for the very first "Default" profile
-                if ("Default".equalsIgnoreCase(currentProfile)) {
+                // For the "Example" profile, we always want default data + transactions if it's fresh
+                if (Constants.DEFAULT_PROFILE_NAME.equalsIgnoreCase(currentProfile)) {
+                    DefaultLedgerIds ids = LedgerDataHelper.createLedgers(context, db);
+                    LedgerDataHelper.seedDefaultCategories(context, db, ids);
                     GeneralLedger generalLedger = new GeneralLedger(db);
                     TransactionDataHelper.createTransactions(generalLedger, ids);
+                } else {
+                    ProfileDataSeeder.seed(context, db, strategy, sourceProfile, flags);
                 }
-            } else if (categoryCount == 0) {
-                LedgerDataHelper.seedDefaultCategories(context, db, null);
             }
         });
     }

@@ -360,6 +360,9 @@
     <string name="label_today">Hôm nay</string>
     <string name="english">Tiếng Anh</string>
     <string name="vietnamese">Tiếng Việt</string>
+    <string name="label_current_display">Tiền tệ hiển thị hiện tại</string>
+    <string name="status_error">Lỗi</string>
+    <string name="status_not_synced">Chưa đồng bộ</string>
     <string name="appearance">Giao diện</string>
     <string name="status_on">BẬT</string>
     <string name="status_off">TẮT</string>
@@ -386,6 +389,30 @@
     <string name="msg_profile_added">Đã thêm hồ sơ \'%s\'!</string>
     <string name="msg_invalid_profile_name">Vui lòng nhập tên hồ sơ hợp lệ</string>
     <string name="msg_profile_exists">Hồ sơ đã tồn tại</string>
+
+    <string name="label_setup_options">Tùy chọn thiết lập</string>
+    <string name="strategy_empty">Tạo hồ sơ trống</string>
+    <string name="strategy_default">Tạo với dữ liệu mặc định</string>
+    <string name="strategy_copy_all">Sao chép tất cả từ hồ sơ hiện có</string>
+    <string name="strategy_selective_copy">Sao chép có chọn lọc từ hồ sơ hiện có</string>
+    <string name="strategy_selective_default">Dữ liệu mặc định có chọn lọc</string>
+    <string name="label_source_profile">Hồ sơ nguồn</string>
+    <string name="flag_ledgers">Sổ cái</string>
+    <string name="flag_categories">Danh mục</string>
+    <string name="flag_currency_rates">Tỷ giá tiền tệ</string>
+    <string name="label_step_1">Bước 1: Thông tin cơ bản</string>
+    <string name="label_step_2">Bước 2: Chiến lược thiết lập</string>
+    <string name="label_step_3">Bước 3: Tinh chỉnh lựa chọn</string>
+    <string name="action_next">Tiếp theo</string>
+    <string name="action_previous">Quay lại</string>
+    <string name="label_select_ledgers">Chọn Sổ cái</string>
+    <string name="label_select_categories">Chọn Danh mục</string>
+    <string name="all_ledgers">Tất cả sổ cái</string>
+    <string name="all_categories">Tất cả danh mục</string>
+    <string name="msg_items_selected">Đã chọn %1$d mục</string>
+    <string name="action_select_all">Chọn tất cả</string>
+    <string name="action_deselect_all">Bỏ chọn tất cả</string>
+
     <string name="msg_loading_ledgers">Đang tải danh sách tài khoản…</string>
     <string name="msg_loading_categories">Đang tải danh sách danh mục…</string>
     <string name="msg_enter_amount">Vui lòng nhập số tiền</string>

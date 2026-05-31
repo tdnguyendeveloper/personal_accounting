@@ -15,6 +15,9 @@ public interface ExchangeRateDao {
     @Query("SELECT * FROM exchange_rates")
     LiveData<List<ExchangeRate>> getAll();
 
+    @Query("SELECT * FROM exchange_rates")
+    List<ExchangeRate> getAllSync();
+
     @Query("SELECT * FROM exchange_rates WHERE currencyCode = :currencyCode")
     ExchangeRate getByCurrency(String currencyCode);
 

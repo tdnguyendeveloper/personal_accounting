@@ -48,10 +48,7 @@ public class IconUtils {
             }
         }
 
-        // Fallback to drawable resource
-        int resId = context.getResources().getIdentifier(iconPath, "drawable", context.getPackageName());
-        imageView.setImageResource(resId != 0 ? resId : R.drawable.ic_account_circle);
-
+        // Fallback to library/drawable icon
         TypedValue typedValue = new TypedValue();
         int color;
         if (context.getTheme().resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typedValue, true)) {
@@ -59,16 +56,30 @@ public class IconUtils {
         } else {
             color = ContextCompat.getColor(context, R.color.primary);
         }
-        imageView.setImageTintList(ColorStateList.valueOf(color));
+
+        imageView.setImageDrawable(getNamedIcon(context, iconPath, color));
     }
 
     public static Drawable getNamedIcon(Context context, String iconName, int color) {
+        String svgPath = null;
         int resId = 0;
+
         if (!TextUtils.isEmpty(iconName)) {
-            resId = context.getResources().getIdentifier(iconName, "drawable", context.getPackageName());
+            // Unify by checking library for SVG path
+            for (LedgerIconLibrary.IconInfo info : LedgerIconLibrary.getAllIcons()) {
+                if (info.name.equals(iconName)) {
+                    svgPath = info.svgPath;
+                    resId = info.resId;
+                    break;
+                }
+            }
+            if (resId == 0) {
+                resId = context.getResources().getIdentifier(iconName, "drawable", context.getPackageName());
+            }
         }
+
         if (resId == 0) resId = R.drawable.ic_assessment_black_24dp;
-        return getLedgerIcon(context, null, resId, color);
+        return getLedgerIcon(context, svgPath, resId, color);
     }
 
     public static Drawable getLedgerIcon(Context context, String svgPathData, int iconResId, Ledger.LedgerType type) {
@@ -122,11 +133,13 @@ public class IconUtils {
             if (path == null || r.isEmpty()) return;
 
             canvas.save();
-            // Standard Material icons use a 24x24 viewport
-            float scaleX = r.width() / 24f;
-            float scaleY = r.height() / 24f;
-            canvas.translate(r.left, r.top);
-            canvas.scale(scaleX, scaleY);
+            // Use uniform scale to avoid distortion
+            float scale = Math.min(r.width() / 24f, r.height() / 24f);
+            float dx = r.left + (r.width() - 24f * scale) / 2f;
+            float dy = r.top + (r.height() - 24f * scale) / 2f;
+            
+            canvas.translate(dx, dy);
+            canvas.scale(scale, scale);
             canvas.drawPath(path, paint);
             canvas.restore();
         }

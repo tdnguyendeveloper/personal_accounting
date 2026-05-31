@@ -30,137 +30,339 @@
                 android:textSize="@dimen/text_headline_sm"
                 android:fontFamily="sans-serif-medium"
                 android:textStyle="bold"
-                android:layout_marginBottom="@dimen/spacing_6" />
+                android:layout_marginBottom="@dimen/spacing_4" />
 
-            <!-- Profile Name Input -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="@dimen/card_corner_radius"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor"
-                android:layout_marginBottom="@dimen/spacing_4">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_4">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/profile_name_hint"
-                        android:textColor="?attr/textSecondaryColor"
-                        android:textSize="@dimen/text_label_xs"
-                        android:textStyle="bold"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.05"
-                        tools:ignore="SmallSp" />
-                    <EditText
-                        android:id="@+id/profile_name_input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_1"
-                        android:background="@android:color/transparent"
-                        android:inputType="textCapWords"
-                        android:textColor="?attr/textColor"
-                        android:textSize="@dimen/text_body_lg"
-                        android:importantForAutofill="no" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Profile Description Input -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="@dimen/card_corner_radius"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="?attr/cardBackgroundColor"
-                android:layout_marginBottom="@dimen/spacing_4">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_4">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/label_description"
-                        android:textColor="?attr/textSecondaryColor"
-                        android:textSize="@dimen/text_label_xs"
-                        android:textStyle="bold"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.05"
-                        tools:ignore="SmallSp" />
-                    <EditText
-                        android:id="@+id/profile_desc_input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_1"
-                        android:background="@android:color/transparent"
-                        android:inputType="textCapSentences"
-                        android:textColor="?attr/textColor"
-                        android:textSize="@dimen/text_body_lg"
-                        android:importantForAutofill="no" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/label_select_icon"
-                android:textColor="?attr/textSecondaryColor"
-                android:textSize="@dimen/text_label_xs"
-                android:textStyle="bold"
-                android:textAllCaps="true"
-                android:letterSpacing="0.05"
-                android:layout_marginBottom="@dimen/spacing_2"
-                tools:ignore="SmallSp" />
-
-            <!-- Custom Avatar Picker -->
+            <!-- Step 1: Basic Information -->
             <LinearLayout
+                android:id="@+id/step_1_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="@dimen/spacing_4">
+                android:orientation="vertical">
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_step_1"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="@dimen/text_label_md"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:layout_marginBottom="@dimen/spacing_4" />
+
+                <!-- Profile Name Input -->
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="@dimen/spacing_16"
-                    android:layout_height="@dimen/spacing_16"
-                    app:cardCornerRadius="@dimen/icon_size_xl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
                     app:cardElevation="0dp"
-                    app:strokeWidth="@dimen/spacing_0_5"
-                    app:strokeColor="?attr/dividerColor"
-                    app:cardBackgroundColor="?attr/cardBackgroundColor">
-                    <ImageView
-                        android:id="@+id/custom_avatar_preview"
+                    app:cardBackgroundColor="?attr/cardBackgroundColor"
+                    android:layout_marginBottom="@dimen/spacing_4">
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/ic_account_circle"
-                        android:contentDescription="@null" />
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_4">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/profile_name_hint"
+                            android:textColor="?attr/textSecondaryColor"
+                            android:textSize="@dimen/text_label_xs"
+                            android:textStyle="bold"
+                            android:textAllCaps="true"
+                            android:letterSpacing="0.05"
+                            tools:ignore="SmallSp" />
+                        <EditText
+                            android:id="@+id/profile_name_input"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_1"
+                            android:background="@android:color/transparent"
+                            android:inputType="textCapWords"
+                            android:textColor="?attr/textColor"
+                            android:textSize="@dimen/text_body_lg"
+                            android:importantForAutofill="no" />
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_pick_image"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:layout_width="wrap_content"
+                <!-- Profile Description Input -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_4"
-                    android:text="@string/upload_image"
-                    android:textAllCaps="false"
-                    app:icon="@drawable/ic_cloud_upload" />
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/cardBackgroundColor"
+                    android:layout_marginBottom="@dimen/spacing_4">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_4">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_description"
+                            android:textColor="?attr/textSecondaryColor"
+                            android:textSize="@dimen/text_label_xs"
+                            android:textStyle="bold"
+                            android:textAllCaps="true"
+                            android:letterSpacing="0.05"
+                            tools:ignore="SmallSp" />
+                        <EditText
+                            android:id="@+id/profile_desc_input"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_1"
+                            android:background="@android:color/transparent"
+                            android:inputType="textCapSentences"
+                            android:textColor="?attr/textColor"
+                            android:textSize="@dimen/text_body_lg"
+                            android:importantForAutofill="no" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_select_icon"
+                    android:textColor="?attr/textSecondaryColor"
+                    android:textSize="@dimen/text_label_xs"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.05"
+                    android:layout_marginBottom="@dimen/spacing_2"
+                    tools:ignore="SmallSp" />
+
+                <!-- Custom Avatar Picker -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="@dimen/spacing_4">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="@dimen/spacing_16"
+                        android:layout_height="@dimen/spacing_16"
+                        app:cardCornerRadius="@dimen/icon_size_xl"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="@dimen/spacing_0_5"
+                        app:strokeColor="?attr/dividerColor"
+                        app:cardBackgroundColor="?attr/cardBackgroundColor">
+                        <ImageView
+                            android:id="@+id/custom_avatar_preview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_account_circle"
+                            android:contentDescription="@null" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_pick_image"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_4"
+                        android:text="@string/upload_image"
+                        android:textAllCaps="false"
+                        app:icon="@drawable/ic_cloud_upload" />
+                </LinearLayout>
+
+                <!-- Grouped Icon Selection -->
+                <include layout="@layout/layout_icon_selection" android:id="@+id/icon_selection_view" />
             </LinearLayout>
 
-            <!-- Icon Grid -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/icon_grid"
+            <!-- Step 2: Setup Strategy -->
+            <LinearLayout
+                android:id="@+id/step_2_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/spacing_2"
-                android:background="?attr/cardBackgroundColor"
-                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-                app:spanCount="5" />
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_step_2"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="@dimen/text_label_md"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:layout_marginBottom="@dimen/spacing_4" />
+
+                <RadioGroup
+                    android:id="@+id/strategy_radio_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/radio_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/strategy_empty"
+                        android:textColor="?attr/textColor"
+                        android:textSize="@dimen/text_body_md" />
+
+                    <RadioButton
+                        android:id="@+id/radio_default"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/strategy_default"
+                        android:checked="true"
+                        android:textColor="?attr/textColor"
+                        android:textSize="@dimen/text_body_md" />
+
+                    <RadioButton
+                        android:id="@+id/radio_copy_all"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/strategy_copy_all"
+                        android:textColor="?attr/textColor"
+                        android:textSize="@dimen/text_body_md" />
+
+                    <RadioButton
+                        android:id="@+id/radio_selective_copy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/strategy_selective_copy"
+                        android:textColor="?attr/textColor"
+                        android:textSize="@dimen/text_body_md" />
+
+                    <RadioButton
+                        android:id="@+id/radio_selective_default"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/strategy_selective_default"
+                        android:textColor="?attr/textColor"
+                        android:textSize="@dimen/text_body_md" />
+                </RadioGroup>
+
+                <!-- Source Profile Selector (shown in Step 2 if copying is involved) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/source_profile_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:visibility="gone"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/cardBackgroundColor">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_4">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/label_source_profile"
+                            android:textColor="?attr/textSecondaryColor"
+                            android:textSize="@dimen/text_label_xs"
+                            android:textStyle="bold"
+                            android:textAllCaps="true"
+                            tools:ignore="SmallSp" />
+                        <AutoCompleteTextView
+                            android:id="@+id/source_profile_autocomplete"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_1"
+                            android:background="@android:color/transparent"
+                            android:inputType="none"
+                            android:textColor="?attr/textColor"
+                            android:textSize="@dimen/text_body_md" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- Step 3: Refinement (Select specific items) -->
+            <LinearLayout
+                android:id="@+id/step_3_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_step_3"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="@dimen/text_label_md"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:layout_marginBottom="@dimen/spacing_4" />
+
+                <!-- Multi-select Dropdowns -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_select_ledgers"
+                    android:textColor="?attr/textSecondaryColor"
+                    android:textSize="@dimen/text_label_xs"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:layout_marginBottom="@dimen/spacing_2" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/ledger_selection_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_4"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/cardBackgroundColor">
+                    <TextView
+                        android:id="@+id/selected_ledgers_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/spacing_4"
+                        android:text="@string/all_ledgers"
+                        android:textColor="?attr/textColor" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_select_categories"
+                    android:textColor="?attr/textSecondaryColor"
+                    android:textSize="@dimen/text_label_xs"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:layout_marginBottom="@dimen/spacing_2" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/category_selection_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_4"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/cardBackgroundColor">
+                    <TextView
+                        android:id="@+id/selected_categories_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/spacing_4"
+                        android:text="@string/all_categories"
+                        android:textColor="?attr/textColor" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <CheckBox
+                    android:id="@+id/check_rates"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/flag_currency_rates"
+                    android:checked="false"
+                    android:textColor="?attr/textColor" />
+            </LinearLayout>
 
             <!-- Actions -->
             <LinearLayout
@@ -182,6 +384,28 @@
                     app:cornerRadius="@dimen/button_corner_radius" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/prev_button"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_3"
+                    android:text="@string/action_previous"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:cornerRadius="@dimen/button_corner_radius" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/next_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_next"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    android:paddingHorizontal="@dimen/spacing_6"
+                    app:cornerRadius="@dimen/button_corner_radius" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/save_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -191,6 +415,7 @@
                     android:paddingHorizontal="@dimen/spacing_6"
                     android:textColor="@color/selector_primary_button_text"
                     android:background="@drawable/bg_primary_gradient"
+                    android:visibility="gone"
                     app:backgroundTint="@null"
                     app:cornerRadius="@dimen/button_corner_radius" />
             </LinearLayout>

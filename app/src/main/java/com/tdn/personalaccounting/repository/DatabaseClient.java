@@ -10,7 +10,8 @@ import androidx.room.Room;
 import com.tdn.personalaccounting.util.Constants;
 import com.tdn.personalaccounting.util.SecurityUtils;
 
-import net.sqlcipher.database.SupportFactory;
+import net.zetetic.database.sqlcipher.SQLiteDatabase;
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory;
 
 public class DatabaseClient {
 
@@ -25,7 +26,7 @@ public class DatabaseClient {
     }
 
     private void initializeDatabase() {
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context);
+        System.loadLibrary("sqlcipher");
         String dbName = Constants.getDatabaseName(context);
 
         if (appDatabase != null) {
@@ -45,7 +46,7 @@ public class DatabaseClient {
             if (isPlainSQLite(dbFile)) {
                 try {
                     // It's a plain SQLite database. Encrypt it using SQLCipher.
-                    net.sqlcipher.database.SQLiteDatabase db = net.sqlcipher.database.SQLiteDatabase.openDatabase(dbFile.getAbsolutePath(), "", null, net.sqlcipher.database.SQLiteDatabase.OPEN_READWRITE);
+                    SQLiteDatabase db = SQLiteDatabase.openOrCreateDatabase(dbFile, "", null, null);
 
                     // Disable WAL and merge into main file before export
                     db.rawExecSQL("PRAGMA journal_mode = DELETE;");
@@ -72,7 +73,7 @@ public class DatabaseClient {
             }
         }
 
-        SupportFactory factory = new SupportFactory(passphrase);
+        SupportOpenHelperFactory factory = new SupportOpenHelperFactory(passphrase);
 
         appDatabase = Room.databaseBuilder(context, AppDatabase.class, dbName).openHelperFactory(factory).fallbackToDestructiveMigration().build();
         dbObservable.postValue(appDatabase);
@@ -109,5 +110,16 @@ public class DatabaseClient {
         SharedPreferences prefs = context.getSharedPreferences(Constants.GLOBAL_PREFS, Context.MODE_PRIVATE);
         prefs.edit().putString(Constants.CURRENT_PROFILE_KEY, profileName).apply();
         initializeDatabase();
+    }
+
+    public AppDatabase getDatabaseForProfile(String profileName) {
+        String dbName = "PersonalAccounting_" + profileName;
+        byte[] passphrase = SecurityUtils.getDatabasePassphrase(context);
+        SupportOpenHelperFactory factory = new SupportOpenHelperFactory(passphrase);
+
+        return Room.databaseBuilder(context, AppDatabase.class, dbName)
+                .openHelperFactory(factory)
+                .fallbackToDestructiveMigration()
+                .build();
     }
 }

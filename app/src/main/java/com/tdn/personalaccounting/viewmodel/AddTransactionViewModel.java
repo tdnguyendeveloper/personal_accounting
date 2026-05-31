@@ -83,31 +83,15 @@ public class AddTransactionViewModel extends AndroidViewModel {
     public void setTransactionType(TransactionType type) {
         currentTransactionType.setValue(type);
 
-        // Smart reset: only clear if current selection is not supported by new type
-        LedgerWithTranslation debit = selectedDebitLedger.getValue();
-        if (debit != null && !isLedgerSupported(debit.ledger, type, true)) {
-            selectedDebitLedger.setValue(null);
-        }
-
-        LedgerWithTranslation credit = selectedCreditLedger.getValue();
-        if (credit != null && !isLedgerSupported(credit.ledger, type, false)) {
-            selectedCreditLedger.setValue(null);
-        }
+        // Reset ledgers on type change to ensure valid states for the new type
+        selectedDebitLedger.setValue(null);
+        selectedCreditLedger.setValue(null);
 
         // Clear selected category if it doesn't match new type
         CategoryWithTranslation current = selectedCategory.getValue();
         if (current != null && current.category.getType() != mapTransactionTypeToCategoryType(type)) {
             selectedCategory.setValue(null);
         }
-    }
-
-    private boolean isLedgerSupported(Ledger ledger, TransactionType txType, boolean isDebit) {
-        Ledger.LedgerType type = ledger.getType();
-        return switch (txType) {
-            case EXPENSE -> isDebit ? type == Ledger.LedgerType.EXPENSE : (type == Ledger.LedgerType.CURRENT_ASSET || type == Ledger.LedgerType.FIX_ASSET || type == Ledger.LedgerType.CURRENT_LIABILITY || type == Ledger.LedgerType.LONG_TERM_LIABILITY);
-            case INCOME -> isDebit ? (type == Ledger.LedgerType.CURRENT_ASSET || type == Ledger.LedgerType.FIX_ASSET) : type == Ledger.LedgerType.INCOME;
-            case FINANCIAL -> (type == Ledger.LedgerType.CURRENT_ASSET || type == Ledger.LedgerType.FIX_ASSET || type == Ledger.LedgerType.CURRENT_LIABILITY || type == Ledger.LedgerType.LONG_TERM_LIABILITY);
-        };
     }
 
     public LiveData<String> getValidationError() {

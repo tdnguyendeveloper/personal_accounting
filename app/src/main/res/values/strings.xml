@@ -361,6 +361,9 @@
     <string name="label_today">Today</string>
     <string name="english">English</string>
     <string name="vietnamese">Vietnamese</string>
+    <string name="label_current_display">Current Display Currency</string>
+    <string name="status_error">Error</string>
+    <string name="status_not_synced">Not Synced</string>
     <string name="appearance">Appearance</string>
     <string name="status_on">ON</string>
     <string name="status_off">OFF</string>
@@ -387,6 +390,30 @@
     <string name="msg_profile_added">Profile \'%s\' added!</string>
     <string name="msg_invalid_profile_name">Please enter a valid profile name</string>
     <string name="msg_profile_exists">Profile already exists</string>
+
+    <string name="label_setup_options">Setup Options</string>
+    <string name="strategy_empty">Create empty profile</string>
+    <string name="strategy_default">Create with default data</string>
+    <string name="strategy_copy_all">Copy all from existing profile</string>
+    <string name="strategy_selective_copy">Selective copy from existing</string>
+    <string name="strategy_selective_default">Selective default data</string>
+    <string name="label_source_profile">Source Profile</string>
+    <string name="flag_ledgers">Ledgers</string>
+    <string name="flag_categories">Categories</string>
+    <string name="flag_currency_rates">Currency Rates</string>
+    <string name="label_step_1">Step 1: Basic Information</string>
+    <string name="label_step_2">Step 2: Setup Strategy</string>
+    <string name="label_step_3">Step 3: Refine Selection</string>
+    <string name="action_next">Next</string>
+    <string name="action_previous">Previous</string>
+    <string name="label_select_ledgers">Select Ledgers</string>
+    <string name="label_select_categories">Select Categories</string>
+    <string name="all_ledgers">All Ledgers</string>
+    <string name="all_categories">All Categories</string>
+    <string name="msg_items_selected">%1$d selected</string>
+    <string name="action_select_all">Select All</string>
+    <string name="action_deselect_all">Deselect All</string>
+
     <string name="msg_loading_ledgers">Loading ledgers…</string>
     <string name="msg_loading_categories">Loading categories…</string>
     <string name="msg_enter_amount">Please enter an amount</string>

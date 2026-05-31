@@ -26,6 +26,9 @@ public interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     LiveData<TransactionWithJournalEntries> get(long id);
 
+    @Query("SELECT COUNT(*) FROM transactions")
+    int count();
+
     @Insert
     long insert(com.tdn.personalaccounting.repository.entity.Transaction transaction);
 

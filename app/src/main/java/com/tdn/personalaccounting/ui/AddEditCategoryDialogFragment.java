@@ -27,7 +27,9 @@ import com.tdn.personalaccounting.repository.DatabaseClient;
 import com.tdn.personalaccounting.repository.entity.Category;
 import com.tdn.personalaccounting.repository.entity.CategoryTranslation;
 
-import java.util.Arrays;
+import com.tdn.personalaccounting.util.LedgerIconLibrary;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -35,15 +37,16 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
 
     private EditText nameInput, nameEnInput, nameViInput;
     private AutoCompleteTextView typeAutocomplete;
-    private RecyclerView iconGrid;
+    private View iconSelectionView;
+    private com.google.android.material.tabs.TabLayout iconTabs;
+    private androidx.viewpager2.widget.ViewPager2 iconViewPager;
+    private com.tdn.personalaccounting.adapter.pager.IconPagerAdapter iconPagerAdapter;
     private Button saveButton, cancelButton;
     private TextView dialogTitle;
-    private IconAdapter iconAdapter;
+    private String selectedIconName;
 
     private long categoryId = -1;
     private String defaultTypeStr = null;
-
-    private static final List<String> CATEGORY_ICONS = Arrays.asList("ic_dashboard_black_24dp", "ic_restaurant", "ic_directions_car", "ic_savings", "ic_salary", "ic_payments", "ic_credit_card", "ic_home", "ic_book_black_24dp", "ic_assessment_black_24dp");
 
     public static AddEditCategoryDialogFragment newInstance(long categoryId, String defaultType) {
         AddEditCategoryDialogFragment fragment = new AddEditCategoryDialogFragment();
@@ -69,7 +72,10 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         nameEnInput = view.findViewById(R.id.category_name_en_input);
         nameViInput = view.findViewById(R.id.category_name_vi_input);
         typeAutocomplete = view.findViewById(R.id.category_type_autocomplete);
-        iconGrid = view.findViewById(R.id.icon_grid);
+        
+        iconTabs = view.findViewById(R.id.icon_tabs);
+        iconViewPager = view.findViewById(R.id.icon_view_pager);
+        
         saveButton = view.findViewById(R.id.save_button);
         cancelButton = view.findViewById(R.id.cancel_button);
 
@@ -83,11 +89,18 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         ArrayAdapter<Category.CategoryType> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, Category.CategoryType.values());
         typeAutocomplete.setAdapter(adapter);
 
-        iconGrid.setLayoutManager(new GridLayoutManager(requireContext(), 5));
-        iconAdapter = new IconAdapter(requireContext(), CATEGORY_ICONS, iconResName -> {
+        iconPagerAdapter = new com.tdn.personalaccounting.adapter.pager.IconPagerAdapter(icon -> {
+            if (icon instanceof LedgerIconLibrary.IconInfo) {
+                selectedIconName = ((LedgerIconLibrary.IconInfo) icon).name;
+            } else if (icon instanceof String) {
+                selectedIconName = (String) icon;
+            }
             updateSaveButtonState();
         });
-        iconGrid.setAdapter(iconAdapter);
+        iconViewPager.setAdapter(iconPagerAdapter);
+        new com.google.android.material.tabs.TabLayoutMediator(iconTabs, iconViewPager, (tab, position) -> {
+            tab.setText(iconPagerAdapter.getCategory(position));
+        }).attach();
 
         if (categoryId != -1) {
             loadCategoryData();
@@ -121,9 +134,8 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         if (saveButton == null) return;
         String name = nameInput.getText().toString().trim();
         String typeStr = typeAutocomplete.getText().toString();
-        Object selectedIcon = iconAdapter != null ? iconAdapter.getSelectedItem() : null;
 
-        boolean isValid = !name.isEmpty() && !typeStr.isEmpty() && selectedIcon != null;
+        boolean isValid = !name.isEmpty() && !typeStr.isEmpty() && selectedIconName != null;
         saveButton.setEnabled(isValid);
         saveButton.setAlpha(isValid ? 1.0f : 0.5f);
     }
@@ -140,7 +152,8 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
                     if (enName != null) nameEnInput.setText(enName);
                     if (viName != null) nameViInput.setText(viName);
                     typeAutocomplete.setText(category.getType().name(), false);
-                    iconAdapter.setSelectedIcon(category.getIconResName());
+                    selectedIconName = category.getIconResName();
+                    iconPagerAdapter.setSelectedIcon(selectedIconName);
                     updateSaveButtonState();
                 });
             }
@@ -152,7 +165,7 @@ public class AddEditCategoryDialogFragment extends DialogFragment {
         String enName = nameEnInput.getText().toString().trim();
         String viName = nameViInput.getText().toString().trim();
         String typeStr = typeAutocomplete.getText().toString();
-        String iconResName = (String) iconAdapter.getSelectedItem();
+        String iconResName = selectedIconName;
 
         if (name.isEmpty()) {
             nameInput.setError(getString(R.string.name_required));

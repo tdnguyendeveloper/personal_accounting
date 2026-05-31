@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/spacing_4">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="@dimen/spacing_2">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_select_all"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/action_select_all"
+            android:textAllCaps="false"
+            android:textSize="@dimen/text_label_sm"
+            app:icon="@drawable/ic_check_circle"
+            app:iconSize="@dimen/spacing_4" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_deselect_all"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/action_deselect_all"
+            android:textAllCaps="false"
+            android:textSize="@dimen/text_label_sm"
+            app:icon="@drawable/ic_close"
+            app:iconSize="@dimen/spacing_4" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/dividerColor"
+        android:layout_marginBottom="@dimen/spacing_2" />
+
+    <ListView
+        android:id="@+id/multi_select_list"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:choiceMode="multipleChoice"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="0dp" />
+
+</LinearLayout>

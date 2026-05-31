@@ -15,6 +15,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.entity.LedgerIcon;
 import com.tdn.personalaccounting.util.IconUtils;
+import com.tdn.personalaccounting.util.LedgerIconLibrary;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,22 +41,27 @@ public class IconAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     public void setSelectedIcon(String name) {
-        if (name == null) return;
-        for (int i = 0; i < items.size(); i++) {
-            Object item = items.get(i);
-            if (item instanceof String && item.equals(name)) {
-                selectedPosition = i;
-                break;
-            } else if (item instanceof LedgerIcon && ((LedgerIcon) item).getName().equals(name)) {
-                selectedPosition = i;
-                break;
+        selectedPosition = -1;
+        if (name != null) {
+            for (int i = 0; i < items.size(); i++) {
+                Object item = items.get(i);
+                if (item instanceof String && item.equals(name)) {
+                    selectedPosition = i;
+                    break;
+                } else if (item instanceof LedgerIcon && ((LedgerIcon) item).getName().equals(name)) {
+                    selectedPosition = i;
+                    break;
+                } else if (item instanceof LedgerIconLibrary.IconInfo && ((LedgerIconLibrary.IconInfo) item).name.equals(name)) {
+                    selectedPosition = i;
+                    break;
+                }
             }
         }
         notifyDataSetChanged();
     }
 
     public Object getSelectedItem() {
-        return items.get(selectedPosition);
+        return (selectedPosition >= 0 && selectedPosition < items.size()) ? items.get(selectedPosition) : null;
     }
 
     @Override
@@ -75,15 +81,16 @@ public class IconAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         IconViewHolder iconHolder = (IconViewHolder) holder;
         Object item = items.get(position);
 
+        int color = ContextCompat.getColor(context, R.color.on_surface);
+
         if (item instanceof String) {
-            String iconResName = (String) item;
-            int resId = context.getResources().getIdentifier(iconResName, "drawable", context.getPackageName());
-            if (resId != 0) {
-                iconHolder.iconView.setImageResource(resId);
-            }
+            iconHolder.iconView.setImageDrawable(IconUtils.getNamedIcon(context, (String) item, color));
         } else if (item instanceof LedgerIcon) {
             LedgerIcon ledgerIcon = (LedgerIcon) item;
-            iconHolder.iconView.setImageDrawable(IconUtils.getLedgerIcon(context, ledgerIcon.getSvgPath(), ledgerIcon.getResId()));
+            iconHolder.iconView.setImageDrawable(IconUtils.getLedgerIcon(context, ledgerIcon.getSvgPath(), ledgerIcon.getResId(), color));
+        } else if (item instanceof LedgerIconLibrary.IconInfo) {
+            LedgerIconLibrary.IconInfo info = (LedgerIconLibrary.IconInfo) item;
+            iconHolder.iconView.setImageDrawable(IconUtils.getLedgerIcon(context, info.svgPath, info.resId, color));
         }
 
         boolean isSelected = position == selectedPosition;

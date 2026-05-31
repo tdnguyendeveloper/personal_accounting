@@ -17,6 +17,8 @@ import com.tdn.personalaccounting.R;
 import com.tdn.personalaccounting.repository.entity.ExchangeRate;
 import com.tdn.personalaccounting.util.ChartColorUtils;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.HashMap;
@@ -74,13 +76,29 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
             holder.name.setText(code);
         }
 
-        ExchangeRate rate = rateMap.get(code);
-        if (code.equals(baseCurrency)) {
-            holder.rateText.setText("Primary Functional Currency");
-        } else if (rate != null) {
-            holder.rateText.setText(String.format("1 %s = %s %s", baseCurrency, rate.getRate().toPlainString(), code));
+        ExchangeRate rateEntity = rateMap.get(code);
+        ExchangeRate selectedRateEntity = rateMap.get(selectedCurrency);
+
+        BigDecimal r_code = (rateEntity != null) ? rateEntity.getRate() : null;
+        if (code.equals(baseCurrency)) r_code = BigDecimal.ONE;
+
+        BigDecimal r_sel = (selectedRateEntity != null) ? selectedRateEntity.getRate() : null;
+        if (selectedCurrency.equals(baseCurrency)) r_sel = BigDecimal.ONE;
+
+        if (code.equals(selectedCurrency)) {
+            holder.rateText.setText(context.getString(R.string.label_current_display));
+        } else if (r_code != null && r_sel != null) {
+            // 1 [Code] = (R_sel / R_code) [Selected]
+            try {
+                // Use higher precision for internal calculation then strip trailing zeros
+                BigDecimal displayRate = r_sel.divide(r_code, 6, RoundingMode.HALF_UP).stripTrailingZeros();
+                String rateStr = displayRate.toPlainString();
+                holder.rateText.setText(String.format("1 %s = %s %s", code, rateStr, selectedCurrency));
+            } catch (Exception e) {
+                holder.rateText.setText(R.string.status_error);
+            }
         } else {
-            holder.rateText.setText("Rate not synchronized");
+            holder.rateText.setText(R.string.status_not_synced);
         }
 
         int primaryColor = ContextCompat.getColor(context, R.color.primary);
