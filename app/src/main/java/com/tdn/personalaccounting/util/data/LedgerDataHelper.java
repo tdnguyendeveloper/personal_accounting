@@ -31,6 +31,8 @@ public class LedgerDataHelper {
 
     public static DefaultLedgerIds createLedgers(Context context, AppDatabase db, Set<String> filterNames) {
         LedgerDao ledgerDao = db.ledgerDao();
+        if (ledgerDao.count() > 0) return null; // Guard against doubling
+
         LedgerTranslationDao translationDao = db.ledgerTranslationDao();
         LedgerIconDao iconDao = db.ledgerIconDao();
 
@@ -150,28 +152,28 @@ public class LedgerDataHelper {
         String[] icons = {"ic_home", "ic_restaurant", "ic_directions_car", "ic_palette", "ic_analytics", "ic_currency_exchange"};
 
         String[] colors = {
-            colorToHex(context, R.color.color_expenses), 
-            colorToHex(context, R.color.color_expenses), 
-            colorToHex(context, R.color.color_expenses), 
-            colorToHex(context, R.color.color_expenses), 
-            colorToHex(context, R.color.color_income), 
-            colorToHex(context, R.color.color_assets)
+                colorToHex(context, R.color.color_expenses),
+                colorToHex(context, R.color.color_expenses),
+                colorToHex(context, R.color.color_expenses),
+                colorToHex(context, R.color.color_expenses),
+                colorToHex(context, R.color.color_income),
+                colorToHex(context, R.color.color_assets)
         };
 
         Category.CategoryType[] types = {
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.EXPENSE, 
-            Category.CategoryType.INCOME, 
-            Category.CategoryType.FINANCIAL
+                Category.CategoryType.EXPENSE,
+                Category.CategoryType.EXPENSE,
+                Category.CategoryType.EXPENSE,
+                Category.CategoryType.EXPENSE,
+                Category.CategoryType.INCOME,
+                Category.CategoryType.FINANCIAL
         };
 
-        for (int idx = 0; idx < names.length; idx++) {
-            if (shouldInclude(names[idx], filterNames)) {
-                long id = categoryDao.insert(new Category(names[idx], icons[idx], colors[idx], types[idx]));
+        for (int cIdx = 0; cIdx < names.length; cIdx++) {
+            if (shouldInclude(names[cIdx], filterNames)) {
+                long id = categoryDao.insert(new Category(names[cIdx], icons[cIdx], colors[cIdx], types[cIdx]));
                 if (ids != null) {
-                    ids.categoryIds.put(names[idx], id);
+                    ids.categoryIds.put(names[cIdx], id);
                 }
             }
         }

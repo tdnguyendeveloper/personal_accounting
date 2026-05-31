@@ -84,7 +84,7 @@ public class SettingsViewModel extends AndroidViewModel {
         mLocalUri.setValue(mProfilePrefs.getString(Constants.LOCAL_STORAGE_URI, null));
 
         mProfileIcon.setValue(mProfilePrefs.getString(Constants.PROFILE_ICON_KEY, "ic_account_circle"));
-        mProfileDescription.setValue(mProfilePrefs.getString(Constants.PROFILE_DESC_KEY, 
+        mProfileDescription.setValue(mProfilePrefs.getString(Constants.PROFILE_DESC_KEY,
                 Constants.DEFAULT_PROFILE_NAME.equals(currentProfile) ? "Example Accounting Profile" : "New Accounting Profile"));
 
         loadExchangeRates();
@@ -451,7 +451,20 @@ public class SettingsViewModel extends AndroidViewModel {
                     }
 
                     AppDatabase db = DatabaseClient.getInstance(getApplication()).getAppDatabase();
-                    db.exchangeRateDao().insertAll(rateList);
+                    List<com.tdn.personalaccounting.repository.entity.ExchangeRate> existing = db.exchangeRateDao().getAllSync();
+                    Set<String> manualCurrencies = new HashSet<>();
+                    for (com.tdn.personalaccounting.repository.entity.ExchangeRate r : existing) {
+                        if (r.isManual()) manualCurrencies.add(r.getCurrencyCode());
+                    }
+
+                    List<com.tdn.personalaccounting.repository.entity.ExchangeRate> toInsert = new ArrayList<>();
+                    for (com.tdn.personalaccounting.repository.entity.ExchangeRate r : rateList) {
+                        if (!manualCurrencies.contains(r.getCurrencyCode())) {
+                            toInsert.add(r);
+                        }
+                    }
+
+                    db.exchangeRateDao().insertAll(toInsert);
                     updateReportingRate();
                 }
             } catch (Exception e) {
@@ -461,6 +474,10 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public void syncIndividualExchangeRate(String currencyCode) {
+        syncIndividualExchangeRate(currencyCode, false);
+    }
+
+    private void syncIndividualExchangeRate(String currencyCode, boolean isManual) {
         String baseCurrency = mFunctionalCurrency.getValue();
         if (baseCurrency == null) baseCurrency = "USD";
 
@@ -484,13 +501,21 @@ public class SettingsViewModel extends AndroidViewModel {
                     if (rates.has(currencyCode)) {
                         BigDecimal rate = new BigDecimal(rates.getString(currencyCode));
                         AppDatabase db = DatabaseClient.getInstance(getApplication()).getAppDatabase();
-                        db.exchangeRateDao().insert(new com.tdn.personalaccounting.repository.entity.ExchangeRate(currencyCode, rate, System.currentTimeMillis()));
+                        db.exchangeRateDao().insert(new com.tdn.personalaccounting.repository.entity.ExchangeRate(currencyCode, rate, System.currentTimeMillis(), isManual));
                         updateReportingRate();
                     }
                 }
             } catch (Exception e) {
                 // Handle error
             }
+        });
+    }
+
+    public void updateManualExchangeRate(String currencyCode, BigDecimal rate) {
+        CompletableFuture.runAsync(() -> {
+            AppDatabase db = DatabaseClient.getInstance(getApplication()).getAppDatabase();
+            db.exchangeRateDao().insert(new com.tdn.personalaccounting.repository.entity.ExchangeRate(currencyCode, rate, System.currentTimeMillis(), true));
+            updateReportingRate();
         });
     }
 

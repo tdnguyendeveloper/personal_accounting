@@ -384,6 +384,7 @@
     <string name="manage_profiles">Manage Profiles</string>
     <string name="add_profile">Add Profile</string>
     <string name="profile_name_hint">Profile Name</string>
+    <string name="profile_name_hint_required">Profile Name *</string>
     <string name="label_description">Description</string>
     <string name="label_select_icon">Select Icon</string>
     <string name="msg_profile_switched">Switched to profile: %s</string>
@@ -393,11 +394,10 @@
 
     <string name="label_setup_options">Setup Options</string>
     <string name="strategy_empty">Create empty profile</string>
-    <string name="strategy_default">Create with default data</string>
-    <string name="strategy_copy_all">Copy all from existing profile</string>
-    <string name="strategy_selective_copy">Selective copy from existing</string>
-    <string name="strategy_selective_default">Selective default data</string>
+    <string name="strategy_default">Default data (Recommended)</string>
+    <string name="strategy_copy">Copy from existing profile</string>
     <string name="label_source_profile">Source Profile</string>
+    <string name="label_source_profile_required">Source Profile *</string>
     <string name="flag_ledgers">Ledgers</string>
     <string name="flag_categories">Categories</string>
     <string name="flag_currency_rates">Currency Rates</string>
@@ -426,6 +426,10 @@
     <string name="action_sync_retry">Sync &amp; Retry</string>
     <string name="msg_syncing_wait">Syncing… Please wait a moment and try again.</string>
     <string name="msg_currency_updated">Display currency updated.</string>
+    <string name="edit_rate_title">Edit Rate: %s</string>
+    <string name="msg_invalid_amount">Invalid amount</string>
+    <string name="label_manual_exchange_rate">Set Manual Exchange Rate</string>
+    <string name="desc_manual_rate">Enter the value of 1 base currency in the target local currency.</string>
     <string name="msg_insufficient_balance">Insufficient balance in source ledger</string>
 
     <!-- Formatting & Dynamic -->

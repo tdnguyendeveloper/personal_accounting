@@ -65,7 +65,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/profile_name_hint"
+                            android:text="@string/profile_name_hint_required"
                             android:textColor="?attr/textSecondaryColor"
                             android:textSize="@dimen/text_label_xs"
                             android:textStyle="bold"
@@ -215,26 +215,10 @@
                         android:textSize="@dimen/text_body_md" />
 
                     <RadioButton
-                        android:id="@+id/radio_copy_all"
+                        android:id="@+id/radio_copy"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/strategy_copy_all"
-                        android:textColor="?attr/textColor"
-                        android:textSize="@dimen/text_body_md" />
-
-                    <RadioButton
-                        android:id="@+id/radio_selective_copy"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/strategy_selective_copy"
-                        android:textColor="?attr/textColor"
-                        android:textSize="@dimen/text_body_md" />
-
-                    <RadioButton
-                        android:id="@+id/radio_selective_default"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/strategy_selective_default"
+                        android:text="@string/strategy_copy"
                         android:textColor="?attr/textColor"
                         android:textSize="@dimen/text_body_md" />
                 </RadioGroup>
@@ -257,7 +241,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/label_source_profile"
+                            android:text="@string/label_source_profile_required"
                             android:textColor="?attr/textSecondaryColor"
                             android:textSize="@dimen/text_label_xs"
                             android:textStyle="bold"
@@ -355,13 +339,45 @@
                         android:textColor="?attr/textColor" />
                 </com.google.android.material.card.MaterialCardView>
 
+                <TextView
+                    android:id="@+id/label_select_rates"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/title_exchange_rates"
+                    android:textColor="?attr/textSecondaryColor"
+                    android:textSize="@dimen/text_label_xs"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:layout_marginBottom="@dimen/spacing_2" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/rate_selection_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_4"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    app:cardCornerRadius="@dimen/card_corner_radius"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="?attr/cardBackgroundColor">
+                    <TextView
+                        android:id="@+id/selected_rates_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/spacing_4"
+                        android:text="@string/flag_currency_rates"
+                        android:textColor="?attr/textColor" />
+                </com.google.android.material.card.MaterialCardView>
+
                 <CheckBox
                     android:id="@+id/check_rates"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/flag_currency_rates"
                     android:checked="false"
-                    android:textColor="?attr/textColor" />
+                    android:textColor="?attr/textColor"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- Actions -->

@@ -81,6 +81,11 @@ public class SelectCurrencyBottomSheet extends BottomSheetDialogFragment {
                 viewModel.syncIndividualExchangeRate(currencyCode);
                 android.widget.Toast.makeText(requireContext(), getString(R.string.msg_rate_updated, currencyCode), android.widget.Toast.LENGTH_SHORT).show();
             }
+
+            @Override
+            public void onManualEdit(String currencyCode, java.math.BigDecimal currentRate) {
+                showManualRateEditDialog(currencyCode, currentRate);
+            }
         });
         recyclerView.setAdapter(adapter);
 
@@ -93,5 +98,29 @@ public class SelectCurrencyBottomSheet extends BottomSheetDialogFragment {
                 });
             });
         });
+    }
+
+    private void showManualRateEditDialog(String code, java.math.BigDecimal currentRate) {
+        View view = getLayoutInflater().inflate(R.layout.dialog_edit_manual_rate, null);
+        android.widget.EditText input = view.findViewById(R.id.rate_input);
+        android.widget.TextView label = view.findViewById(R.id.rate_label);
+
+        String functional = viewModel.getFunctionalCurrency().getValue();
+        label.setText(String.format("1 %s = ", functional));
+        input.setText(currentRate != null ? currentRate.toPlainString() : "");
+
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.edit_rate_title, code))
+                .setView(view)
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    try {
+                        java.math.BigDecimal newRate = new java.math.BigDecimal(input.getText().toString());
+                        viewModel.updateManualExchangeRate(code, newRate);
+                    } catch (Exception e) {
+                        android.widget.Toast.makeText(requireContext(), R.string.msg_invalid_amount, android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 }

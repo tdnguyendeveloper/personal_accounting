@@ -35,6 +35,7 @@ import com.tdn.personalaccounting.util.LedgerIconLibrary;
 import com.tdn.personalaccounting.viewmodel.SettingsViewModel;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -157,11 +158,11 @@ public class ProfileManagementDialog extends DialogFragment {
         TextView title = dialogView.findViewById(R.id.dialog_title);
         EditText nameInput = dialogView.findViewById(R.id.profile_name_input);
         EditText descInput = dialogView.findViewById(R.id.profile_desc_input);
-        
+
         View step1 = dialogView.findViewById(R.id.step_1_container);
         View step2 = dialogView.findViewById(R.id.step_2_container);
         View step3 = dialogView.findViewById(R.id.step_3_container);
-        
+
         View btnNext = dialogView.findViewById(R.id.next_button);
         View btnPrev = dialogView.findViewById(R.id.prev_button);
         View btnSave = dialogView.findViewById(R.id.save_button);
@@ -173,9 +174,12 @@ public class ProfileManagementDialog extends DialogFragment {
         android.widget.RadioGroup strategyGroup = dialogView.findViewById(R.id.strategy_radio_group);
         View sourceProfileCard = dialogView.findViewById(R.id.source_profile_card);
         android.widget.AutoCompleteTextView sourceProfileAutocomplete = dialogView.findViewById(R.id.source_profile_autocomplete);
-        
+
         TextView selectedLedgersText = dialogView.findViewById(R.id.selected_ledgers_summary);
         TextView selectedCategoriesText = dialogView.findViewById(R.id.selected_categories_summary);
+        TextView selectedRatesText = dialogView.findViewById(R.id.selected_rates_summary);
+        View labelSelectRates = dialogView.findViewById(R.id.label_select_rates);
+        View rateSelectionCard = dialogView.findViewById(R.id.rate_selection_card);
         android.widget.CheckBox checkRates = dialogView.findViewById(R.id.check_rates);
 
         mCustomAvatarPreview = dialogView.findViewById(R.id.custom_avatar_preview);
@@ -188,6 +192,7 @@ public class ProfileManagementDialog extends DialogFragment {
         final String[] selectedIconName = new String[1];
         final Set<Long> selectedLedgerIds = new HashSet<>();
         final Set<Long> selectedCategoryIds = new HashSet<>();
+        final Set<String> selectedRateCodes = new HashSet<>();
         final Set<String> selectedDefaultLedgerNames = new HashSet<>();
         final Set<String> selectedDefaultCategoryNames = new HashSet<>();
 
@@ -195,17 +200,22 @@ public class ProfileManagementDialog extends DialogFragment {
             step1.setVisibility(currentStep[0] == 1 ? View.VISIBLE : View.GONE);
             step2.setVisibility(currentStep[0] == 2 ? View.VISIBLE : View.GONE);
             step3.setVisibility(currentStep[0] == 3 ? View.VISIBLE : View.GONE);
-            
+
             btnPrev.setVisibility(currentStep[0] > 1 ? View.VISIBLE : View.GONE);
-            
+
+            boolean isNameValid = !nameInput.getText().toString().trim().isEmpty();
+
             if (isEdit) {
                 btnNext.setVisibility(View.GONE);
                 btnSave.setVisibility(View.VISIBLE);
             } else {
                 int strategyId = strategyGroup.getCheckedRadioButtonId();
-                boolean needsStep3 = strategyId == R.id.radio_selective_copy || strategyId == R.id.radio_selective_default;
-                
-                if (currentStep[0] == 2 && !needsStep3) {
+                boolean needsStep3 = strategyId == R.id.radio_default || strategyId == R.id.radio_copy;
+
+                if (currentStep[0] == 1) {
+                    btnNext.setVisibility(View.VISIBLE);
+                    btnSave.setVisibility(View.GONE);
+                } else if (currentStep[0] == 2 && !needsStep3) {
                     btnNext.setVisibility(View.GONE);
                     btnSave.setVisibility(View.VISIBLE);
                 } else if (currentStep[0] == 3 || (currentStep[0] == 2 && needsStep3)) {
@@ -220,16 +230,29 @@ public class ProfileManagementDialog extends DialogFragment {
                     btnNext.setVisibility(View.VISIBLE);
                     btnSave.setVisibility(View.GONE);
                 }
+
+                if (currentStep[0] == 3) {
+                    boolean isCopy = strategyId == R.id.radio_copy;
+                    labelSelectRates.setVisibility(isCopy ? View.VISIBLE : View.GONE);
+                    rateSelectionCard.setVisibility(isCopy ? View.VISIBLE : View.GONE);
+                    checkRates.setVisibility(!isCopy ? View.VISIBLE : View.GONE);
+                }
             }
+
+            // Global button state validation
+            btnNext.setEnabled(isNameValid);
+            btnNext.setAlpha(isNameValid ? 1.0f : 0.5f);
+            btnSave.setEnabled(isNameValid);
+            btnSave.setAlpha(isNameValid ? 1.0f : 0.5f);
         };
 
         com.tdn.personalaccounting.adapter.pager.IconPagerAdapter iconPagerAdapter = new com.tdn.personalaccounting.adapter.pager.IconPagerAdapter(icon -> {
             mSelectedCustomAvatarUri = null;
             mCustomAvatarPreview.setImageResource(R.drawable.ic_account_circle);
-            if (icon instanceof LedgerIconLibrary.IconInfo) {
-                selectedIconName[0] = ((LedgerIconLibrary.IconInfo) icon).name;
-            } else if (icon instanceof String) {
-                selectedIconName[0] = (String) icon;
+            if (icon instanceof LedgerIconLibrary.IconInfo info) {
+                selectedIconName[0] = info.name;
+            } else if (icon instanceof String s) {
+                selectedIconName[0] = s;
             }
             updateProfileSaveButtonState(btnSave, nameInput, selectedIconName[0]);
         });
@@ -252,30 +275,50 @@ public class ProfileManagementDialog extends DialogFragment {
         } else {
             selectedIconName[0] = "ic_account_circle";
             iconPagerAdapter.setSelectedIcon(selectedIconName[0]);
-            
+
             List<String> existingProfiles = viewModel.getProfiles().getValue();
             if (existingProfiles != null) {
                 android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, existingProfiles);
                 sourceProfileAutocomplete.setAdapter(adapter);
-                if (!existingProfiles.isEmpty()) sourceProfileAutocomplete.setText(existingProfiles.get(0), false);
+                if (!existingProfiles.isEmpty())
+                    sourceProfileAutocomplete.setText(existingProfiles.get(0), false);
             }
 
             strategyGroup.setOnCheckedChangeListener((group, checkedId) -> {
-                boolean showSource = checkedId == R.id.radio_copy_all || checkedId == R.id.radio_selective_copy;
+                boolean showSource = checkedId == R.id.radio_copy;
                 sourceProfileCard.setVisibility(showSource ? View.VISIBLE : View.GONE);
                 updateStepVisibility.run();
             });
         }
 
         AlertDialog innerDialog = new MaterialAlertDialogBuilder(requireContext()).setView(dialogView).create();
-        if (innerDialog.getWindow() != null) innerDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        if (innerDialog.getWindow() != null)
+            innerDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
         btnPickImage.setOnClickListener(v -> mGetContent.launch("image/*"));
         btnNext.setOnClickListener(v -> {
             int strategyId = strategyGroup.getCheckedRadioButtonId();
-            boolean needsStep3 = strategyId == R.id.radio_selective_copy || strategyId == R.id.radio_selective_default;
+            boolean needsStep3 = strategyId == R.id.radio_default || strategyId == R.id.radio_copy;
             if (currentStep[0] == 2 && !needsStep3) return;
-            
+
+            if (currentStep[0] == 2) {
+                // Initialize defaults if empty
+                if (strategyId == R.id.radio_default) {
+                    if (selectedDefaultLedgerNames.isEmpty()) {
+                        selectedDefaultLedgerNames.addAll(Arrays.asList(com.tdn.personalaccounting.util.data.LedgerDataHelper.getDefaultLedgerNames()));
+                    }
+                    if (selectedDefaultCategoryNames.isEmpty()) {
+                        selectedDefaultCategoryNames.addAll(Arrays.asList(com.tdn.personalaccounting.util.data.LedgerDataHelper.getDefaultCategoryNames()));
+                    }
+                } else if (strategyId == R.id.radio_copy) {
+                    if (selectedLedgerIds.isEmpty() && selectedCategoryIds.isEmpty()) {
+                        String source = sourceProfileAutocomplete.getText().toString();
+                        prefillCopySelections(source, selectedLedgerIds, selectedCategoryIds, selectedRateCodes,
+                                selectedLedgersText, selectedCategoriesText, selectedRatesText);
+                    }
+                }
+            }
+
             if (currentStep[0] < 3) {
                 currentStep[0]++;
                 updateStepVisibility.run();
@@ -291,7 +334,7 @@ public class ProfileManagementDialog extends DialogFragment {
         dialogView.findViewById(R.id.ledger_selection_card).setOnClickListener(v -> {
             String source = sourceProfileAutocomplete.getText().toString();
             int strategyId = strategyGroup.getCheckedRadioButtonId();
-            if (strategyId == R.id.radio_selective_copy) {
+            if (strategyId == R.id.radio_copy) {
                 showMultiSelectFromProfile(source, true, selectedLedgerIds, selectedLedgersText);
             } else {
                 showMultiSelectFromDefault(true, selectedDefaultLedgerNames, selectedLedgersText);
@@ -301,19 +344,29 @@ public class ProfileManagementDialog extends DialogFragment {
         dialogView.findViewById(R.id.category_selection_card).setOnClickListener(v -> {
             String source = sourceProfileAutocomplete.getText().toString();
             int strategyId = strategyGroup.getCheckedRadioButtonId();
-            if (strategyId == R.id.radio_selective_copy) {
+            if (strategyId == R.id.radio_copy) {
                 showMultiSelectFromProfile(source, false, selectedCategoryIds, selectedCategoriesText);
             } else {
                 showMultiSelectFromDefault(false, selectedDefaultCategoryNames, selectedCategoriesText);
             }
         });
 
+        rateSelectionCard.setOnClickListener(v -> {
+            String source = sourceProfileAutocomplete.getText().toString();
+            showMultiSelectRatesFromProfile(source, selectedRateCodes, selectedRatesText);
+        });
+
         nameInput.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                updateStepVisibility.run();
                 updateProfileSaveButtonState(btnSave, nameInput, selectedIconName[0]);
             }
-            public void afterTextChanged(Editable s) {}
+
+            public void afterTextChanged(Editable s) {
+            }
         });
 
         btnCancel.setOnClickListener(v -> innerDialog.dismiss());
@@ -335,30 +388,39 @@ public class ProfileManagementDialog extends DialogFragment {
                 String strategy = Constants.STRATEGY_DEFAULT;
                 int checkedId = strategyGroup.getCheckedRadioButtonId();
                 if (checkedId == R.id.radio_empty) strategy = Constants.STRATEGY_EMPTY;
-                else if (checkedId == R.id.radio_copy_all) strategy = Constants.STRATEGY_COPY_ALL;
-                else if (checkedId == R.id.radio_selective_copy) strategy = Constants.STRATEGY_SELECTIVE_COPY;
-                else if (checkedId == R.id.radio_selective_default) strategy = Constants.STRATEGY_SELECTIVE_DEFAULT;
+                else if (checkedId == R.id.radio_copy) strategy = Constants.STRATEGY_COPY_ALL;
 
                 String sourceProfile = sourceProfileAutocomplete.getText().toString();
                 Set<String> flags = new HashSet<>();
-                
+
                 if (viewModel.addProfile(name, desc, icon, strategy, sourceProfile, flags)) {
                     SharedPreferences newPrefs = requireContext().getSharedPreferences(Constants.getProfilePrefsName(name), Context.MODE_PRIVATE);
                     SharedPreferences.Editor editor = newPrefs.edit();
-                    
-                    if (strategy.equals(Constants.STRATEGY_SELECTIVE_COPY) || strategy.equals(Constants.STRATEGY_SELECTIVE_DEFAULT)) {
-                        Set<String> lIds = new HashSet<>();
-                        for (Long id : selectedLedgerIds) lIds.add(String.valueOf(id));
-                        editor.putStringSet("selected_ledger_ids", lIds);
-                        
-                        Set<String> cIds = new HashSet<>();
-                        for (Long id : selectedCategoryIds) cIds.add(String.valueOf(id));
-                        editor.putStringSet("selected_category_ids", cIds);
 
-                        // If it's selective default, we also store names for items that don't have IDs yet
-                        if (strategy.equals(Constants.STRATEGY_SELECTIVE_DEFAULT)) {
-                            editor.putStringSet("selected_ledger_names", selectedDefaultLedgerNames);
-                            editor.putStringSet("selected_category_names", selectedDefaultCategoryNames);
+                    if (strategy.equals(Constants.STRATEGY_COPY_ALL) || strategy.equals(Constants.STRATEGY_DEFAULT)) {
+                        if (!selectedLedgerIds.isEmpty()) {
+                            Set<String> lIds = new HashSet<>();
+                            for (Long id : selectedLedgerIds) lIds.add(String.valueOf(id));
+                            editor.putStringSet("selected_ledger_ids", lIds);
+                        }
+
+                        if (!selectedCategoryIds.isEmpty()) {
+                            Set<String> cIds = new HashSet<>();
+                            for (Long id : selectedCategoryIds) cIds.add(String.valueOf(id));
+                            editor.putStringSet("selected_category_ids", cIds);
+                        }
+
+                        if (strategy.equals(Constants.STRATEGY_COPY_ALL) && !selectedRateCodes.isEmpty()) {
+                            editor.putStringSet("selected_rate_codes", selectedRateCodes);
+                        }
+
+                        if (strategy.equals(Constants.STRATEGY_DEFAULT)) {
+                            if (!selectedDefaultLedgerNames.isEmpty()) {
+                                editor.putStringSet("selected_ledger_names", selectedDefaultLedgerNames);
+                            }
+                            if (!selectedDefaultCategoryNames.isEmpty()) {
+                                editor.putStringSet("selected_category_names", selectedDefaultCategoryNames);
+                            }
                         }
                     }
                     if (checkRates.isChecked()) editor.putBoolean("copy_rates", true);
@@ -375,6 +437,35 @@ public class ProfileManagementDialog extends DialogFragment {
         innerDialog.show();
         updateStepVisibility.run();
         updateProfileSaveButtonState(btnSave, nameInput, selectedIconName[0]);
+    }
+
+    private void prefillCopySelections(String source, Set<Long> lIds, Set<Long> cIds, Set<String> rCodes, TextView lTxt, TextView cText, TextView rText) {
+        CompletableFuture.runAsync(() -> {
+            AppDatabase db = DatabaseClient.getInstance(requireContext()).getDatabaseForProfile(source);
+            try {
+                List<com.tdn.personalaccounting.repository.entity.Ledger> ledgers = db.ledgerDao().getAllSync();
+                for (com.tdn.personalaccounting.repository.entity.Ledger l : ledgers)
+                    lIds.add(l.getId());
+
+                List<com.tdn.personalaccounting.repository.entity.Category> categories = db.categoryDao().getAllSync();
+                for (com.tdn.personalaccounting.repository.entity.Category c : categories)
+                    cIds.add(c.getId());
+
+                List<com.tdn.personalaccounting.repository.entity.ExchangeRate> rates = db.exchangeRateDao().getAllSync();
+                for (com.tdn.personalaccounting.repository.entity.ExchangeRate r : rates)
+                    rCodes.add(r.getCurrencyCode());
+
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        lTxt.setText(R.string.all_ledgers);
+                        cText.setText(R.string.all_categories);
+                        rText.setText(R.string.flag_currency_rates);
+                    });
+                }
+            } finally {
+                db.close();
+            }
+        });
     }
 
     private void showMultiSelectFromProfile(String profileName, boolean isLedger, Set<Long> selectedIds, TextView summaryText) {
@@ -436,6 +527,42 @@ public class ProfileManagementDialog extends DialogFragment {
                 },
                 i -> selectedNames.contains(names[i])
         );
+    }
+
+    private void showMultiSelectRatesFromProfile(String profileName, Set<String> selectedCodes, TextView summaryText) {
+        CompletableFuture.runAsync(() -> {
+            AppDatabase db = DatabaseClient.getInstance(requireContext()).getDatabaseForProfile(profileName);
+            try {
+                List<com.tdn.personalaccounting.repository.entity.ExchangeRate> list = db.exchangeRateDao().getAllSync();
+                final List<String> codes = new ArrayList<>();
+                final List<String> labels = new ArrayList<>();
+
+                for (com.tdn.personalaccounting.repository.entity.ExchangeRate r : list) {
+                    codes.add(r.getCurrencyCode());
+                    String manualSuffix = r.isManual() ? " ★" : "";
+                    labels.add(r.getCurrencyCode() + manualSuffix);
+                }
+
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        showEnhancedMultiSelectDialog(
+                                "Select Exchange Rates",
+                                labels.toArray(new String[0]),
+                                isChecked -> {
+                                    selectedCodes.clear();
+                                    for (int i = 0; i < isChecked.length; i++) {
+                                        if (isChecked[i]) selectedCodes.add(codes.get(i));
+                                    }
+                                    summaryText.setText(getString(R.string.msg_items_selected, selectedCodes.size()));
+                                },
+                                i -> selectedCodes.contains(codes.get(i))
+                        );
+                    });
+                }
+            } finally {
+                db.close();
+            }
+        });
     }
 
     private interface OnSelectionChangedListener {

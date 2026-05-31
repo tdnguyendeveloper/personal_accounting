@@ -31,6 +31,8 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         void onCurrencySelected(String currencyCode);
 
         void onSyncIndividual(String currencyCode);
+
+        void onManualEdit(String currencyCode, BigDecimal currentRate);
     }
 
     private final List<String> currencies = new ArrayList<>();
@@ -69,6 +71,13 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         boolean isSelected = code.equals(selectedCurrency);
         Context context = holder.itemView.getContext();
 
+        int primaryColor = ContextCompat.getColor(context, R.color.primary);
+        int onPrimary = ContextCompat.getColor(context, R.color.on_primary);
+        int textColor = getAttrColor(context, R.attr.textColor);
+        int secondaryText = getAttrColor(context, R.attr.textSecondaryColor);
+        int cardBg = getAttrColor(context, R.attr.cardBackgroundColor);
+        int surfaceHighest = getAttrColor(context, R.attr.surface_container_highest);
+
         try {
             Currency currency = Currency.getInstance(code);
             holder.name.setText(String.format("%s - %s", code, currency.getDisplayName()));
@@ -88,12 +97,21 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         if (code.equals(selectedCurrency)) {
             holder.rateText.setText(context.getString(R.string.label_current_display));
         } else if (r_code != null && r_sel != null) {
-            // 1 [Code] = (R_sel / R_code) [Selected]
             try {
-                // Use higher precision for internal calculation then strip trailing zeros
                 BigDecimal displayRate = r_sel.divide(r_code, 6, RoundingMode.HALF_UP).stripTrailingZeros();
                 String rateStr = displayRate.toPlainString();
-                holder.rateText.setText(String.format("1 %s = %s %s", code, rateStr, selectedCurrency));
+
+                boolean isManual = (rateEntity != null && rateEntity.isManual()) || (selectedRateEntity != null && selectedRateEntity.isManual());
+                String prefix = isManual ? "★ " : "";
+
+                holder.rateText.setText(String.format("%s1 %s = %s %s", prefix, code, rateStr, selectedCurrency));
+                if (isManual) {
+                    holder.rateText.setTextColor(ContextCompat.getColor(context, R.color.color_income));
+                } else if (isSelected) {
+                    holder.rateText.setTextColor(ChartColorUtils.getAlphaColor(onPrimary, 0.8f));
+                } else {
+                    holder.rateText.setTextColor(secondaryText);
+                }
             } catch (Exception e) {
                 holder.rateText.setText(R.string.status_error);
             }
@@ -101,35 +119,35 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
             holder.rateText.setText(R.string.status_not_synced);
         }
 
-        int primaryColor = ContextCompat.getColor(context, R.color.primary);
-        int onPrimary = ContextCompat.getColor(context, R.color.on_primary);
-        int textColor = getAttrColor(context, R.attr.textColor);
-        int secondaryText = getAttrColor(context, R.attr.textSecondaryColor);
-        int cardBg = getAttrColor(context, R.attr.cardBackgroundColor);
-        int surfaceHighest = getAttrColor(context, R.attr.surface_container_highest);
-
         if (isSelected) {
             holder.card.setCardBackgroundColor(primaryColor);
             holder.name.setTextColor(onPrimary);
-            holder.rateText.setTextColor(ChartColorUtils.getAlphaColor(onPrimary, 0.8f));
             holder.iconContainer.setCardBackgroundColor(ChartColorUtils.getAlphaColor(onPrimary, 0.15f));
             holder.icon.setImageTintList(ColorStateList.valueOf(onPrimary));
             holder.check.setVisibility(View.VISIBLE);
             holder.check.setImageTintList(ColorStateList.valueOf(onPrimary));
             holder.btnSync.setColorFilter(onPrimary);
+            holder.btnEdit.setColorFilter(onPrimary);
         } else {
             holder.card.setCardBackgroundColor(cardBg);
             holder.name.setTextColor(textColor);
-            holder.rateText.setTextColor(secondaryText);
             holder.iconContainer.setCardBackgroundColor(surfaceHighest);
             holder.icon.setImageTintList(ColorStateList.valueOf(primaryColor));
             holder.check.setVisibility(View.GONE);
             holder.btnSync.setColorFilter(primaryColor);
+            holder.btnEdit.setColorFilter(primaryColor);
         }
 
         holder.itemView.setOnClickListener(v -> listener.onCurrencySelected(code));
         holder.btnSync.setOnClickListener(v -> listener.onSyncIndividual(code));
-        holder.btnSync.setVisibility(code.equals(baseCurrency) ? View.GONE : View.VISIBLE);
+        holder.btnEdit.setOnClickListener(v -> {
+            BigDecimal currentRate = (rateEntity != null) ? rateEntity.getRate() : null;
+            listener.onManualEdit(code, currentRate);
+        });
+
+        boolean isBase = code.equals(baseCurrency);
+        holder.btnSync.setVisibility(isBase ? View.GONE : View.VISIBLE);
+        holder.btnEdit.setVisibility(isBase ? View.GONE : View.VISIBLE);
     }
 
     private int getAttrColor(Context context, int attr) {
@@ -149,7 +167,7 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
         MaterialCardView card, iconContainer;
         TextView name, rateText;
         ImageView icon, check;
-        android.widget.ImageButton btnSync;
+        android.widget.ImageButton btnSync, btnEdit;
 
         ViewHolder(View v) {
             super(v);
@@ -160,6 +178,7 @@ public class SelectCurrencyAdapter extends RecyclerView.Adapter<SelectCurrencyAd
             icon = v.findViewById(R.id.currency_icon);
             check = v.findViewById(R.id.check_indicator);
             btnSync = v.findViewById(R.id.btn_sync_individual);
+            btnEdit = v.findViewById(R.id.btn_edit_manual);
         }
     }
 }

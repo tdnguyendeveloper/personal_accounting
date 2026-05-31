@@ -67,9 +67,19 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/btn_edit_manual"
+            android:layout_width="@dimen/spacing_10"
+            android:layout_height="@dimen/spacing_10"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_edit"
+            app:tint="?attr/colorPrimary"
+            android:contentDescription="@string/edit_category" />
+
+        <ImageButton
             android:id="@+id/btn_sync_individual"
             android:layout_width="@dimen/spacing_10"
             android:layout_height="@dimen/spacing_10"
+            android:layout_marginStart="@dimen/spacing_2"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_compare_arrows"
             app:tint="?attr/colorPrimary"

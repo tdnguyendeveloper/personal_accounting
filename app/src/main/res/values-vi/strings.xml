@@ -383,6 +383,7 @@
     <string name="manage_profiles">Quản lý hồ sơ</string>
     <string name="add_profile">Thêm hồ sơ</string>
     <string name="profile_name_hint">Tên hồ sơ</string>
+    <string name="profile_name_hint_required">Tên hồ sơ *</string>
     <string name="label_description">Mô tả</string>
     <string name="label_select_icon">Chọn biểu tượng</string>
     <string name="msg_profile_switched">Đã chuyển sang hồ sơ: %s</string>
@@ -392,11 +393,10 @@
 
     <string name="label_setup_options">Tùy chọn thiết lập</string>
     <string name="strategy_empty">Tạo hồ sơ trống</string>
-    <string name="strategy_default">Tạo với dữ liệu mặc định</string>
-    <string name="strategy_copy_all">Sao chép tất cả từ hồ sơ hiện có</string>
-    <string name="strategy_selective_copy">Sao chép có chọn lọc từ hồ sơ hiện có</string>
-    <string name="strategy_selective_default">Dữ liệu mặc định có chọn lọc</string>
+    <string name="strategy_default">Dữ liệu mặc định (Khuyên dùng)</string>
+    <string name="strategy_copy">Sao chép từ hồ sơ hiện có</string>
     <string name="label_source_profile">Hồ sơ nguồn</string>
+    <string name="label_source_profile_required">Hồ sơ nguồn *</string>
     <string name="flag_ledgers">Sổ cái</string>
     <string name="flag_categories">Danh mục</string>
     <string name="flag_currency_rates">Tỷ giá tiền tệ</string>
@@ -425,6 +425,10 @@
     <string name="action_sync_retry">Đồng bộ &amp; Thử lại</string>
     <string name="msg_syncing_wait">Đang đồng bộ… Vui lòng đợi trong giây lát và thử lại.</string>
     <string name="msg_currency_updated">Đã cập nhật tiền tệ hiển thị.</string>
+    <string name="edit_rate_title">Sửa tỷ giá: %s</string>
+    <string name="msg_invalid_amount">Số tiền không hợp lệ</string>
+    <string name="label_manual_exchange_rate">Thiết lập tỷ giá hối đoái thủ công</string>
+    <string name="desc_manual_rate">Nhập giá trị của 1 đơn vị tiền tệ cơ sở trong đơn vị tiền tệ địa phương mục tiêu.</string>
     <string name="msg_insufficient_balance">Số dư tài khoản nguồn không đủ</string>
 
     <!-- Formatting & Dynamic -->

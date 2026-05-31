@@ -19,12 +19,7 @@ public class SettingsSectionHelper {
 
         viewModel.getDefaultCurrency().observe(lifecycleOwner, currency -> {
             TextView valueView = currencyView.findViewById(R.id.item_value);
-            String functional = viewModel.getFunctionalCurrency().getValue();
-            if (functional != null && !functional.equals(currency)) {
-                valueView.setText(String.format("%s (Base: %s)", currency, functional));
-            } else {
-                valueView.setText(currency);
-            }
+            valueView.setText(currency);
             valueView.setVisibility(View.VISIBLE);
         });
 

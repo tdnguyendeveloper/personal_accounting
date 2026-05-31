@@ -13,14 +13,20 @@ public class ExchangeRate {
     private String currencyCode; // e.g., "VND"
     private BigDecimal rate; // Relative to Base Currency (1 Base = X Local)
     private long lastUpdated;
+    private boolean manual;
 
     public ExchangeRate() {
     }
 
     public ExchangeRate(@NonNull String currencyCode, BigDecimal rate, long lastUpdated) {
+        this(currencyCode, rate, lastUpdated, false);
+    }
+
+    public ExchangeRate(@NonNull String currencyCode, BigDecimal rate, long lastUpdated, boolean manual) {
         this.currencyCode = currencyCode;
         this.rate = rate;
         this.lastUpdated = lastUpdated;
+        this.manual = manual;
     }
 
     @NonNull
@@ -46,5 +52,13 @@ public class ExchangeRate {
 
     public void setLastUpdated(long lastUpdated) {
         this.lastUpdated = lastUpdated;
+    }
+
+    public boolean isManual() {
+        return manual;
+    }
+
+    public void setManual(boolean manual) {
+        this.manual = manual;
     }
 }
